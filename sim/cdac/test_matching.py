@@ -47,6 +47,11 @@ class MatchingTest(unittest.TestCase):
         self.assertAlmostEqual(np.abs(dnl).max(), graded["dnl"], delta=0.04)
         self.assertAlmostEqual(np.abs(inl).max(), graded["inl"], delta=0.04)
 
+    def test_split_as_drawn_fails_the_static_bounds_without_mismatch(self):
+        nominal = m.split_nominal()
+        self.assertAlmostEqual(nominal["max_dnl"], 2.116, delta=0.002)
+        self.assertAlmostEqual(nominal["max_inl"], 4.099, delta=0.002)
+
     def test_binary_worst_code_sigma(self):
         # Major carry of a differential 512-unit-per-side array: the step is
         # c256 - (rest), variance ~ (511 + 256) units per side, two sides.

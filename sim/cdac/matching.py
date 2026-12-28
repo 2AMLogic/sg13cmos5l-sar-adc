@@ -2,15 +2,22 @@
 
     python sim/cdac/matching.py            # needs numpy; writes matching.json
 
-Switching scheme: Vcm-based (merged-capacitor) switching with top-plate
-sampling, differential, 10 bit. The first decision uses no capacitor; each
+Switching scheme: DR-0002, Vcm-based (merged-capacitor) switching with
+bottom-plate sampling (top plates clamped to VCM, the input on every bottom
+plate), differential, 10 bit. The first decision uses no capacitor; each
 later decision moves the bottom plate of one weight from VCM = VREF/2 to VREF
 on one side and to ground on the other, so a side holds 2^9 = 512 units.
 
 Mismatch model (ASSUMED, the PDK has none): every unit capacitor has an
 independent Gaussian relative error of standard deviation sigma_u, so a weight
 of m units has sigma_u / sqrt(m). The two sides are independent. No gradient,
-no switch or reference error, no comparator error.
+no switch or reference error, no comparator error. Capacitance on the top node
+scales the sampled input and the DAC alike, so it does not move an
+input-referred threshold.
+
+The split-array mismatch limits set the internal-node parasitic to zero: they
+are IDEAL limits. `split_nominal` gives the same circuit with the model's own
+substrate shunt and no mismatch.
 
 Pass criterion ("3 sigma"): at least 99.73 % of converters meet the bound at
 EVERY code. DNL and INL use the end-point line, as sim/adc-model/model.py.
@@ -34,6 +41,10 @@ SEG_LOWER = (16, 8, 4, 2, 1)
 SPLIT_UPPER = (16, 8, 4, 2, 1)
 SPLIT_LOWER = (8, 4, 2, 1)
 BRIDGE = 16 / 15  # units; makes the lower array's span exactly one upper unit
+# Model substrate shunt per unit over unit capacitance (C_minus-sub / C_pm of the
+# candidate unit, sim/mom-cap/model-table.md). The bench puts MINUS, and so the
+# shunt of every lower unit, on the split array's internal node.
+SHUNT_PER_UNIT = 2.940 / 16.903
 
 
 def units(name):
@@ -167,8 +178,17 @@ def largest_sigma(name, draws=DRAWS):
     return result, check
 
 
+def split_nominal():
+    """Worst |DNL| and |INL| of the split array as drawn, with zero mismatch."""
+    ideal = units("split")[:, None]
+    cp = SHUNT_PER_UNIT * ideal[5:10].sum()  # lower units and dummy
+    dnl, inl = linearity("split", ideal, ideal, cp_lower=cp)
+    return {"cp_over_c_lower": SHUNT_PER_UNIT, "max_dnl": float(np.abs(dnl).max()),
+            "max_inl": float(np.abs(inl).max())}
+
+
 def main():
-    out = {"scheme": "Vcm-based switching, top-plate sampling", "draws": DRAWS, "seed": SEED,
+    out = {"scheme": "DR-0002 Vcm-based switching, bottom-plate sampling", "draws": DRAWS, "seed": SEED,
            "yield": YIELD, "arrays": {}, "split_lower_node_parasitic": []}
     for name in ARRAYS:
         sigma, correction = largest_sigma(name)
@@ -176,6 +196,8 @@ def main():
         out["arrays"][name] = {"units_per_side": float(m.sum()), "largest_sigma_u": sigma,
                                "last_correction": correction}
         print(name, m.sum(), {k: f"{100 * v:.3f}%" for k, v in sigma.items()}, flush=True)
+    out["split_nominal"] = split_nominal()
+    print("split nominal", out["split_nominal"])
     # Systematic error of the split array from parasitic on its internal node.
     ideal = units("split")[:, None]
     for ratio in (0.0, 0.01, 0.02, 0.05, 0.10):

@@ -13,10 +13,13 @@ Assumptions (none is measured on this process):
   * the substrate is an ideal ground plane at z = 0;
   * no TopMetal1, fill or neighbouring device; side and top walls carry no flux.
 
-Writes layout/cap-units/extracted.json.
+Writes layout/cap-units/extracted.json. Every row is solved afresh by default.
+`--resume` (to finish an interrupted run) reuses a saved row only if its
+`inputs_sha256`, over the GDS and this source file, still matches.
 """
 
 import argparse
+import hashlib
 import json
 import pathlib
 
@@ -183,6 +186,17 @@ def extract(path, h):
             "h_um": h, "unknowns": int((nodes == 0).sum())}
 
 
+def inputs_sha256(gds):
+    """Digest of everything a row depends on: the layout and this solver."""
+    parts = [hashlib.sha256(p.read_bytes()).digest() for p in (gds, pathlib.Path(__file__))]
+    return hashlib.sha256(b"".join(parts)).hexdigest()
+
+
+def reusable(rows):
+    """Saved rows indexed by what must match for one to stand in for a solve."""
+    return {(r["name"], r["h_um"], r.get("inputs_sha256")): r for r in rows}
+
+
 def self_test():
     """Two full-width plates over ground: exact parallel-plate answers."""
     x = y = np.linspace(0, 2, 11)
@@ -200,29 +214,31 @@ def self_test():
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--self-test", action="store_true")
-    parser.add_argument("--fresh", action="store_true", help="discard saved rows")
+    parser.add_argument("--resume", action="store_true",
+                        help="reuse saved rows whose inputs are unchanged")
     args = parser.parse_args()
     if args.self_test:
         return self_test()
     cases = json.loads((HERE / "gds/units.json").read_text())
     target = HERE / "extracted.json"
     out = {"eps_r_assumed": EPS_R, "method": "finite-difference Laplace, see extract.py", "rows": []}
-    if target.exists() and not args.fresh:  # resume: a full run takes a long time
-        out = json.loads(target.read_text())
-    done = {(r["name"], r["h_um"]) for r in out["rows"]}
+    saved = {}
+    if args.resume and target.exists():
+        saved = reusable(json.loads(target.read_text())["rows"])
     units = sorted((c for c in cases if c["gap_um"] is None), key=lambda c: c["top"] not in CONVERGENCE)
     for case in units:
-        name = case["top"]
+        name, gds = case["top"], HERE / "gds" / case["gds"]
+        digest = inputs_sha256(gds)
         # Grid study on the two candidates; one coarser grid elsewhere, whose
         # bias the study measures (same gap resolution, 3 intervals).
         steps = (0.10, 0.07, 0.05, 0.04) if name in CONVERGENCE else (0.07,)
         for h in steps:
-            if (name, h) in done:
-                continue
-            row = dict(name=name, **extract(HERE / "gds" / case["gds"], h))
+            row = saved.get((name, h, digest))
+            if row is None:
+                row = dict(name=name, **extract(gds, h), inputs_sha256=digest)
+                print(name, h, f"Cpm={row['c_pm_ff']:.3f} Cp={row['c_plus_sub_ff']:.3f} "
+                      f"Cm={row['c_minus_sub_ff']:.3f} fF  n={row['unknowns']}", flush=True)
             out["rows"].append(row)
-            print(name, h, f"Cpm={row['c_pm_ff']:.3f} Cp={row['c_plus_sub_ff']:.3f} "
-                  f"Cm={row['c_minus_sub_ff']:.3f} fF  n={row['unknowns']}", flush=True)
             target.write_text(json.dumps(out, indent=1) + "\n")
 
 

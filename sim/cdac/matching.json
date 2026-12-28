@@ -1,5 +1,5 @@
 {
- "scheme": "Vcm-based switching, top-plate sampling",
+ "scheme": "DR-0002 Vcm-based switching, bottom-plate sampling",
  "draws": 20000,
  "seed": 3,
  "yield": 0.9973,
@@ -76,5 +76,10 @@
    "max_dnl": 1.2914798206278748,
    "max_inl": 2.502242152466474
   }
- ]
+ ],
+ "split_nominal": {
+  "cp_over_c_lower": 0.17393362125066558,
+  "max_dnl": 2.115840889324888,
+  "max_inl": 4.099441723066965
+ }
 }
