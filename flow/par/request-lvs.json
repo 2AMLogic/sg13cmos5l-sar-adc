@@ -1,0 +1,15 @@
+{
+  "schema": "klt.lvs.request/1",
+  "engine": "klayout",
+  "layout": {
+    "netlist": "../build/par/route/sar_ctrl.gate.spice",
+    "top": "sar_ctrl"
+  },
+  "reference": {
+    "netlist": "../build/par/route/sar_ctrl.v",
+    "top": "sar_ctrl",
+    "form": "gate-level-verilog",
+    "library": "sg13cmos5l_stdcell",
+    "pdk": "ihp-sg13cmos5l"
+  }
+}

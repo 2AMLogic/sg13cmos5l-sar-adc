@@ -1,0 +1,55 @@
+{
+  "record": "20261228-dbcd809",
+  "klt": "0.10.15.dev615+ga14b44f11295",
+  "klt_commit": "a14b44f112950352b0c3ee8b27615917e21b952c",
+  "openroad": "26Q3-1510-g6cb3f2b704",
+  "pdk": "store:f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+  "gate1_pdn": {
+    "pdn": true,
+    "tapless": true,
+    "tapcell_master": null
+  },
+  "gate2_lvs": {
+    "status": "match",
+    "power_connectivity": "match"
+  },
+  "gate3_erc": {
+    "erc_status": "clean",
+    "findings": 0,
+    "islands": {
+      "VDD": 1,
+      "VSS": 1
+    },
+    "negative_control_findings": 10
+  },
+  "drc_curated_deck": {
+    "status": "clean",
+    "violations": 0
+  },
+  "sta": [
+    {
+      "corner": "slow_1p08V_125C",
+      "worst_slack_ns": 0.59389,
+      "worst_hold_slack_ns": 0.51918,
+      "setup_violation_count": 0,
+      "hold_violation_count": 0,
+      "timing_status": "constrained"
+    },
+    {
+      "corner": "typ_1p20V_25C",
+      "worst_slack_ns": 0.86991,
+      "worst_hold_slack_ns": 0.32763,
+      "setup_violation_count": 0,
+      "hold_violation_count": 0,
+      "timing_status": "constrained"
+    },
+    {
+      "corner": "fast_1p32V_m40C",
+      "worst_slack_ns": 1.04387,
+      "worst_hold_slack_ns": 0.21848,
+      "setup_violation_count": 0,
+      "hold_violation_count": 0,
+      "timing_status": "constrained"
+    }
+  ]
+}
