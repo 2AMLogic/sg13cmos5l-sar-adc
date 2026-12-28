@@ -107,10 +107,15 @@ def spectrum_metrics(codes, cycles=p.CYCLES):
     }
 
 
-def ramp(per_code=64):
-    """Uniform ramp over the full scale, `per_code` samples per ideal code."""
-    n = per_code * 2**p.BITS
-    return [-p.VREF + p.FULL_SCALE * (i + 0.5) / n for i in range(n)]
+def ramp(per_code=64, overdrive=32):
+    """Uniform ramp, `per_code` samples per ideal code.
+
+    It runs `overdrive` codes past each end of the full scale, so that an offset
+    cannot pass for missing codes.
+    """
+    n = per_code * (2**p.BITS + 2 * overdrive)
+    start = -p.VREF - overdrive * p.LSB
+    return [start + p.LSB * (i + 0.5) / per_code for i in range(n)]
 
 
 def linearity(codes):

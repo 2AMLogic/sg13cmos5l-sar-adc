@@ -37,7 +37,9 @@ def run_case(noise=0.0, offset=0.0, delay=0.0, tau=0.0, seed=1, fault=None):
     out.update(model.spectrum_metrics(out["tone_codes"]))
     out.update(model.linearity(out["ramp_codes"]))
     ideal = [model.ideal_quantizer(v) for v in model.ramp()]
-    out["shift"] = sum(a - b for a, b in zip(out["ramp_codes"], ideal)) / len(ideal)
+    shifts = [a - b for v, a, b in zip(model.ramp(), out["ramp_codes"], ideal)
+              if abs(v) < p.VREF / 2]  # away from the clipped ends
+    out["shift"] = sum(shifts) / len(shifts)
     out["changed"] = sum(a != b for a, b in zip(out["ramp_codes"], ideal))
     return out
 
@@ -60,8 +62,19 @@ def checks(results):
     """(description, passed) for every claim the record makes."""
     ideal = results["ideal"]
     fault = results[CASES[-1][0]]
+    noisy = results["noise 0.50 mV rms, seed 1"]
+    repeat = run_case(noise=0.5e-3)
     q = model.spectrum_metrics([model.ideal_quantizer(v) for v in model.tone()])
     return [
+        ("offset +/-15 mV shifts the mean code by +/-offset/LSB within 0.05 code",
+         all(abs(results[f"offset {s}15 mV"]["shift"] - float(s + "15e-3") / p.LSB) <= 0.05
+             for s in "+-")),
+        ("seeded noise repeats code for code, and another seed differs",
+         repeat["ramp_codes"] == noisy["ramp_codes"]
+         and results["noise 0.50 mV rms, seed 2"]["ramp_codes"] != noisy["ramp_codes"]),
+        ("a delay inside the window changes no code; one beyond it flags every conversion",
+         results["delay 1.7 ns"]["changed"] == 0 and results["delay 1.7 ns"]["ramp_late"] == 0
+         and results["delay 3.0 ns"]["ramp_late"] == len(model.ramp())),
         ("ideal tone and ramp codes equal the ideal quantizer exactly",
          ideal["tone_codes"] == [model.ideal_quantizer(v) for v in model.tone()]
          and ideal["changed"] == 0),
@@ -116,7 +129,9 @@ def record():
 - Tone: {p.AMPLITUDE:.6f} V peak ({p.TONE_DBFS} dBFS), {p.CYCLES / p.RECORD * p.FS / 1e6:.6f} MHz, phase 0.1 rad
 - FFT: {p.RECORD} points, coherent ({p.CYCLES} cycles), rectangular window, DC excluded,
   SNDR over bins 1..N/2, ENOB = (SNDR - 1.76) / 6.02, no full-scale correction
-- Static: uniform ramp, 64 samples per ideal code, code histogram
+- Static: uniform ramp, 64 samples per ideal code, 32 codes past each end, code histogram
+- Mean code shift: against the ideal quantizer, inputs within +/-VREF/2
+- `nan`: the output never changed, so there is nothing to measure
 - Linearity reference: end-point line; a missing code counts as DNL = -1
 - Late decision: bit captured as 0, conversion flagged, code kept in the metrics
 - Capacitor mismatch: none. The one weight error below is planted to test the graders.

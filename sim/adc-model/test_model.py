@@ -56,8 +56,8 @@ class Impairments(unittest.TestCase):
 
 
 class Graders(unittest.TestCase):
-    def test_planted_weight_fault_and_ideal(self):
-        results = {name: run.run_case(**kw) for name, kw in (run.CASES[0], run.CASES[-1])}
+    def test_every_recorded_claim(self):
+        results = {name: run.run_case(**kw) for name, kw in run.CASES}
         for description, ok in run.checks(results):
             self.assertTrue(ok, description)
 
