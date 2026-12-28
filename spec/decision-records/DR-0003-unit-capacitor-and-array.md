@@ -88,11 +88,17 @@ code. 20 000 drawn converters per point.
 
 Largest sigma_u:
 
+The split row is an **ideal limit**: it assumes no capacitance on the internal
+node. As drawn, with the model's substrate shunt, that array fails the DNL and
+INL bounds with zero mismatch (see "Array comparison"). The binary and
+segmented rows have no internal node; capacitance on their top node only scales
+the input and the DAC alike.
+
 | Array | Units per side | DNL < 0.75 | INL < 1.0 | DNL < 0.5 (stretch) | SNDR-budget share: INL <= 0.128 LSB rms |
 |---|---|---|---|---|---|
 | plain binary | 512 | 1.57 % | 1.74 % | 1.05 % | 0.51 % |
 | **segmented 4 + 5** | 512 | 3.58 % | 2.94 % | 2.38 % | **1.05 %** |
-| split 5 + 4, bridge | 48.1 | 0.39 % | 0.45 % | 0.26 % | 0.13 % |
+| split 5 + 4, bridge (ideal limit) | 48.1 | 0.39 % | 0.45 % | 0.26 % | 0.13 % |
 
 The last column comes from `spec/error-budget.md` (proposed), which gives CDAC
 mismatch and reference settling 0.25 mV rms together. All of it is given to
@@ -106,33 +112,47 @@ INL bounds alone would allow 2.9 %.
 |---|---|---|---|
 | Units per side | 512 | 512 | 47 + bridge of 16/15 |
 | Unit area per side (27.4 um2 each) | 0.0140 mm2 | 0.0140 mm2 | 0.0013 mm2 |
-| Input capacitance per side (model) | 10.2 pF | 10.2 pF | 0.64 pF |
-| MSB step to 0.1 LSB, 1 kohm MSB switch | 4.98 ns | 4.98 ns | 0.45 ns |
-| Same, 500 ohm | 2.52 ns | 2.52 ns | 0.28 ns |
-| Allowed sigma_u (budget share) | 0.51 % | 1.05 % | 0.13 % |
-| Capacitor area needed at equal A_C, relative | 4.3 | 1 | 6.3 |
+| Load at VIN, acquisition (model) | 8.65 pF | 8.65 pF | 0.58 pF |
+| Load at the top plate, seen by the comparator (model) | 10.15 pF | 10.15 pF | 0.64 pF |
+| MSB step to 0.1 LSB input-referred, 1 kohm MSB switch | 5.08 ns | 5.08 ns | 0.46 ns |
+| Same, 500 ohm | 2.57 ns | 2.57 ns | 0.29 ns |
+| Peak DNL / INL, model shunt, zero mismatch | 0 / 0 LSB | 0 / 0 LSB | **2.12 / 4.10 LSB (fails)** |
+| Allowed sigma_u (budget share) | 0.51 % | 1.05 % | 0.13 % (ideal limit) |
+| Capacitor area needed at equal A_C, relative | 4.3 | 1 | 6.3 (ideal limit) |
 | Extra cost | none | thermometer decode in the switch drivers | non-unit bridge, internal-node parasitic |
 
 Settling and input load: `sim/cdac-settling` (ideal resistive switches, no
-reference impedance, model substrate capacitance on the top node).
+reference impedance, model substrate capacitance on the top node). Acquisition
+is DR-0002's sampling state: top plate clamped to `VCM`, every bottom plate,
+dummy included, on `VIN`. DR-0002 defines no split array; its internal node is
+taken as unclamped. The 1.5 pF between the two ports is the model's MINUS shunt
+over 512 units. It also attenuates the sampled input at the top plate by 0.852,
+so the 0.1 LSB settling band is that much narrower there.
 
 **Segmented** wins: it has the binary array's area, load and settling and
 accepts about twice the mismatch.
 
 **Split is rejected.** Capacitance to substrate on its internal node shifts the
 lower weights, and no gain correction removes it: 1 % of the lower array's
-capacitance gives 0.27 LSB INL, 2 % gives 0.54, 5 % gives 1.31. The unit's own
-substrate capacitance is 3.7 % of its value at best. The bridge is also not a
-unit capacitor. And for the same matching coefficient it needs more total
-capacitor area than the segmented array, not less.
+capacitance gives 0.27 LSB INL, 2 % gives 0.54, 5 % gives 1.31. The bench's
+nominal circuit (16/15 bridge, model shunt of 17.4 % per lower unit) gives
+2.116 LSB peak DNL and 4.099 LSB peak INL with no mismatch at all, against
+bounds of 0.75 and 1.0. The field solve's smaller figure for the same terminal,
+3.7 %, still gives about 0.98 LSB INL. A re-sized bridge could cancel a known
+parasitic; that is not studied, and the bridge is not a unit capacitor. Even in
+its ideal limit, for the same matching coefficient, the split array needs more
+total capacitor area than the segmented array, not less.
 
 ## Consequences
 
-- **Input load is large.** About 9 to 10 pF per side, above the 1 to 8 pF source
-  range in `spec/comparator-requirement.md` (#6). With four sample clocks
-  (25 ns) and 7.6 time constants the whole sampling path needs about 320 to
-  360 ohm (#5).
-- **Settling:** the MSB switch needs about 600 ohm or less to fit 3 ns (#5).
+- **Input load is large.** The source at `VIN` drives 8.65 pF per side. With
+  four sample clocks (25 ns) and 7.6 time constants the whole sampling path
+  needs about 380 ohm (#5).
+- **The comparator's source capacitance is 10.15 pF**, above the 1 to 8 pF range
+  in `spec/comparator-requirement.md` (#6). The array's attenuation, 1/0.852 =
+  1.17 from input to top plate, also exceeds the "up to 1.1" assumed there (R9);
+  the 0.50 mV noise bound then refers to 0.59 mV, against 0.597 mV (#6).
+- **Settling:** the MSB switch needs about 580 ohm or less to fit 3 ns (#5).
 - A smaller unit lowers both, and tightens nothing in sigma terms, but raises
   sigma for the same A_C. The PCell floor (2 x 2 um, 3.6 fF) is the limit.
 - DR-0002's switch table is per binary capacitor. For the upper four bits #5

@@ -9,6 +9,7 @@ klayout -b -r layout/cap-units/make_units.py \
   -rd pdk=$PDK_ROOT/ihp-sg13cmos5l -rd out=layout/cap-units/gds
 python3 -m venv sim/build/venv
 sim/build/venv/bin/pip install klayout==0.30.12 numpy scipy pyamg docopt
+sim/build/venv/bin/python -m unittest layout/cap-units/test_cap_units.py
 sim/build/venv/bin/python layout/cap-units/drc.py          # PDK deck -> drc_pdk.json
 sim/build/venv/bin/python layout/cap-units/extract.py --self-test
 OMP_NUM_THREADS=1 sim/build/venv/bin/python layout/cap-units/extract.py          # solves every row; --resume finishes a cut-off run
