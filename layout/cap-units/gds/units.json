@@ -1,0 +1,407 @@
+[
+ {
+  "gds": "cmomi_min_m14_double.gds",
+  "top": "cmomi_min_m14_double",
+  "device": "cap_cmomi",
+  "l_um": 2.0,
+  "w_um": 2.0,
+  "mmin": 1,
+  "mmax": 4,
+  "feed": "double",
+  "gap_um": null,
+  "metal_bbox_um": [
+   3.48,
+   2.42
+  ]
+ },
+ {
+  "gds": "cmomi_mid_m14_double.gds",
+  "top": "cmomi_mid_m14_double",
+  "device": "cap_cmomi",
+  "l_um": 4.2,
+  "w_um": 3.56,
+  "mmin": 1,
+  "mmax": 4,
+  "feed": "double",
+  "gap_um": null,
+  "metal_bbox_um": [
+   6.0,
+   4.2
+  ]
+ },
+ {
+  "gds": "cmomi_big_m14_double.gds",
+  "top": "cmomi_big_m14_double",
+  "device": "cap_cmomi",
+  "l_um": 8.4,
+  "w_um": 8.9,
+  "mmin": 1,
+  "mmax": 4,
+  "feed": "double",
+  "gap_um": null,
+  "metal_bbox_um": [
+   10.200000000000001,
+   9.540000000000001
+  ]
+ },
+ {
+  "gds": "cmomi_mid_m24_double.gds",
+  "top": "cmomi_mid_m24_double",
+  "device": "cap_cmomi",
+  "l_um": 4.2,
+  "w_um": 3.56,
+  "mmin": 2,
+  "mmax": 4,
+  "feed": "double",
+  "gap_um": null,
+  "metal_bbox_um": [
+   6.0,
+   4.2
+  ]
+ },
+ {
+  "gds": "cmomi_mid_m13_double.gds",
+  "top": "cmomi_mid_m13_double",
+  "device": "cap_cmomi",
+  "l_um": 4.2,
+  "w_um": 3.56,
+  "mmin": 1,
+  "mmax": 3,
+  "feed": "double",
+  "gap_um": null,
+  "metal_bbox_um": [
+   6.0,
+   4.2
+  ]
+ },
+ {
+  "gds": "cmomi_mid_m34_double.gds",
+  "top": "cmomi_mid_m34_double",
+  "device": "cap_cmomi",
+  "l_um": 4.2,
+  "w_um": 3.56,
+  "mmin": 3,
+  "mmax": 4,
+  "feed": "double",
+  "gap_um": null,
+  "metal_bbox_um": [
+   6.0,
+   4.2
+  ]
+ },
+ {
+  "gds": "cmomi_mid_m14_same.gds",
+  "top": "cmomi_mid_m14_same",
+  "device": "cap_cmomi",
+  "l_um": 4.2,
+  "w_um": 3.56,
+  "mmin": 1,
+  "mmax": 4,
+  "feed": "same",
+  "gap_um": null,
+  "metal_bbox_um": [
+   5.45,
+   3.98
+  ]
+ },
+ {
+  "gds": "cmomf_min_m14.gds",
+  "top": "cmomf_min_m14",
+  "device": "cap_cmomf",
+  "l_um": 2.0,
+  "w_um": 2.0,
+  "mmin": 1,
+  "mmax": 4,
+  "feed": null,
+  "gap_um": null,
+  "metal_bbox_um": [
+   2.0,
+   2.0
+  ]
+ },
+ {
+  "gds": "cmomf_mid_m14.gds",
+  "top": "cmomf_mid_m14",
+  "device": "cap_cmomf",
+  "l_um": 3.6,
+  "w_um": 3.6,
+  "mmin": 1,
+  "mmax": 4,
+  "feed": null,
+  "gap_um": null,
+  "metal_bbox_um": [
+   3.6,
+   3.6
+  ]
+ },
+ {
+  "gds": "cmomf_big_m14.gds",
+  "top": "cmomf_big_m14",
+  "device": "cap_cmomf",
+  "l_um": 8.6,
+  "w_um": 8.6,
+  "mmin": 1,
+  "mmax": 4,
+  "feed": null,
+  "gap_um": null,
+  "metal_bbox_um": [
+   8.6,
+   8.6
+  ]
+ },
+ {
+  "gds": "cmomf_mid_m24.gds",
+  "top": "cmomf_mid_m24",
+  "device": "cap_cmomf",
+  "l_um": 3.6,
+  "w_um": 3.6,
+  "mmin": 2,
+  "mmax": 4,
+  "feed": null,
+  "gap_um": null,
+  "metal_bbox_um": [
+   3.6,
+   3.6
+  ]
+ },
+ {
+  "gds": "cmomf_mid_m13.gds",
+  "top": "cmomf_mid_m13",
+  "device": "cap_cmomf",
+  "l_um": 3.6,
+  "w_um": 3.6,
+  "mmin": 1,
+  "mmax": 3,
+  "feed": null,
+  "gap_um": null,
+  "metal_bbox_um": [
+   3.6,
+   3.6
+  ]
+ },
+ {
+  "gds": "cmomf_mid_m34.gds",
+  "top": "cmomf_mid_m34",
+  "device": "cap_cmomf",
+  "l_um": 3.6,
+  "w_um": 3.6,
+  "mmin": 3,
+  "mmax": 4,
+  "feed": null,
+  "gap_um": null,
+  "metal_bbox_um": [
+   3.6,
+   3.6
+  ]
+ },
+ {
+  "gds": "pair_cmomi_mid_m14_double_000nm.gds",
+  "top": "cmomi_mid_m14_double",
+  "device": "cap_cmomi",
+  "l_um": 4.2,
+  "w_um": 3.56,
+  "mmin": 1,
+  "mmax": 4,
+  "feed": "double",
+  "gap_um": 0.0,
+  "metal_bbox_um": [
+   6.0,
+   4.2
+  ]
+ },
+ {
+  "gds": "pair_cmomi_mid_m14_double_100nm.gds",
+  "top": "cmomi_mid_m14_double",
+  "device": "cap_cmomi",
+  "l_um": 4.2,
+  "w_um": 3.56,
+  "mmin": 1,
+  "mmax": 4,
+  "feed": "double",
+  "gap_um": 0.1,
+  "metal_bbox_um": [
+   6.0,
+   4.2
+  ]
+ },
+ {
+  "gds": "pair_cmomi_mid_m14_double_175nm.gds",
+  "top": "cmomi_mid_m14_double",
+  "device": "cap_cmomi",
+  "l_um": 4.2,
+  "w_um": 3.56,
+  "mmin": 1,
+  "mmax": 4,
+  "feed": "double",
+  "gap_um": 0.175,
+  "metal_bbox_um": [
+   6.0,
+   4.2
+  ]
+ },
+ {
+  "gds": "pair_cmomi_mid_m14_double_180nm.gds",
+  "top": "cmomi_mid_m14_double",
+  "device": "cap_cmomi",
+  "l_um": 4.2,
+  "w_um": 3.56,
+  "mmin": 1,
+  "mmax": 4,
+  "feed": "double",
+  "gap_um": 0.18,
+  "metal_bbox_um": [
+   6.0,
+   4.2
+  ]
+ },
+ {
+  "gds": "pair_cmomi_mid_m14_double_205nm.gds",
+  "top": "cmomi_mid_m14_double",
+  "device": "cap_cmomi",
+  "l_um": 4.2,
+  "w_um": 3.56,
+  "mmin": 1,
+  "mmax": 4,
+  "feed": "double",
+  "gap_um": 0.205,
+  "metal_bbox_um": [
+   6.0,
+   4.2
+  ]
+ },
+ {
+  "gds": "pair_cmomi_mid_m14_double_210nm.gds",
+  "top": "cmomi_mid_m14_double",
+  "device": "cap_cmomi",
+  "l_um": 4.2,
+  "w_um": 3.56,
+  "mmin": 1,
+  "mmax": 4,
+  "feed": "double",
+  "gap_um": 0.21,
+  "metal_bbox_um": [
+   6.0,
+   4.2
+  ]
+ },
+ {
+  "gds": "pair_cmomi_mid_m14_double_250nm.gds",
+  "top": "cmomi_mid_m14_double",
+  "device": "cap_cmomi",
+  "l_um": 4.2,
+  "w_um": 3.56,
+  "mmin": 1,
+  "mmax": 4,
+  "feed": "double",
+  "gap_um": 0.25,
+  "metal_bbox_um": [
+   6.0,
+   4.2
+  ]
+ },
+ {
+  "gds": "pair_cmomf_mid_m14_000nm.gds",
+  "top": "cmomf_mid_m14",
+  "device": "cap_cmomf",
+  "l_um": 3.6,
+  "w_um": 3.6,
+  "mmin": 1,
+  "mmax": 4,
+  "feed": null,
+  "gap_um": 0.0,
+  "metal_bbox_um": [
+   3.6,
+   3.6
+  ]
+ },
+ {
+  "gds": "pair_cmomf_mid_m14_100nm.gds",
+  "top": "cmomf_mid_m14",
+  "device": "cap_cmomf",
+  "l_um": 3.6,
+  "w_um": 3.6,
+  "mmin": 1,
+  "mmax": 4,
+  "feed": null,
+  "gap_um": 0.1,
+  "metal_bbox_um": [
+   3.6,
+   3.6
+  ]
+ },
+ {
+  "gds": "pair_cmomf_mid_m14_175nm.gds",
+  "top": "cmomf_mid_m14",
+  "device": "cap_cmomf",
+  "l_um": 3.6,
+  "w_um": 3.6,
+  "mmin": 1,
+  "mmax": 4,
+  "feed": null,
+  "gap_um": 0.175,
+  "metal_bbox_um": [
+   3.6,
+   3.6
+  ]
+ },
+ {
+  "gds": "pair_cmomf_mid_m14_180nm.gds",
+  "top": "cmomf_mid_m14",
+  "device": "cap_cmomf",
+  "l_um": 3.6,
+  "w_um": 3.6,
+  "mmin": 1,
+  "mmax": 4,
+  "feed": null,
+  "gap_um": 0.18,
+  "metal_bbox_um": [
+   3.6,
+   3.6
+  ]
+ },
+ {
+  "gds": "pair_cmomf_mid_m14_205nm.gds",
+  "top": "cmomf_mid_m14",
+  "device": "cap_cmomf",
+  "l_um": 3.6,
+  "w_um": 3.6,
+  "mmin": 1,
+  "mmax": 4,
+  "feed": null,
+  "gap_um": 0.205,
+  "metal_bbox_um": [
+   3.6,
+   3.6
+  ]
+ },
+ {
+  "gds": "pair_cmomf_mid_m14_210nm.gds",
+  "top": "cmomf_mid_m14",
+  "device": "cap_cmomf",
+  "l_um": 3.6,
+  "w_um": 3.6,
+  "mmin": 1,
+  "mmax": 4,
+  "feed": null,
+  "gap_um": 0.21,
+  "metal_bbox_um": [
+   3.6,
+   3.6
+  ]
+ },
+ {
+  "gds": "pair_cmomf_mid_m14_250nm.gds",
+  "top": "cmomf_mid_m14",
+  "device": "cap_cmomf",
+  "l_um": 3.6,
+  "w_um": 3.6,
+  "mmin": 1,
+  "mmax": 4,
+  "feed": null,
+  "gap_um": 0.25,
+  "metal_bbox_um": [
+   3.6,
+   3.6
+  ]
+ }
+]
