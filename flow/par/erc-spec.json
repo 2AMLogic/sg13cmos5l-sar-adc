@@ -1,0 +1,117 @@
+{
+  "stackup": [
+    {
+      "name": "GatPoly",
+      "layer": "5/0",
+      "role": "gate",
+      "active_layer": "1/0"
+    },
+    {
+      "name": "Metal1",
+      "layer": "8/0",
+      "label_layer": "8/25"
+    },
+    {
+      "name": "Metal2",
+      "layer": "10/0"
+    },
+    {
+      "name": "Metal3",
+      "layer": "30/0",
+      "label_layer": "30/25"
+    },
+    {
+      "name": "Metal4",
+      "layer": "50/0"
+    },
+    {
+      "name": "TopMetal1",
+      "layer": "126/0",
+      "label_layer": "126/25"
+    }
+  ],
+  "vias": [
+    {
+      "name": "Cont",
+      "layer": "6/0",
+      "between": [
+        "GatPoly",
+        "Metal1"
+      ]
+    },
+    {
+      "name": "Via1",
+      "layer": "19/0",
+      "between": [
+        "Metal1",
+        "Metal2"
+      ]
+    },
+    {
+      "name": "Via2",
+      "layer": "29/0",
+      "between": [
+        "Metal2",
+        "Metal3"
+      ]
+    },
+    {
+      "name": "Via3",
+      "layer": "49/0",
+      "between": [
+        "Metal3",
+        "Metal4"
+      ]
+    },
+    {
+      "name": "TopVia1",
+      "layer": "125/0",
+      "between": [
+        "Metal4",
+        "TopMetal1"
+      ]
+    }
+  ],
+  "nets": [
+    {
+      "name": "VDD",
+      "kind": "supply"
+    },
+    {
+      "name": "VSS",
+      "kind": "supply"
+    }
+  ],
+  "ties": [
+    {
+      "name": "psub_vss",
+      "well_layer": null,
+      "well_complement_of": [
+        "31/0"
+      ],
+      "tap_layer": "1/0",
+      "tap_requires": [
+        "14/0"
+      ],
+      "connect_to": "Metal1",
+      "through": "Cont",
+      "net": "VSS"
+    },
+    {
+      "name": "nwell_vdd",
+      "well_layer": "31/0",
+      "tap_layer": "1/0",
+      "tap_requires": [
+        "31/0"
+      ],
+      "tap_excludes": [
+        "14/0"
+      ],
+      "connect_to": "Metal1",
+      "through": "Cont",
+      "net": "VDD"
+    }
+  ],
+  "common_native_substrate": true,
+  "_comment": "sg13cmos5l stack (Metal1-Metal4, TopMetal1; no Metal5 or TopMetal2). Nets: one island per supply. Ties: the n-well tap is active inside NWell (31/0) without pSD (14/0); the substrate tap is active under pSD; both reach Metal1 through Cont. common_native_substrate: no deep n-well is drawn."
+}

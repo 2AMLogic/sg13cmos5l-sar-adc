@@ -1,6 +1,56 @@
 {
   "schema": 1,
-  "imports": [],
+  "imports": [
+    {
+      "from": "2AMLogic/sg13g2-sar-adc",
+      "commit": "dbcd809dbb790209d5ba36e565ecabc2cbdce3cb",
+      "mode": "vendored",
+      "files": [
+        {
+          "upstream": "rtl/sar_ctrl.v",
+          "local": "rtl/sar_ctrl.v",
+          "sha256": "ec6dfe5148f61323ac1eea415e560f534793eff48fd16cb813b7e14ad8dc2292",
+          "upstream_sha256": "ec6dfe5148f61323ac1eea415e560f534793eff48fd16cb813b7e14ad8dc2292"
+        },
+        {
+          "upstream": "rtl/models/comparator_ideal.v",
+          "local": "rtl/models/comparator_ideal.v",
+          "sha256": "dc9350990879de3262ac3ae729365a53d28a97ffe7780e2e1cfb995c8b0db48c",
+          "upstream_sha256": "dc9350990879de3262ac3ae729365a53d28a97ffe7780e2e1cfb995c8b0db48c"
+        },
+        {
+          "upstream": "verification/run.py",
+          "local": "verification/run.py",
+          "sha256": "cc2d162937c1aafe5632e5ebd5e45e12dbf68970e60ca6667d313699c6917b08",
+          "upstream_sha256": "cc2d162937c1aafe5632e5ebd5e45e12dbf68970e60ca6667d313699c6917b08"
+        },
+        {
+          "upstream": "verification/sar_ctrl_cocotb.py",
+          "local": "verification/sar_ctrl_cocotb.py",
+          "sha256": "002531702c119f29b77cd15be54172eb8f247c91b3a304e910e8de7e0313c63e",
+          "upstream_sha256": "002531702c119f29b77cd15be54172eb8f247c91b3a304e910e8de7e0313c63e"
+        },
+        {
+          "upstream": "verification/sar_ctrl_tb.v",
+          "local": "verification/sar_ctrl_tb.v",
+          "sha256": "0e042a05dabec6c73466e8697a072d727abc936197c1279d16e8a184631d1b58",
+          "upstream_sha256": "0e042a05dabec6c73466e8697a072d727abc936197c1279d16e8a184631d1b58"
+        },
+        {
+          "upstream": "verification/negative_controls.py",
+          "local": "verification/negative_controls.py",
+          "sha256": "c2e5f912046e40298409c02beaeedcb20d5a5e98bae8deb94c8c837dbb5485e0",
+          "upstream_sha256": "c2e5f912046e40298409c02beaeedcb20d5a5e98bae8deb94c8c837dbb5485e0"
+        },
+        {
+          "upstream": "verification/test_negative_controls.py",
+          "local": "verification/test_negative_controls.py",
+          "sha256": "562f4d4079f8a80ef07b04bd5a48f614e36b39d833d263d379516b2651c3635a",
+          "upstream_sha256": "562f4d4079f8a80ef07b04bd5a48f614e36b39d833d263d379516b2651c3635a"
+        }
+      ]
+    }
+  ],
   "in_tree": [
     {
       "block": "comparator",
