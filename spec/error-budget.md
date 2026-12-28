@@ -52,6 +52,18 @@ excluded from SNDR; it is limited by headroom in the comparator requirement.
 | Largest comparator noise, other terms held | 0.590 mV rms (0.280 LSB) |
 | With 1.0 mV rms comparator noise (sibling draft) | total 1.348 mV rms, SNDR 54.07 dB, ENOB 8.69: **shortfall** of 1.93 dB |
 
+## Referral to the comparator pins
+
+The allocations above are at the converter input. Comparator bounds are taken at
+its pins, divided by k = 1 + 100 fF / 1 pF = 1.10. Array top-plate
+parasitics are not counted; issue #3 must re-derive k.
+
+| Comparator term | At the converter input | Bound at the pins (rounded down) |
+|---|---|---|
+| Noise, rms | 0.500 mV | 0.45 mV |
+| Offset, \|mean\| + 3 sigma | 15.0 mV | 13.6 mV |
+| Residual error | 0.100 mV | 0.09 mV |
+
 ## Checks on single terms
 
 | Check | Value |

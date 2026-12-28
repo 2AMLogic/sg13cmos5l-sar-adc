@@ -39,10 +39,12 @@ rms). `SNDR ≥ 56.0 dB` allows 0.890 mV (0.422 LSB) rms beyond ideal
 quantization. The budget totals 1.032 mV against 1.079 mV allowed, quantization
 included: 56.38 dB.
 
-The budget does not cover the stretch values. At 58.35 dB, 0.554 mV is allowed
-beyond quantization; 0.30 mV of comparator noise, 5 ps of jitter at 12.5 MHz
-(0.267 mV) and 1 pF of kT/C (0.105 mV) leave, removed in power, 0.37 mV for
-reference and distortion.
+The budget does not cover the stretch values. They are graded at 25 MS/s,
+`tt`, 27 °C, 1.20 V with 5 ps of jitter (spec, "Dynamic rows"). There 58.35 dB
+allows 0.616 mV beyond quantization; 0.30 mV of comparator noise, 0.297 mV of
+jitter error and 1 pF of kT/C (0.091 mV) leave, removed in power, 0.44 mV for
+reference and distortion. With the target column's 10 ps the same noise terms
+alone give 57.99 dB, under 58.35 dB, so each column carries its own jitter.
 
 kT/C stays within 0.05 LSB if the array is at least 988 fF per side. That is a
 requirement #3 should check, not an array choice.
@@ -68,11 +70,20 @@ disagreed with them. The rule now:
 - **Spur: not a term of the SNDR budget.** `SFDR` is graded separately. The
   largest spur, 0.341 mV, is smaller than the 0.600 mV deterministic sum, so
   meeting `SNDR` does not show `SFDR`.
-- **Offset: the converter row is 20 mV**, was 15 mV. The comparator keeps 15 mV
-  (R2, the figure already filed upstream) and 5 mV is left for the sampling
-  switch and the rest, added linearly. The 5 mV is an assumed share; #5 checks
-  it. The alternative, keeping 15 mV and cutting the comparator to 10 mV, was
-  not taken: it asks more of a comparator that has not shown 15 mV.
+- **Offset: the converter row is 20 mV**, was 15 mV. The comparator has 15 mV
+  and 5 mV is left for the sampling switch and the rest, added linearly, all at
+  the converter input. The 5 mV is an assumed share; #5 checks it.
+  The alternative, keeping a 15 mV row and cutting the comparator's share to
+  10 mV, was not taken: it asks more of a comparator that has not shown 15 mV.
+
+- **Referral: comparator bounds are at its pins**, the spec rows at the
+  converter input. With `k = 1 + 100 fF / 1 pF` = 1.10, R1 goes from 0.50 to
+  0.45 mV, R2 from 15 to 13.6 mV and R8 from 100 to 90 µV, so that each stays
+  within its allocation at the converter input. Before this, R1 at its limit
+  gave 0.55 mV against the 0.50 mV row, and R2 plus 5 mV gave 21.5 mV against
+  20 mV. The alternative, keeping the pin figures and loosening the rows to
+  0.55 mV and 22 mV, was not taken. `k` depends on the array and its
+  parasitics (#3). The issue filed upstream quotes the earlier figures.
 
 The behavioral-model run record made before this change stays as it is, at its
 stated 1.0 V and −0.5 dBFS. A later record in `sim/adc-model/records/` repeats
@@ -110,7 +121,7 @@ mismatch spread and that every section maps to the same nominal models.
 | DNL / INL, no mismatch | kept | Inside the ±0.8 to ±1.0 LSB datasheet limits for DNL; INL 1.0 matches the ADC10040 and trails the ADS7884. |
 | DNL / INL, 3σ mismatch | kept OPEN | No mismatch data (#3). |
 | Unit capacitor and array | kept OPEN | The MIM sizing does not apply (#3). |
-| Reference and common-mode pins | changed | Levels now stated (sibling draft's conditions). Impedance stays OPEN: it depends on the array. |
+| Reference and common-mode pins | changed | Levels now stated (sibling draft's conditions). The `VCM` tolerance is about the reference midpoint `(VREFP + VREFN)/2`; performance is qualified with `VREFN` = 0 V. Impedance stays OPEN: it depends on the array. |
 | Comparator requirement | changed | See below. |
 | Clock | changed | Jitter, duty and edge added; ratio stays OPEN (#4). Jitter 10 ps is the value the error budget uses; duty and edge values are assumed, from the sibling draft. |
 | Active power | kept | 234 fJ/conversion-step at ENOB 9.0, far above Liu's part, so it is loose on purpose. The array's switching energy is unknown until #3. |
@@ -126,7 +137,7 @@ and INL) is a starting point, not adopted here.
 
 | Row | Value and reason |
 |---|---|
-| Offset error | ≤ 20 mV 3σ untrimmed: 15 mV from the [comparator draft](https://github.com/2AMLogic/sg13cmos5l-comparator/blob/6934c0f6deb740b660665e6f09937ad609ea0be9/README.md) plus an assumed 5 mV for the sampling switch and the rest. Stretch 8 mV is the comparator draft's stretch figure. 20 mV is 9.5 LSB at 1.08 V, far looser than the ADS7884's ±1 LSB: a user needs system calibration. It does not clip a −1 dBFS tone (117 mV headroom). |
+| Offset error | ≤ 20 mV 3σ untrimmed: 15 mV for the comparator, taken from the [comparator draft](https://github.com/2AMLogic/sg13cmos5l-comparator/blob/6934c0f6deb740b660665e6f09937ad609ea0be9/README.md) figure, plus an assumed 5 mV for the sampling switch and the rest. At the pins the comparator share is 13.6 mV. Stretch 8 mV is the comparator draft's stretch figure; a comparator with 8 mV at its pins shows 8.8 mV at the converter input, so the converter stretch needs a comparator under 7.3 mV. 20 mV is 9.5 LSB at 1.08 V, far looser than the ADS7884's ±1 LSB: a user needs system calibration. It does not clip a −1 dBFS tone (117 mV headroom). |
 | Gain error, 3σ mismatch | OPEN (#3). It depends on the array topology (a split or bridge array adds a ratio a binary array does not have) and on mismatch data that does not exist. |
 | Gain error, systematic | OPEN (#5). It depends on the sampling method and the top-plate parasitics. No bound is derived yet. The ADS7884's ±1 LSB total is a market reference only. A separate row follows [gf180 DR-0012](https://github.com/2AMLogic/gf180-sar-adc/blob/main/spec/decision-records/DR-0012-gain-error-deterministic-vs-mismatch.md) (proposed), which found a mismatch-only gain row leaves the deterministic term unbounded. |
 | Input drive | Levels from the sibling draft. Impedance and capacitance OPEN. |
@@ -145,7 +156,8 @@ ADC draft); `sg13cmos5l-comparator` drafts 1.0 mV rms and 2.0 ns.
 not meet this block's ENOB target even with every other term zero: it alone
 gives 55.29 dB at `VREF` = 1.08 V and 55.94 dB at 1.20 V, under 56.0 dB.
 0.50 mV is one allocation that closes the error budget, not the only one; with
-the budget's other terms held the ceiling is 0.590 mV. The sibling comparator design
+the budget's other terms held the ceiling is 0.590 mV. Both are at the converter
+input; at the comparator pins the requirement is 0.45 mV. The sibling comparator design
 reports 1.305 mV rms grid mean (as quoted by the comparator README), so this is
 a known risk. #6 files the requirement and may re-allocate by a new record.
 

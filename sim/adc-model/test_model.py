@@ -75,6 +75,15 @@ class Budget(unittest.TestCase):
                                 p.ALLOC_RANDOM[p.COMPARATOR_NOISE_KEY])
         self.assertEqual(budget.OUTPUT.read_text(), budget.render())
 
+    def test_comparator_requirement_quotes_the_referred_bounds(self):
+        doc = (budget.OUTPUT.parent / "comparator-requirement.md").read_text()
+        noise = budget.pins(p.ALLOC_RANDOM[p.COMPARATOR_NOISE_KEY], 0.01e-3)
+        offset = budget.pins(p.COMPARATOR_OFFSET, 0.1e-3)
+        residual = budget.pins(p.ALLOC_DETERMINISTIC[p.COMPARATOR_RESIDUAL_KEY], 0.01e-3)
+        self.assertIn(f"| <= {noise * 1e3:.2f} mV |", doc)
+        self.assertIn(f"<= {offset * 1e3:.1f} mV |", doc)
+        self.assertIn(f"| <= {residual * 1e6:.0f} uV |", doc)
+
 
 if __name__ == "__main__":
     unittest.main()

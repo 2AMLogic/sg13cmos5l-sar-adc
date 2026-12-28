@@ -50,30 +50,45 @@ def main():
     print(f"signal rms at {DBFS:.0f} dBFS: {SIGNAL_RMS:.1f} LSB")
 
     lo = lsb(VDD_LO)
-    print("\n== Allowed totals and single terms, VREF = 1.08 V, -1 dBFS")
+    print("\n== Allowed totals and single terms, -1 dBFS, at each column's grading point")
     print("(the split between sources is sim/adc-model/params.py, not this script)")
-    for name, sndr, comp, t_j, fs, sfdr in (
-        ("target", 56.0, 0.50e-3, 10e-12, FS, 66.0),
-        ("stretch", sndr_db(9.4), 0.30e-3, 5e-12, FS_STRETCH, 72.0),
+    for name, sndr, comp, t_j, fs, sfdr, vref in (
+        ("target", 56.0, 0.50e-3, 10e-12, FS, 66.0, VDD_LO),
+        ("stretch", sndr_db(9.4), 0.30e-3, 5e-12, FS_STRETCH, 72.0, VDD),
     ):
+        lo = lsb(vref)
         total = budget_lsb(sndr)
         c, j = comp / lo, jitter_lsb(t_j, fs)
         spur = SIGNAL_RMS / 10 ** (sfdr / 20)
-        print(f"{name}: SNDR {sndr:.2f} dB -> total {total:.3f} LSB = {total * lo * 1e3:.3f} mV rms")
+        print(f"{name} (VREF {vref:.2f} V): SNDR {sndr:.2f} dB -> total {total:.3f} LSB = {total * lo * 1e3:.3f} mV rms")
         print(f"  comparator {comp * 1e3:.2f} mV = {c:.3f} LSB")
         print(f"  jitter {t_j * 1e12:.0f} ps at fin = {fs / 2e6:.1f} MHz = {j:.3f} LSB = {j * lo * 1e3:.3f} mV rms")
         print(f"  largest spur at {sfdr:.0f} dBc = {spur:.3f} LSB = {spur * lo * 1e3:.3f} mV rms")
 
-    # Stretch remainder: independent terms leave the budget in power.
-    stretch = budget_lsb(sndr_db(9.4)) * lo
-    kt_c = math.sqrt(2 * K_B * 398.15 / 1e-12)
-    terms = (0.30e-3, jitter_lsb(5e-12, FS_STRETCH) * lo, kt_c)
-    left = math.sqrt(stretch**2 - sum(t**2 for t in terms))
-    print(f"stretch: kT/C at 1 pF per side = {kt_c * 1e3:.3f} mV rms")
+    # Stretch remainder at its own grading point (25 MS/s, 27 C, 1.20 V, 5 ps):
+    # independent terms leave the budget in power.
+    nom = lsb(VDD)
+    fin = params.CYCLES / params.RECORD * FS_STRETCH
+    signal = SIGNAL_RMS * nom
+    allowed = budget_lsb(sndr_db(9.4)) * nom
+    kt_c_27 = math.sqrt(2 * K_B * 300.15 / 1e-12)
+    j5, j10 = (2 * math.pi * fin * signal * t for t in (5e-12, 10e-12))
+    left = math.sqrt(allowed**2 - 0.30e-3**2 - j5**2 - kt_c_27**2)
+    worse = math.sqrt(nom**2 / 12 + 0.30e-3**2 + j10**2 + kt_c_27**2)
+    print(f"stretch at 25 MS/s, 1.20 V: allowed beyond quantization {allowed * 1e3:.3f} mV rms")
+    print(f"  jitter 5 ps {j5 * 1e3:.3f} mV rms, kT/C at 1 pF per side {kt_c_27 * 1e3:.3f} mV rms")
     print(f"  left for reference and distortion = {left * 1e3:.3f} mV rms")
+    print(f"  with 10 ps and the noise terms alone: SNDR {20 * math.log10(signal / worse):.2f} dB")
 
+    k = params.INPUT_REFERRAL
+    print(f"\n== Comparator pins to converter input, k = {k:.2f}")
+    print(f"noise 0.50 mV at the pins -> {0.50 * k:.3f} mV; offset 15 mV -> {15 * k:.1f} mV, plus 5 mV = {15 * k + 5:.1f} mV")
+    print(f"pin bounds: noise 0.45 mV -> {0.45 * k:.3f} mV; offset 13.6 mV -> {13.6 * k:.2f} mV")
+
+    kt_c = math.sqrt(2 * K_B * 398.15 / 1e-12)
     # Why the Clock row is not 20 ps: the error budget with its sampling
     # allocation replaced by kT/C and the jitter error (rss), in volts.
+    lo = lsb(VDD_LO)
     jitter = jitter_lsb(20e-12, FS) * lo
     random = dict(params.ALLOC_RANDOM)
     random["sampling (kT/C and clock jitter)"] = math.hypot(kt_c, jitter)
@@ -83,6 +98,7 @@ def main():
     print(f"jitter error {jitter * 1e3:.3f} mV rms")
     print(f"total {total * 1e3:.3f} mV rms -> SNDR {20 * math.log10(SIGNAL_RMS * lo / total):.2f} dB")
 
+    lo = lsb(VDD_LO)
     print("\n== Comparator draft figure (1.0 mV rms) against this budget, comparator alone")
     for v in (VDD_LO, VDD, VDD_HI):
         c = 1.0e-3 / lsb(v)

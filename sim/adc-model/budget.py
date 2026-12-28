@@ -56,6 +56,11 @@ def enob(sndr_db):
     return (sndr_db - 1.76) / 6.02
 
 
+def pins(at_input, step):
+    """Comparator-pin bound for a converter-input allocation, rounded down."""
+    return math.floor(at_input / p.INPUT_REFERRAL / step) * step
+
+
 def volts(v):
     return f"{v * 1e3:.3f} mV | {v / p.LSB:.3f}"
 
@@ -113,6 +118,18 @@ excluded from SNDR; it is limited by headroom in the comparator requirement.
 | Margin, unallocated independent noise | {r["margin_rss"] * 1e3:.3f} mV rms ({r["margin_rss"] / p.LSB:.3f} LSB) |
 | Largest comparator noise, other terms held | {r["max_comparator_noise"] * 1e3:.3f} mV rms ({r["max_comparator_noise"] / p.LSB:.3f} LSB) |
 | With {p.SIBLING_NOISE * 1e3:.1f} mV rms comparator noise (sibling draft) | total {r["with_sibling"] * 1e3:.3f} mV rms, SNDR {r["sndr_sibling"]:.2f} dB, ENOB {enob(r["sndr_sibling"]):.2f}: **shortfall** of {p.SNDR_DB - r["sndr_sibling"]:.2f} dB |
+
+## Referral to the comparator pins
+
+The allocations above are at the converter input. Comparator bounds are taken at
+its pins, divided by k = 1 + {p.C_IN_MAX * 1e15:.0f} fF / {p.C_SIDE_MIN * 1e12:.0f} pF = {p.INPUT_REFERRAL:.2f}. Array top-plate
+parasitics are not counted; issue #3 must re-derive k.
+
+| Comparator term | At the converter input | Bound at the pins (rounded down) |
+|---|---|---|
+| Noise, rms | {p.ALLOC_RANDOM[p.COMPARATOR_NOISE_KEY] * 1e3:.3f} mV | {pins(p.ALLOC_RANDOM[p.COMPARATOR_NOISE_KEY], 0.01e-3) * 1e3:.2f} mV |
+| Offset, \\|mean\\| + 3 sigma | {p.COMPARATOR_OFFSET * 1e3:.1f} mV | {pins(p.COMPARATOR_OFFSET, 0.1e-3) * 1e3:.1f} mV |
+| Residual error | {p.ALLOC_DETERMINISTIC[p.COMPARATOR_RESIDUAL_KEY] * 1e3:.3f} mV | {pins(p.ALLOC_DETERMINISTIC[p.COMPARATOR_RESIDUAL_KEY], 0.01e-3) * 1e3:.2f} mV |
 
 ## Checks on single terms
 

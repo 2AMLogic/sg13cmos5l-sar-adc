@@ -22,19 +22,29 @@ not yet settled: ratification of
 | Output load | 10 fF on each output | assumed: one or two standard-cell inputs and wire (#4) |
 | Strobe | one `CLK`: high evaluates, low resets. Period 6.25 ns (160 MHz), high 2.75 ns, low 3.50 ns, edges 100 ps | 16 clocks per sample at 10 MS/s (#4); edges assumed |
 
+## Referral
+
+[target-spec.md](target-spec.md) bounds noise and offset at the converter input.
+The bounds below are at the comparator pins. With `k = 1 + C_in/C_side` = 1.10
+(R9 at its limit, 1 pF array, top-plate parasitics not counted), a pin error
+reaches the converter input multiplied by `k`, so R1, R2 and R8 are the
+converter-input allocations divided by 1.10, rounded down
+([error-budget.md](error-budget.md)). #3 chooses the array; a smaller array or
+added parasitics raise `k` and tighten these three.
+
 ## Bounds
 
 | # | Quantity | Bound | How to grade it | Basis |
 |---|---|---|---|---|
-| R1 | Input-referred noise, differential rms, at the pins | <= 0.50 mV | Transient noise, whole latch. Constant differential input at 5 or more levels spanning about +/-2 sigma, at least 500 decisions each; fit a Gaussian CDF to the fraction of ones. Report sigma, its confidence interval and the fitted centre | Budget allocation; up to 0.590 mV referred to the converter input still closes |
-| R2 | Offset, uncalibrated, no trim assumed | \|mean\| + 3 sigma <= 15 mV | Mismatch Monte Carlo of the whole latch, at least 200 samples per point; offset is the input giving 50 % ones | Comparator draft. An offset does not change SNDR. The converter row allows 20 mV: this 15 mV plus 5 mV for the sampling switch and the rest, out of 117 mV headroom left by a -1 dBFS tone at VREF = 1.08 V |
+| R1 | Input-referred noise, differential rms, at the pins | <= 0.45 mV | Transient noise, whole latch. Constant differential input at 5 or more levels spanning about +/-2 sigma, at least 500 decisions each; fit a Gaussian CDF to the fraction of ones. Report sigma, its confidence interval and the fitted centre | 0.495 mV at the converter input, within the 0.50 mV ADC row and budget allocation |
+| R2 | Offset, uncalibrated, no trim assumed | \|mean\| + 3 sigma <= 13.6 mV | Mismatch Monte Carlo of the whole latch, at least 200 samples per point; offset is the input giving 50 % ones | 14.96 mV at the converter input. The converter row allows 20 mV: 15 mV for the comparator plus 5 mV for the sampling switch and the rest, out of 117 mV headroom left by a -1 dBFS tone at VREF = 1.08 V. An offset does not change SNDR |
 | R3 | Decision time at 0.1 mV differential overdrive | <= 2.0 ns, both polarities | 50 % of `CLK` rise to the later output crossing VDD/2, previous trial at full overdrive of the opposite sign | 2.450 ns window less 0.45 ns held for clock and output routing |
 | R4 | Regeneration time constant | <= 250 ps | Slope of decision time against ln(overdrive), 0.01 to 1 mV | Comparator draft. With R3, a decision is later than 2.450 ns only below about 17 uV overdrive |
 | R5 | Peak disturbance from the strobe | differential <= 5 mV; each pin <= 25 mV | Largest departure from the applied value, `CLK` rise to decision, C_s = 1 pF, 0.1 mV and 100 mV overdrive | 5 mV borrowed from the sky130-sar-adc draft (measured there into 1 kohm); 25 mV = 25 fC (comparator draft) / 1 pF |
 | R6 | Residual differential error at the next decision time | see R8 | Two runs, with and without a preceding strobe at full overdrive of the opposite sign. Difference of the differential pin voltages 2.0 ns after the next `CLK` rise, both source sizes | Kickback left on the array |
 | R7 | Reset memory, input-referred | see R8 | Change in the 50 % point after a full-overdrive decision of either sign, one period earlier | Incomplete reset in 3.50 ns |
-| R8 | \|R6\| + \|R7\| + \|offset change for a 20 mV common-mode step\| | <= 100 uV | Sum of the three, worst case over the grid; report each | Budget's 0.10 mV deterministic term. The 20 mV step assumes symmetric switching (#4) |
-| R9 | Input capacitance, each pin | <= 100 fF | Charge into the pin over the settled input range | At C_s = 1 pF the array attenuates by up to 1.1, so R1 refers to 0.55 mV, inside 0.590 mV. Array parasitics add to this (#3) |
+| R8 | \|R6\| + \|R7\| + \|offset change for a 20 mV common-mode step\| | <= 90 uV | Sum of the three, worst case over the grid; report each | 99 uV at the converter input, within the budget's 0.10 mV deterministic term. The 20 mV step assumes symmetric switching (#4) |
+| R9 | Input capacitance, each pin | <= 100 fF | Charge into the pin over the settled input range | Sets `k` = 1.10 at C_s = 1 pF (see Referral). Array parasitics add to it (#3) |
 
 ## Where the decision window comes from
 
@@ -48,13 +58,13 @@ three non-comparator times are assumptions until #3, #4 and #5 replace them.
 
 | Comparator draft row | Here | Difference |
 |---|---|---|
-| Noise <= 1.0 mV rms | R1 <= 0.50 mV | Tighter. 1.0 mV predicts SNDR 54.07 dB, 1.93 dB short of the ADC target |
-| Offset 3 sigma <= 15 mV | R2 | Same figure; the mean is included in the statistic |
+| Noise <= 1.0 mV rms | R1 <= 0.45 mV | Tighter. 1.0 mV, even unreferred, predicts SNDR 54.07 dB, 1.93 dB short of the ADC target |
+| Offset 3 sigma <= 15 mV | R2 <= 13.6 mV | Tighter, by the referral; the mean is included in the statistic |
 | 0.1 mV decision <= 2.0 ns | R3 | Same figure. A borrowed 1.7 ns is not kept: the derived window supports 2.0 ns |
 | 50 mV decision <= 1.5 ns | none | Implied by R3 |
 | tau <= 250 ps | R4 | Same |
 | Kickback <= 25 fC per side, 1 kohm and 100 fF | R5 | Stated as voltage into the array model, not as charge. Report the charge too |
-| Residue <= 100 uV after 30 ns, 1 Gohm and 1 pF | R6, R8 | Tighter in time (next trial, 6.25 ns) and shared with reset memory and common-mode sensitivity |
+| Residue <= 100 uV after 30 ns, 1 Gohm and 1 pF | R6, R8 (<= 90 uV) | Tighter in time (next trial, 6.25 ns) and shared with reset memory and common-mode sensitivity |
 | Clock 33.3 MHz, 10 ns strobe | Strobe condition | 160 MHz; reset has 3.50 ns, not 20 ns |
 | Common mode 0.600 V, range open | condition | Range 0.50 to 0.70 V requested |
 

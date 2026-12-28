@@ -27,6 +27,12 @@ TEMP_MAX_K = 398.15
 C_SIDE_MIN = 1e-12  # smallest array per side assumed (issue #3)
 CLOCK_JITTER = 10e-12  # rms, the bound of the spec Clock row
 
+# Comparator pins to converter input (issue #3). Allocations here are at the
+# converter input; a bound at the pins is the allocation divided by INPUT_REFERRAL.
+C_IN_MAX = 100e-15  # comparator input capacitance per pin (requirement R9)
+INPUT_REFERRAL = 1 + C_IN_MAX / C_SIDE_MIN  # top-plate parasitics not counted
+COMPARATOR_OFFSET = 15e-3  # |mean| + 3 sigma, share of the spec offset row
+
 # Allocations, rms. Independent random terms combine as root-sum-square.
 ALLOC_RANDOM = {
     "sampling (kT/C and clock jitter)": 0.25e-3,
@@ -40,6 +46,7 @@ ALLOC_DETERMINISTIC = {
     "comparator residual error (kickback, reset memory)": 0.10e-3,
 }
 COMPARATOR_NOISE_KEY = "comparator input-referred noise"
+COMPARATOR_RESIDUAL_KEY = "comparator residual error (kickback, reset memory)"
 SIBLING_NOISE = 1.0e-3  # sg13cmos5l-comparator draft at 6934c0f
 
 # Bit-trial timing (issue #4)
