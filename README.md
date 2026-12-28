@@ -62,27 +62,33 @@ result. Where the agents hit friction with the open-source tooling — most ofte
 filed as a public issue against the tool itself, so the fix benefits everyone
 using IHP SG13CMOS5L, not just this repo.
 
-## Target specification (DRAFT — engineering to ratify, see issue #1)
+## Target specification (PROPOSED — see [`spec/target-spec.md`](spec/target-spec.md))
 
-| Parameter | Target | Stretch | Source of the draft |
+| Parameter | Target | Stretch | Status |
 |---|---|---|---|
-| Supply | 1.2 V ± 10 % (`sg13_lv` devices), −40 °C to 125 °C | — | [sg13g2-sar-adc](https://github.com/2AMLogic/sg13g2-sar-adc); the two PDKs share these MOS models |
-| Resolution and input | 10 bit, fully differential, ±`VREF` with `VREF` ≤ `VDD` | — | sg13g2-sar-adc |
-| Sampling rate | ≥ 10 MS/s at every PVT point | ≥ 25 MS/s | sg13g2-sar-adc draft; settling must be re-derived with the MoM array |
-| ENOB near Nyquist | ≥ 9.0 bit (SNDR ≥ 56.0 dB), post-layout | ≥ 9.4 bit | sg13g2-sar-adc draft |
-| SFDR | ≥ 66 dB | ≥ 72 dB | sg13g2-sar-adc draft |
-| DNL / INL, no mismatch | \|DNL\| < 0.75 LSB, no missing codes; \|INL\| < 1.0 LSB, at every PVT point | \|DNL\| < 0.5 LSB | sg13g2-sar-adc draft |
-| DNL / INL, 3σ mismatch | OPEN: same bounds intended, but the PDK has no capacitor mismatch model to grade them with | — | issue #3 |
-| Unit capacitor and array | OPEN. The sibling's MIM sizing does not carry over | — | issue #3 |
-| Reference and common-mode pins | External. Allowed source impedance OPEN; it follows from the array size | — | issues #3 and #5 |
-| Comparator requirement | Input-referred noise ≤ 0.50 mV rms; decision ≤ 1.7 ns at 0.1 mV overdrive | noise ≤ 0.30 mV rms | [sg13g2-sar-adc PR #5](https://github.com/2AMLogic/sg13g2-sar-adc/pull/5), a design target there; re-derive in issue #6 |
-| Clock | External. Ratio to the sampling rate OPEN (sibling draft: 16×) | — | sg13g2-sar-adc PR #5; issue #4 |
-| Active power (`tt`, 10 MS/s, 1.2 V) | ≤ 1.2 mW | ≤ 0.6 mW | sg13g2-sar-adc draft; excludes the external reference |
-| Area | OPEN. The sibling's ≤ 0.08 mm² assumes MIM capacitors | — | issue #3 |
+| Supply | 1.2 V ± 10 % (`sg13_lv` devices), −40 °C to 125 °C | — | proposed (scope) |
+| Resolution and input | 10 bit, fully differential, ±`VREF` with `VREF` ≤ `VDD` | — | proposed (scope) |
+| Sampling rate | ≥ 10 MS/s at every PVT point | ≥ 25 MS/s at `tt`, 27 °C, 1.2 V | proposed (design target) |
+| ENOB near Nyquist | ≥ 9.0 bit (SNDR ≥ 56.0 dB), post-layout | ≥ 9.4 bit | proposed (design target) |
+| SFDR | ≥ 66 dB | ≥ 72 dB | proposed (design target) |
+| DNL / INL, no mismatch | \|DNL\| < 0.75 LSB, no missing codes; \|INL\| < 1.0 LSB, at every PVT point | \|DNL\| < 0.5 LSB | proposed (design target) |
+| DNL / INL, 3σ mismatch | OPEN: same bounds intended, as totals including the systematic part; no capacitor mismatch model exists to grade them | — | OPEN (#3) |
+| Offset error | \|offset\| ≤ 15 mV at 3σ, untrimmed | ≤ 8 mV | proposed (design target) |
+| Gain error, 3σ mismatch | OPEN | — | OPEN (#3) |
+| Gain error, systematic | OPEN; measured and reported at every PVT point | — | OPEN (#5) |
+| Unit capacitor and array | OPEN. No MIM sizing carries over | — | OPEN (#3) |
+| Reference and common-mode pins | External. `VREF = VDD` nominal, 0 ≤ `VREFN` < `VREFP` ≤ `VDD`, `VCM = VREF/2` ± 50 mV. Source impedance OPEN | — | proposed (scope); impedance OPEN (#3, #5) |
+| Input drive | External differential source; common mode `VCM` ± 50 mV, each pin within [`VREFN`, `VREFP`]. Source impedance and input capacitance OPEN | — | proposed (scope); impedance and capacitance OPEN (#3, #5) |
+| Comparator requirement | Noise ≤ 0.50 mV rms referred to the converter input; decision ≤ 2.0 ns at 0.1 mV overdrive | noise ≤ 0.30 mV rms | proposed (design target) |
+| Clock | External, synchronous; duty 45–55 %, edges ≤ 2 ns, aperture jitter ≤ 20 ps rms. Ratio to the sampling rate OPEN | jitter ≤ 5 ps rms | proposed (design target); ratio OPEN (#4) |
+| Active power (`tt`, 10 MS/s, 1.2 V) | ≤ 1.2 mW | ≤ 0.6 mW | proposed (design target) |
+| Area | OPEN. No MIM area figure carries over | — | OPEN (#3) |
 
-Every row is a draft. A target taken from a sibling block is a starting point, not
-a result: no row has been simulated in this repo. `OPEN` means there is no
-defensible number yet.
+The rows mirror [`spec/target-spec.md`](spec/target-spec.md), which holds the
+definitions and the test condition of every row;
+[DR-0001](spec/decision-records/DR-0001-target-spec.md) holds the sources and
+arithmetic. **Nothing is ratified yet**, and no row has been simulated in this
+repo. `OPEN` means there is no defensible number yet.
 
 Issue #1 takes this target spec through review. A separate EE reviewer and a
 separate market reviewer, neither the author of the PR or of the design, read centrally pinned

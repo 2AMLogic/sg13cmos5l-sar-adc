@@ -1,0 +1,119 @@
+# sg13cmos5l-sar-adc — target specification
+
+**Status: proposed
+([DR-0001](decision-records/DR-0001-target-spec.md), issue #1).** Nothing here
+is ratified. These are targets, not results: no schematic, netlist, layout or
+simulation of this block exists.
+
+The `Status` column says what each row asks of a reviewer:
+
+- **`proposed (scope)`**: a scope choice or a fact of the PDK. Can be ratified
+  now.
+- **`proposed (design target)`**: a number with a public source or arithmetic
+  in DR-0001, but no `sim/` record. Design works toward it; a later record
+  ratifies it once evidence exists.
+- **`OPEN (#N)`**: no defensible number yet. Issue `#N` closes it. A row may be
+  partly open, and says which part.
+
+## Conventions
+
+| Term | Definition |
+|---|---|
+| `VREF` | `VREFP − VREFN`. Nominal `VREF = VDD`, so every LSB-referred value scales with supply. |
+| `VCM` | `(VREFP + VREFN)/2`, nominally `VREF/2`. |
+| `LSB` | Differential, `2·VREF/1024`: 2.109 / 2.344 / 2.578 mV at 1.08 / 1.20 / 1.32 V. |
+| `SNDR`, `SFDR`, `ENOB` | IEEE Std 1241-2010; `ENOB = (SNDR − 1.76)/6.02`. `SFDR` counts every spur, harmonics included. |
+| `DNL`, `INL` | From the 1023 transition levels, against the least-squares best-fit line, so offset and gain error are removed. No missing codes means every `DNL > −1 LSB`. |
+| Offset error | Displacement of the mid-scale transition (code 511 to 512) from its ideal input, in mV at the converter input. |
+| Gain error | Slope of the best-fit line through the transition levels relative to the ideal slope, expressed in LSB over the full ±`VREF` span. |
+| Systematic / mismatch | Systematic: present with all devices matched. Mismatch: the spread added by device-to-device variation. |
+
+## Target table
+
+| Parameter | Target | Stretch | Status |
+|---|---|---|---|
+| Supply | 1.2 V ± 10 % (`sg13_lv` devices), −40 °C to 125 °C | — | proposed (scope) |
+| Resolution and input | 10 bit, fully differential, ±`VREF` with `VREF` ≤ `VDD` | — | proposed (scope) |
+| Sampling rate | ≥ 10 MS/s at every PVT point | ≥ 25 MS/s at `tt`, 27 °C, 1.2 V | proposed (design target) |
+| ENOB near Nyquist | ≥ 9.0 bit (SNDR ≥ 56.0 dB), post-layout | ≥ 9.4 bit | proposed (design target) |
+| SFDR | ≥ 66 dB | ≥ 72 dB | proposed (design target) |
+| DNL / INL, no mismatch | \|DNL\| < 0.75 LSB, no missing codes; \|INL\| < 1.0 LSB, at every PVT point | \|DNL\| < 0.5 LSB | proposed (design target) |
+| DNL / INL, 3σ mismatch | OPEN: same bounds intended, as totals including the systematic part; no capacitor mismatch model exists to grade them | — | OPEN (#3) |
+| Offset error | \|offset\| ≤ 15 mV at 3σ, untrimmed | ≤ 8 mV | proposed (design target) |
+| Gain error, 3σ mismatch | OPEN | — | OPEN (#3) |
+| Gain error, systematic | OPEN; measured and reported at every PVT point | — | OPEN (#5) |
+| Unit capacitor and array | OPEN. No MIM sizing carries over | — | OPEN (#3) |
+| Reference and common-mode pins | External. `VREF = VDD` nominal, 0 ≤ `VREFN` < `VREFP` ≤ `VDD`, `VCM = VREF/2` ± 50 mV. Source impedance OPEN | — | proposed (scope); impedance OPEN (#3, #5) |
+| Input drive | External differential source; common mode `VCM` ± 50 mV, each pin within [`VREFN`, `VREFP`]. Source impedance and input capacitance OPEN | — | proposed (scope); impedance and capacitance OPEN (#3, #5) |
+| Comparator requirement | Noise ≤ 0.50 mV rms referred to the converter input; decision ≤ 2.0 ns at 0.1 mV overdrive | noise ≤ 0.30 mV rms | proposed (design target) |
+| Clock | External, synchronous; duty 45–55 %, edges ≤ 2 ns, aperture jitter ≤ 20 ps rms. Ratio to the sampling rate OPEN | jitter ≤ 5 ps rms | proposed (design target); ratio OPEN (#4) |
+| Active power (`tt`, 10 MS/s, 1.2 V) | ≤ 1.2 mW | ≤ 0.6 mW | proposed (design target) |
+| Area | OPEN. No MIM area figure carries over | — | OPEN (#3) |
+
+## Test conditions
+
+`MOS5` is `mos_tt`, `mos_ss`, `mos_ff`, `mos_sf`, `mos_fs`. `T3` is −40, 27 and
+125 °C. `V3` is 1.08, 1.20 and 1.32 V. `MOS5 × T3 × V3` is 45 points. "Both"
+means the schematic netlist first and the netlist extracted from the committed
+layout for signoff; only the extracted result settles the row.
+
+| Row | Supply | Temperature | Corners | Load | Netlist |
+|---|---|---|---|---|---|
+| Supply | `V3` | `T3` | `MOS5`, `cap_typ` | per graded row | both |
+| Resolution and input | `V3` | `T3` | `MOS5`, `cap_typ` | standard | both |
+| Sampling rate | `V3`; stretch 1.20 V | `T3`; stretch 27 °C | `MOS5`; stretch `mos_tt`; `cap_typ` | standard | both |
+| ENOB near Nyquist | `V3` | `T3` | `MOS5`, `cap_typ` | standard | extracted |
+| SFDR | `V3` | `T3` | `MOS5`, `cap_typ` | standard | extracted |
+| DNL / INL, no mismatch | `V3` | `T3` | `MOS5`, `cap_typ` | standard | both |
+| DNL / INL, 3σ mismatch | `V3` | `T3` | `MOS5` mismatch sections; capacitor spread OPEN | standard | both |
+| Offset error | `V3` | `T3` | `MOS5` `_mismatch` sections, `cap_typ`; ≥ 200 draws per point | standard | both |
+| Gain error, 3σ mismatch | `V3` | `T3` | `MOS5` mismatch sections; capacitor spread OPEN | standard | both |
+| Gain error, systematic | `V3` | `T3` | `MOS5`, `cap_typ` | standard | both |
+| Unit capacitor and array | `V3` | `T3` | `cap_typ` | top plate as connected | both |
+| Reference and common-mode pins | `V3` | `T3` | `MOS5`, `cap_typ` | the array switching | both |
+| Input drive | `V3` | `T3` | `MOS5`, `cap_typ` | the array sampling | both |
+| Comparator requirement | `V3` | `T3` | `MOS5`, `cap_typ` | the array capacitance on each input; its real output load | both |
+| Clock | `V3` | `T3` | `MOS5`, `cap_typ` | clock pin as built | both |
+| Active power (`tt`, 10 MS/s, 1.2 V) | 1.20 V | 27 °C | `mos_tt`, `cap_typ` | standard | extracted |
+| Area | not applicable (geometry) | not applicable | not applicable | not applicable | committed layout |
+
+**Standard load and drive.** Each digital output pin loaded with 20 fF
+(assumed). `VREFP`, `VREFN`, `VCM`, `VINP` and `VINN` driven through a source
+impedance that the bench states. Until #3 and #5 fix the allowed impedance, a
+run is characterization and cannot pass a row.
+
+**Resistors** use `res_typ`; a design that depends on one also runs `res_bcs`
+and `res_wcs`.
+
+**Capacitors.** Only `cap_typ` is run, because in this PDK every section of
+`cornerCAP.lib` loads the same nominal models. Every result therefore assumes
+**zero capacitor process spread and zero capacitor mismatch**, and says so
+beside each linearity or matching figure. This is an absence of data, not a
+demonstrated insensitivity.
+
+**Linearity and gain.** Transition levels by bisection, noise off, no trim or
+calibration.
+
+**Dynamic rows.** Differential sine at `f_in = (2047/4096)·f_S`, −1 dBFS, 4096
+consecutive codes after at least 512 discarded, rectangular window, device
+noise on, at least 3 seeded runs per point, graded on the mean `SNDR`. The clock
+is ideal, so a quoted `ENOB` is an ideal-clock figure.
+
+**Sampling rate.** Met at a point when `ENOB`, `SFDR` and the no-mismatch
+`DNL`/`INL` rows pass there at that rate.
+
+**Power.** `VDD` times the average supply current over at least 1024
+conversions with the dynamic-row stimulus. External reference and clock sources
+are excluded.
+
+**Comparator noise** is referred to the converter input, so the attenuation of
+top-plate parasitics counts against it. Noise is measured by transient noise on
+the whole comparator; decision time with noise off, both polarities.
+
+## Not rows of this specification
+
+Walden figure of merit (it follows from the `ENOB` and power rows), comparator
+kickback and input common-mode range (#6 writes them), area efficiency,
+absolute maximum ratings, switch overvoltage stress (#5), ESD and latch-up,
+on-die decoupling, an internal reference, calibration and a serial interface.
+None may be inferred from the rows above.
