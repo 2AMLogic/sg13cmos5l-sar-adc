@@ -1,0 +1,75 @@
+"""python3 -m unittest discover -s sim/adc-model"""
+
+import math
+import unittest
+
+import budget
+import model
+import params as p
+import run
+
+GRID = model.ramp(per_code=4)
+
+
+def codes(**kwargs):
+    comp = model.Comparator(**kwargs)
+    return [model.convert(v, comp) for v in GRID]
+
+
+class Ideal(unittest.TestCase):
+    def test_matches_quantizer(self):
+        self.assertEqual(codes(), [(model.ideal_quantizer(v), []) for v in GRID])
+
+    def test_fft_finds_a_planted_spur(self):
+        n = 64
+        x = [math.sin(2 * math.pi * 5 * i / n) + 0.01 * math.sin(2 * math.pi * 15 * i / n)
+             for i in range(n)]
+        m = model.spectrum_metrics(x, cycles=5)
+        self.assertAlmostEqual(m["sfdr"], 40.0, places=6)
+        self.assertAlmostEqual(m["sndr"], 40.0, places=6)
+
+
+class Impairments(unittest.TestCase):
+    def test_offset_shifts_with_its_sign(self):
+        for offset in (8 * p.LSB, -8 * p.LSB):
+            expected = [(model.ideal_quantizer(v + offset), []) for v in GRID]
+            self.assertEqual(codes(offset=offset), expected)
+
+    def test_seeded_noise_repeats(self):
+        first = codes(noise=0.5e-3, seed=7)
+        self.assertEqual(first, codes(noise=0.5e-3, seed=7))
+        self.assertNotEqual(first, codes(noise=0.5e-3, seed=8))
+        self.assertNotEqual(first, codes())
+
+    def test_delay_inside_window_changes_nothing(self):
+        self.assertEqual(codes(delay=p.T_WINDOW), codes())
+
+    def test_late_decision_is_flagged_and_drops_the_bit(self):
+        late = list(reversed(range(p.BITS)))
+        self.assertEqual(model.convert(0.9, model.Comparator(delay=p.T_WINDOW * 1.01)),
+                         (0, late))
+
+    def test_small_overdrive_alone_can_be_late(self):
+        comp = model.Comparator(delay=2.0e-9, tau=250e-12)
+        _, late = model.convert(1e-9, comp)  # MSB overdrive of 1 nV
+        self.assertEqual(late, [p.BITS - 1])
+
+
+class Graders(unittest.TestCase):
+    def test_planted_weight_fault_and_ideal(self):
+        results = {name: run.run_case(**kw) for name, kw in (run.CASES[0], run.CASES[-1])}
+        for description, ok in run.checks(results):
+            self.assertTrue(ok, description)
+
+
+class Budget(unittest.TestCase):
+    def test_closes_and_checked_in_file_is_current(self):
+        result = budget.compute()
+        self.assertGreater(result["margin"], 0)
+        self.assertGreaterEqual(result["max_comparator_noise"],
+                                p.ALLOC_RANDOM[p.COMPARATOR_NOISE_KEY])
+        self.assertEqual(budget.OUTPUT.read_text(), budget.render())
+
+
+if __name__ == "__main__":
+    unittest.main()
