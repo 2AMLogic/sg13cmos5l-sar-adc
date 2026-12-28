@@ -24,8 +24,14 @@ class TestPin(unittest.TestCase):
 
 
 class TestMcsDrive(unittest.TestCase):
-    def test_capacitor_level_follows_the_trial_word(self):
+    def test_every_code_is_recovered_from_the_capacitor_voltages(self):
         self.assertEqual(check_mcs_drive.mismatches(), [])
+
+    def test_swapped_references_are_caught(self):
+        drive = dict(check_mcs_drive.DRIVE)
+        drive[0], drive[1] = drive[1], drive[0]
+        got = {converted for _, converted in check_mcs_drive.mismatches(drive)}
+        self.assertEqual(got, {0, 1023})
 
 
 if __name__ == "__main__":

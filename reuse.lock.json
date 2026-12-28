@@ -51,5 +51,12 @@
       ]
     }
   ],
-  "in_tree": []
+  "in_tree": [
+    {
+      "block": "comparator",
+      "sibling": "2AMLogic/sg13cmos5l-comparator",
+      "status": "planned",
+      "requirement": "https://github.com/2AMLogic/sg13cmos5l-comparator/issues/8"
+    }
+  ]
 }

@@ -36,24 +36,35 @@ When it lands, the pin moves and `flow/run.py` is re-run into a new record.
 
 Differential array of capacitors 256, 128, ... 1 units plus a 1-unit dummy per
 side (512 units). Call the capacitor of weight 2^(i-1) capacitor `i`,
-i = 1 to 9. While `sample_en` is high all bottom plates are on the input and the
-top plates on `VCM`. During the trials every bottom plate starts at `VCM`.
+i = 1 to 9. While `sample_en` is high both top plates are on `VCM`, every P-bank
+bottom plate (dummy included) is on `VINP` and every N-bank bottom plate is on
+`VINN`. During the trials every bottom plate starts at `VCM`; the dummies stay
+there.
+
+**The comparator connection is crossed:** its non-inverting input is the N-bank
+top plate and its inverting input is the P-bank top plate, so
+`cmp = (VtopN > VtopP)`. Bottom-plate sampling inverts the input on the top
+plates: `VtopP - VtopN = -(VINP - VINN) + sum(w_i (VbotP_i - VbotN_i)) / 512`.
+The crossover removes that inversion, and the DAC level is the sum term.
+Full scale is a differential input of -VREF to +VREF, with VREF =
+`VREFP - VREFN`, and one code is VREF/512.
 
 The switch drivers read only `dac`, gated by the trial phase:
 
 | Condition for capacitor `i` | P side | N side |
 |---|---|---|
 | `dac[i-1:0] == 0` (not yet decided) | `VCM` | `VCM` |
-| some bit of `dac[i-1:0]` set and `dac[i] == 1` | `VREFN` | `VREFP` |
-| some bit of `dac[i-1:0]` set and `dac[i] == 0` | `VREFP` | `VREFN` |
+| some bit of `dac[i-1:0]` set and `dac[i] == 1` | `VREFP` | `VREFN` |
+| some bit of `dac[i-1:0]` set and `dac[i] == 0` | `VREFN` | `VREFP` |
 
 During a trial the lowest set bit of `dac` is the bit under trial, so "a lower
 bit is set" means "bit `i` is already decided". `dac[0]` drives no capacitor:
 the last decision switches nothing. `cmp` = 1 means the input is above the DAC
 level, as in `rtl/models/comparator_ideal.v`.
-`verification/check_mcs_drive.py` shows, for all 1024 codes, that the level
-these switches make equals the threshold the controller assumes. That is
-arithmetic, not a circuit result.
+`verification/check_mcs_drive.py` runs the binary search with each comparison
+taken from the top-plate voltages that the sampled charge and these switch states
+make, and recovers all 1024 codes. That is ideal charge conservation, not a
+circuit result.
 
 The decode is switch-driver logic outside the sequencer. It is not in the
 synthesized controller, and #5 owns it, including non-overlap and any glitch

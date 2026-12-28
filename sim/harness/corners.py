@@ -51,7 +51,11 @@ DEFAULT_NOMINAL_SUPPLY_V: float = 1.2  # draft; see the README target table
 #: generated deck (see runner.compose_deck). The generic core sweeps only
 #: "mos" by default; a block adds families (and per-corner sections for them)
 #: as it needs them.
-FAMILIES: tuple[str, ...] = ("mos",)
+FAMILIES: tuple[str, ...] = ("mos", "cap")
+
+#: ``sim/pdk.json`` key naming the ``.lib`` file that holds each family's
+#: sections (IHP SG13CMOS5L splits them: cornerMOSlv.lib / cornerCAP.lib).
+FAMILY_LIB_KEYS: dict[str, str] = {"mos": "model_lib", "cap": "cap_lib"}
 
 
 @dataclass(frozen=True)
@@ -63,17 +67,27 @@ class Corner:
     sections: tuple[str, ...]
     description: str = ""
 
+    def validate_sections(self) -> None:
+        if len(self.sections) != len(FAMILIES):
+            raise ValueError(
+                f"corner {self.name!r}: {len(self.sections)} section(s) given, "
+                f"expected one section per family {FAMILIES!r}"
+            )
 
-#: The classic five MOS corners. Section names match FAMILIES = ("mos",);
-#: most open PDKs use exactly these strings as their `.lib` section names --
-#: if this PDK's model library uses different ones, edit the tuples below
-#: rather than the surrounding mechanics.
+
+#: The classic five MOS corners, as SG13CMOS5L section names, one per entry in
+#: FAMILIES. The capacitor section is chosen independently of MOS: these five
+#: keep ``cap_typ``, and the ``tt_cap_*`` corners below move only the capacitor.
+#: Every cornerCAP.lib section loads the same nominal MoM model at the pinned
+#: PDK, so a capacitor corner does NOT model any spread (see CLAUDE.md).
 CORNERS: dict[str, Corner] = {
-    "tt": Corner("tt", ("tt",), "typical NMOS / typical PMOS"),
-    "ff": Corner("ff", ("ff",), "fast NMOS / fast PMOS"),
-    "ss": Corner("ss", ("ss",), "slow NMOS / slow PMOS"),
-    "fs": Corner("fs", ("fs",), "fast NMOS / slow PMOS"),
-    "sf": Corner("sf", ("sf",), "slow NMOS / fast PMOS"),
+    "tt": Corner("tt", ("mos_tt", "cap_typ"), "typical MOS, typical cap section"),
+    "ff": Corner("ff", ("mos_ff", "cap_typ"), "fast NMOS / fast PMOS"),
+    "ss": Corner("ss", ("mos_ss", "cap_typ"), "slow NMOS / slow PMOS"),
+    "fs": Corner("fs", ("mos_fs", "cap_typ"), "fast NMOS / slow PMOS"),
+    "sf": Corner("sf", ("mos_sf", "cap_typ"), "slow NMOS / fast PMOS"),
+    "tt_cap_bcs": Corner("tt_cap_bcs", ("mos_tt", "cap_bcs"), "typical MOS, best-case cap section"),
+    "tt_cap_wcs": Corner("tt_cap_wcs", ("mos_tt", "cap_wcs"), "typical MOS, worst-case cap section"),
 }
 
 CORNER_SETS: dict[str, tuple[str, ...]] = {
@@ -95,12 +109,9 @@ def register_corner(
     ``FAMILIES`` first if this corner needs a device family the core does not
     already sweep (e.g. a capacitor or resistor family).
     """
-    if len(sections) != len(FAMILIES):
-        raise ValueError(
-            f"corner {name!r}: {len(sections)} section(s) given, "
-            f"expected one per family {FAMILIES!r}"
-        )
-    CORNERS[name] = Corner(name=name, sections=sections, description=description)
+    corner = Corner(name=name, sections=sections, description=description)
+    corner.validate_sections()
+    CORNERS[name] = corner
     for set_name in sets:
         CORNER_SETS[set_name] = CORNER_SETS.get(set_name, ()) + (name,)
 
