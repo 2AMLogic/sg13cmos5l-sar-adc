@@ -34,6 +34,21 @@ paragraph (what a block is expected to add, and how). Read those before
 editing — they say which changes belong in *this* package versus which
 belong in a block-specific replacement or subclass.
 
+## SG13CMOS5L additions
+
+- Two device families, `mos` and `cap`, each with its own library
+  (`model_lib`, `cap_lib` in `sim/pdk.json`). The five MOS corners keep
+  `cap_typ`; `tt_cap_bcs` / `tt_cap_wcs` move only the capacitor section.
+- `osdi_dir` / `osdi` in `sim/pdk.json` are `pre_osdi`-loaded by every deck.
+  A missing object, or a missing `.LIB` section for any registered corner,
+  stops the run before simulating; a dropped-device warning fails the point.
+- The PDK revision is also read from a git checkout, `.pdk-revision` or the
+  PDK store's `.pdk-store.json`.
+
+Per-family libraries, OSDI preload and the dropped-device check are adopted from
+`2AMLogic/sg13g2-sar-adc@dbcd809dbb790209d5ba36e565ecabc2cbdce3cb`
+(`sim/harness/pdk.py`, `runner.py`, `cli.py`).
+
 ## Extension points — what a block layers on top
 
 This core deliberately does not know:

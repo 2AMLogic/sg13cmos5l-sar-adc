@@ -1,0 +1,47 @@
+{
+  "name": "smoke-pdk",
+  "netlist": "smoke.spice",
+  "description": "Harness smoke on IHP SG13CMOS5L: on-state drain current of one sg13_lv_nmos and small-signal capacitance of one cap_cmomi. Verifies the harness-to-PDK wiring, not any ADC specification.",
+  "claim": "The composed deck loads both corner libraries and the OSDI models; the lv NMOS conducts; its current moves with the MOS section; the MoM capacitance does not move with the capacitor section, because the PDK's capacitor sections are all the same nominal model.",
+  "netlist_provenance": "schematic (harness smoke fixture, not a design netlist)",
+  "nominal_supply_v": 1.2,
+  "supply_tolerance": 0.0,
+  "temperatures_c": [27.0],
+  "corners": ["tt", "ff", "ss", "tt_cap_bcs", "tt_cap_wcs"],
+  "analyses": [
+    "op",
+    "let id_on = -i(vd)",
+    "ac lin 1 1meg 1meg",
+    "let c_f = -imag(i(vc))/(2*pi*1meg)"
+  ],
+  "measure": {
+    "id_on_a": "op1.id_on",
+    "cap_f": "c_f"
+  },
+  "checks": {
+    "id_on_a": {
+      "min": 1e-5,
+      "max": 1e-2,
+      "min_spread_pct": 5,
+      "description": "finite on-state current in A; across the selected corners the MOS section must move it (a dropped device or ignored section would not)"
+    },
+    "cap_f": {
+      "min": 1e-15,
+      "max": 1e-12,
+      "max_spread_pct": 0.0001,
+      "description": "finite positive capacitance in F; identical at every section because every cornerCAP.lib section includes the same nominal cap_cmomi.lib"
+    }
+  },
+  "evidence": {
+    "extra": {
+      "MOS measurement": "id_on_a: current into the drain, V(d)=V(g)=1.2 V, V(s)=V(b)=0, W=1u L=0.13u ng=1, DC operating point",
+      "Capacitance measurement": "cap_f: PLUS driven (0 V DC bias, AC), MINUS at 0, SUB tied to 0 by the PDK wrapper, f=1 MHz, C=-Im(I)/(2 pi f); w=10u l=10u Metal1..Metal4 feed=double",
+      "Substrate parasitics": "the model's substrate oxide shunt hangs off the MINUS-side internal node, which is grounded here (apart from the series R), so cap_f is effectively the PLUS-MINUS capacitance and does not include the MINUS-to-substrate shunt",
+      "Comparison tolerances": "MOS only (tt vs ff, tt vs ss): |id/id_tt - 1| > 5 %. Capacitor only (tt vs tt_cap_bcs, tt_cap_wcs): |C/C_tt - 1| <= 1e-6 (checked per pair by sim/tests; the record check above bounds the spread at 1e-4 %)",
+      "Why the capacitance does not move": "cap_typ, cap_bcs and cap_wcs include the same nominal cap_cmomi.lib; the PDK has no characterised MoM process or mismatch data. A flat result is a missing model, not evidence of robustness."
+    },
+    "notes": [
+      "Harness wiring smoke only; its numbers are not evidence about the ADC."
+    ]
+  }
+}

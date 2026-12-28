@@ -1,0 +1,13 @@
+* PDK wiring smoke: two independent circuits, one real MOS and one real MoM cap.
+*
+* MOS: sg13_lv_nmos, W=1u L=0.13u ng=1. Drain and gate driven to {vdd_val},
+* source and bulk at 0. id_on = current into the drain = -i(Vd).
+Vd d 0 {vdd_val}
+Vg g 0 {vdd_val}
+XM1 d g 0 0 sg13_lv_nmos w=1u l=0.13u ng=1
+
+* Capacitor: cap_cmomi, w=10u l=10u, Metal1..Metal4, double feed. PLUS driven
+* by a 0 V DC, 1 V AC source; MINUS at 0. The PDK wrapper ties the model's SUB
+* terminal to node 0. C = -Im(i(Vc)) / (2 pi f).
+Vc c 0 dc 0 ac 1
+XC1 c 0 cap_cmomi w=10u l=10u mmin=1 mmax=4 feed=double
