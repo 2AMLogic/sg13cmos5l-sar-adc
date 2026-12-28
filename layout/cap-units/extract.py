@@ -200,17 +200,25 @@ def self_test():
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--fresh", action="store_true", help="discard saved rows")
     args = parser.parse_args()
     if args.self_test:
         return self_test()
     cases = json.loads((HERE / "gds/units.json").read_text())
     target = HERE / "extracted.json"
     out = {"eps_r_assumed": EPS_R, "method": "finite-difference Laplace, see extract.py", "rows": []}
-    for case in (c for c in cases if c["gap_um"] is None):
+    if target.exists() and not args.fresh:  # resume: a full run takes a long time
+        out = json.loads(target.read_text())
+    done = {(r["name"], r["h_um"]) for r in out["rows"]}
+    units = sorted((c for c in cases if c["gap_um"] is None), key=lambda c: c["top"] not in CONVERGENCE)
+    for case in units:
         name = case["top"]
-        # Grid convergence on the two candidates, one working grid elsewhere.
-        steps = (0.10, 0.07, 0.05, 0.04) if name in CONVERGENCE else (0.05,)
+        # Grid study on the two candidates; one coarser grid elsewhere, whose
+        # bias the study measures (same gap resolution, 3 intervals).
+        steps = (0.10, 0.07, 0.05, 0.04) if name in CONVERGENCE else (0.07,)
         for h in steps:
+            if (name, h) in done:
+                continue
             row = dict(name=name, **extract(HERE / "gds" / case["gds"], h))
             out["rows"].append(row)
             print(name, h, f"Cpm={row['c_pm_ff']:.3f} Cp={row['c_plus_sub_ff']:.3f} "
