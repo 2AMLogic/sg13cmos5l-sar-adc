@@ -2,7 +2,7 @@
 
 Status: proposed
 
-For `2AMLogic/sg13cmos5l-comparator`. Issue: (not yet filed)
+For `2AMLogic/sg13cmos5l-comparator`. Issue: https://github.com/2AMLogic/sg13cmos5l-comparator/issues/8
 
 Numbers come from [error-budget.md](error-budget.md) (generated from
 `sim/adc-model/params.py`) unless another source is named. All rest on inputs
