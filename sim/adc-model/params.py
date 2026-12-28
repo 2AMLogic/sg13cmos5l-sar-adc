@@ -6,26 +6,26 @@ generated from this file by budget.py.
 """
 
 BITS = 10
-VREF = 1.0  # chosen; below the 1.08 V minimum supply (spec row: VREF <= VDD)
+VREF = 1.08  # VREF = VDD at the minimum supply, where the LSB and signal are smallest
 FULL_SCALE = 2 * VREF  # differential input spans -VREF .. +VREF
 LSB = FULL_SCALE / 2**BITS
 
-# Converter targets (README draft, issue #1)
+# Converter targets (spec/target-spec.md, proposed)
 FS = 10e6
 SNDR_DB = 56.0  # near Nyquist, ENOB >= 9.0 bit
 SFDR_DB = 66.0
 
 # Test tone
-TONE_DBFS = -0.5
+TONE_DBFS = -1.0
 AMPLITUDE = VREF * 10 ** (TONE_DBFS / 20)  # peak differential
 RECORD = 4096
-CYCLES = 2039  # odd, so coprime with RECORD; fin = CYCLES / RECORD * FS
+CYCLES = 2047  # odd, so coprime with RECORD; fin = CYCLES / RECORD * FS
 
 # Sampling noise inputs
 BOLTZMANN = 1.380649e-23
 TEMP_MAX_K = 398.15
 C_SIDE_MIN = 1e-12  # smallest array per side assumed (issue #3)
-CLOCK_JITTER = 10e-12  # rms, external sampling clock, assumed (issues #4, #5)
+CLOCK_JITTER = 10e-12  # rms, the bound of the spec Clock row
 
 # Allocations, rms. Independent random terms combine as root-sum-square.
 ALLOC_RANDOM = {

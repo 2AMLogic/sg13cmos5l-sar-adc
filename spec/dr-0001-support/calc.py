@@ -38,10 +38,6 @@ def jitter_lsb(sigma_t, fs):
     return 2 * math.pi * (fs / 2) * sigma_t * SIGNAL_RMS
 
 
-def rss_left(total, *terms):
-    return math.sqrt(total**2 - sum(t * t for t in terms))
-
-
 def main():
     print("== Scale")
     for v in (VDD_LO, VDD, VDD_HI):
@@ -49,20 +45,19 @@ def main():
     print(f"signal rms at {DBFS:.0f} dBFS: {SIGNAL_RMS:.1f} LSB")
 
     lo = lsb(VDD_LO)
-    print("\n== Noise and distortion budget, VREF = 1.08 V, -1 dBFS")
+    print("\n== Allowed totals and single terms, VREF = 1.08 V, -1 dBFS")
+    print("(the split between sources is sim/adc-model/budget.py, not this script)")
     for name, sndr, comp, t_j, fs, sfdr in (
-        ("target", 56.0, 0.50e-3, 20e-12, FS, 66.0),
+        ("target", 56.0, 0.50e-3, 10e-12, FS, 66.0),
         ("stretch", sndr_db(9.4), 0.30e-3, 5e-12, FS_STRETCH, 72.0),
     ):
         total = budget_lsb(sndr)
         c, j = comp / lo, jitter_lsb(t_j, fs)
         spur = SIGNAL_RMS / 10 ** (sfdr / 20)
-        left = rss_left(total, c, j, spur)
         print(f"{name}: SNDR {sndr:.2f} dB -> total {total:.3f} LSB = {total * lo * 1e3:.3f} mV rms")
         print(f"  comparator {comp * 1e3:.2f} mV = {c:.3f} LSB")
-        print(f"  jitter {t_j * 1e12:.0f} ps at fin = {fs / 2e6:.1f} MHz = {j:.3f} LSB")
-        print(f"  one spur at {sfdr:.0f} dBc = {spur:.3f} LSB ({(spur / total) ** 2:.0%} of the total power)")
-        print(f"  left for kT/C, reference and other distortion = {left:.3f} LSB = {left * lo * 1e3:.3f} mV rms")
+        print(f"  jitter {t_j * 1e12:.0f} ps at fin = {fs / 2e6:.1f} MHz = {j:.3f} LSB = {j * lo * 1e3:.3f} mV rms")
+        print(f"  largest spur at {sfdr:.0f} dBc = {spur:.3f} LSB = {spur * lo * 1e3:.3f} mV rms")
 
     print("\n== Comparator draft figure (1.0 mV rms) against this budget, comparator alone")
     for v in (VDD_LO, VDD, VDD_HI):
@@ -80,11 +75,11 @@ def main():
                 f"left for logic {(half - 2.0e-9) * 1e9:+.3f} ns (with 1.7 ns: {(half - 1.7e-9) * 1e9:+.3f} ns)"
             )
 
-    print("\n== Offset 15 mV")
+    print("\n== Offset 20 mV")
     for v in (VDD_LO, VDD):
         head = (1 - 10 ** (DBFS / 20)) * v
         print(
-            f"VREF {v:.2f} V: {15e-3 / lsb(v):.1f} LSB; peak headroom of a {DBFS:.0f} dBFS tone {head * 1e3:.0f} mV"
+            f"VREF {v:.2f} V: {20e-3 / lsb(v):.1f} LSB; peak headroom of a {DBFS:.0f} dBFS tone {head * 1e3:.0f} mV"
         )
 
     print("\n== Sampling noise floor (informative), two arrays, 125 C")

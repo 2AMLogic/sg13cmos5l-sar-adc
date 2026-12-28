@@ -39,14 +39,14 @@ The `Status` column says what each row asks of a reviewer:
 | SFDR | ≥ 66 dB | ≥ 72 dB | proposed (design target) |
 | DNL / INL, no mismatch | \|DNL\| < 0.75 LSB, no missing codes; \|INL\| < 1.0 LSB, at every PVT point | \|DNL\| < 0.5 LSB | proposed (design target) |
 | DNL / INL, 3σ mismatch | OPEN: same bounds intended, as totals including the systematic part; no capacitor mismatch model exists to grade them | — | OPEN (#3) |
-| Offset error | \|offset\| ≤ 15 mV at 3σ, untrimmed | ≤ 8 mV | proposed (design target) |
+| Offset error | \|offset\| ≤ 20 mV at 3σ, untrimmed | ≤ 8 mV | proposed (design target) |
 | Gain error, 3σ mismatch | OPEN | — | OPEN (#3) |
 | Gain error, systematic | OPEN; measured and reported at every PVT point | — | OPEN (#5) |
 | Unit capacitor and array | OPEN. No MIM sizing carries over | — | OPEN (#3) |
 | Reference and common-mode pins | External. `VREF = VDD` nominal, 0 ≤ `VREFN` < `VREFP` ≤ `VDD`, `VCM = VREF/2` ± 50 mV. Source impedance OPEN | — | proposed (scope); impedance OPEN (#3, #5) |
 | Input drive | External differential source; common mode `VCM` ± 50 mV, each pin within [`VREFN`, `VREFP`]. Source impedance and input capacitance OPEN | — | proposed (scope); impedance and capacitance OPEN (#3, #5) |
 | Comparator requirement | Noise ≤ 0.50 mV rms referred to the converter input; decision ≤ 2.0 ns at 0.1 mV overdrive | noise ≤ 0.30 mV rms | proposed (design target) |
-| Clock | External, synchronous; duty 45–55 %, edges ≤ 2 ns, aperture jitter ≤ 20 ps rms. Ratio to the sampling rate OPEN | jitter ≤ 5 ps rms | proposed (design target); ratio OPEN (#4) |
+| Clock | External, synchronous; duty 45–55 %, edges ≤ 2 ns, aperture jitter ≤ 10 ps rms. Ratio to the sampling rate OPEN | jitter ≤ 5 ps rms | proposed (design target); ratio OPEN (#4) |
 | Active power (`tt`, 10 MS/s, 1.2 V) | ≤ 1.2 mW | ≤ 0.6 mW | proposed (design target) |
 | Area | OPEN. No MIM area figure carries over | — | OPEN (#3) |
 
@@ -96,8 +96,15 @@ calibration.
 
 **Dynamic rows.** Differential sine at `f_in = (2047/4096)·f_S`, −1 dBFS, 4096
 consecutive codes after at least 512 discarded, rectangular window, device
-noise on, at least 3 seeded runs per point, graded on the mean `SNDR`. The clock
-is ideal, so a quoted `ENOB` is an ideal-clock figure.
+noise on, at least 3 seeded runs per point, with an ideal clock. `SNDR` and
+`ENOB` are graded on the mean `SNDR` after adding, in power, the error of the
+`Clock` row's 10 ps rms jitter on the test tone (`2π·f_in·A_rms·σ_t`, 0.214 mV
+rms at `VREF` = 1.08 V), so a part that passes still passes with the worst
+permitted clock. `SFDR` is graded on the simulated spectrum.
+
+**Offset split.** The 20 mV of the offset row is 15 mV for the comparator
+([`comparator-requirement.md`](comparator-requirement.md) R2) and 5 mV for the
+sampling switch and everything else, added linearly.
 
 **Sampling rate.** Met at a point when `ENOB`, `SFDR` and the no-mismatch
 `DNL`/`INL` rows pass there at that rate.

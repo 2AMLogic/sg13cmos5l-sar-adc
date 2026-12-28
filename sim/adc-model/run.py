@@ -22,7 +22,7 @@ import params as p
 HERE = Path(__file__).resolve().parent
 FAULT_BIT, FAULT_ERROR = 6, 0.05
 IDEAL_LINEARITY_TOL = 1 / 64  # LSB: one ramp step
-DNL_LIMIT, INL_LIMIT = 0.75, 1.0  # LSB, README draft bounds
+DNL_LIMIT, INL_LIMIT = 0.75, 1.0  # LSB, spec/target-spec.md bounds
 
 
 def run_case(noise=0.0, offset=0.0, delay=0.0, tau=0.0, seed=1, fault=None):
