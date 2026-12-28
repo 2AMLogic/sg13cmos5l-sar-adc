@@ -37,6 +37,12 @@ EXTENSION POINT -- ``sim/pdk.json`` (block-authored, not part of this core):
                                                   // included ahead of the
                                                   // model library, if the
                                                   // PDK ships one
+      "cap_lib": "libs.tech/ngspice/models/cornerCAP.lib",  // optional --
+                                                  // capacitor-family
+                                                  // corner sections
+      "osdi_dir": "libs.tech/ngspice/osdi",       // optional -- compiled
+      "osdi": ["psp103.osdi"],                    // Verilog-A models to
+                                                  // pre_osdi-load
       "search_roots": ["/extra/pdk/store"]       // optional, prepended to
                                                   // the built-in roots
     }
@@ -55,6 +61,9 @@ import json
 import os
 from dataclasses import dataclass
 from pathlib import Path
+import subprocess
+
+from .corners import FAMILIES, FAMILY_LIB_KEYS
 
 HARNESS_DIR = Path(__file__).resolve().parent
 SIM_DIR = HARNESS_DIR.parent
@@ -116,6 +125,9 @@ class Pdk:
     source: str           # how it was found (for provenance)
     model_lib_rel: str    # relative path to the model .lib file, from config
     design_include_rel: str | None = None
+    cap_lib_rel: str | None = None
+    osdi_dir_rel: str | None = None
+    osdi: tuple[str, ...] = ()
 
     @property
     def model_lib(self) -> Path:
@@ -127,14 +139,98 @@ class Pdk:
         """Global switches/params include, if the PDK config names one."""
         return (self.path / self.design_include_rel) if self.design_include_rel else None
 
+    # Per-family libraries and OSDI loading are adopted from
+    # 2AMLogic/sg13g2-sar-adc@dbcd809dbb790209d5ba36e565ecabc2cbdce3cb,
+    # sim/harness/pdk.py (lib_for / osdi_paths / missing_osdi).
+    def lib_for(self, family: str) -> Path:
+        """The ``.lib`` file holding ``family``'s corner sections."""
+        rel = {"model_lib": self.model_lib_rel, "cap_lib": self.cap_lib_rel}.get(
+            FAMILY_LIB_KEYS.get(family, "")
+        )
+        if not rel:
+            raise PdkConfigError(
+                f"no corner library configured for device family {family!r} "
+                f"(set {FAMILY_LIB_KEYS.get(family)!r} in sim/pdk.json)"
+            )
+        return self.path / rel
+
+    @property
+    def osdi_paths(self) -> tuple[Path, ...]:
+        """Every configured OSDI library."""
+        if not self.osdi:
+            return ()
+        if not self.osdi_dir_rel:
+            raise PdkConfigError("'osdi' is configured but 'osdi_dir' is not")
+        return tuple(self.path / self.osdi_dir_rel / name for name in self.osdi)
+
+    def missing_osdi(self) -> list[Path]:
+        """Configured OSDI libraries that are absent from this install."""
+        return [path for path in self.osdi_paths if not path.is_file()]
+
+    def missing_sections(self, corners) -> list[str]:
+        """Every (library, section) pair of ``corners`` this install cannot supply."""
+        problems: list[str] = []
+        required = {family: set() for family in FAMILIES}
+        for corner in corners:
+            try:
+                corner.validate_sections()
+            except ValueError as exc:
+                problems.append(str(exc))
+                continue
+            for family, section in zip(FAMILIES, corner.sections):
+                required[family].add(section)
+
+        defined: dict[Path, set[str]] = {}
+        for family, sections in required.items():
+            lib = self.lib_for(family)
+            if not lib.is_file():
+                problems.append(f"{family} corner library {lib} does not exist")
+                continue
+            if lib not in defined:
+                # A section opens with a one-argument `.LIB name`; the two
+                # argument form is a reference into another file.
+                defined[lib] = {
+                    words[1].lower()
+                    for words in (line.split() for line in lib.read_text(errors="replace").splitlines())
+                    if len(words) == 2 and words[0].lower() == ".lib"
+                }
+            for section in sorted(sections):
+                if section.lower() not in defined[lib]:
+                    problems.append(f"{lib} defines no section {section!r}")
+        return problems
+
     @property
     def version(self) -> str:
-        """Best-effort install revision, if the PDK records one in SOURCES."""
-        sources = self.path / "SOURCES"
-        if sources.is_file():
-            text = sources.read_text().strip()
-            if text:
-                return text.splitlines()[0].strip()
+        """Install revision from the first marker present, else ``unknown``.
+
+        ``SOURCES`` (open_pdks / volare / ciel), ``../.pdk-revision``, the HEAD
+        of an IHP-Open-PDK checkout (the variant dir's parent holds ``.git``),
+        or the fleet PDK store's ``.pdk-store.json``. The marker order follows
+        2AMLogic/sg13cmos5l-bandgap@8eb0227 sim/env.sh. A marker names the
+        revision that was installed; it does not detect later edits to files.
+        """
+        for marker in (self.path / "SOURCES", self.path.parent / ".pdk-revision"):
+            if marker.is_file():
+                text = marker.read_text().strip()
+                if text:
+                    return text.splitlines()[0].strip()
+        if (self.path.parent / ".git").exists():
+            try:
+                proc = subprocess.run(
+                    ["git", "-C", str(self.path.parent), "rev-parse", "HEAD"],
+                    capture_output=True, text=True, check=False,
+                )
+            except OSError:
+                return "unknown"
+            return proc.stdout.strip() if proc.returncode == 0 else "unknown"
+        store = self.path / ".pdk-store.json"
+        if store.is_file():
+            try:
+                data = json.loads(store.read_text())
+                if data["name"] == self.variant:
+                    return str(data["version"]).strip() or "unknown"
+            except (ValueError, KeyError, TypeError):
+                pass
         return "unknown"
 
     def provenance(self) -> dict:
@@ -144,6 +240,7 @@ class Pdk:
             "variant": self.variant,
             "version": self.version,
             "discovered_via": self.source,
+            "osdi": list(self.osdi),
         }
 
 
@@ -191,7 +288,12 @@ def find_pdk(sim_dir: Path | None = None) -> Pdk:
 
     name = _require_config(config, "name", sim_dir)
     model_lib_rel = _require_config(config, "model_lib", sim_dir)
-    design_include_rel = config.get("design_include")
+    extra = {
+        "design_include_rel": config.get("design_include"),
+        "cap_lib_rel": config.get("cap_lib"),
+        "osdi_dir_rel": config.get("osdi_dir"),
+        "osdi": tuple(config.get("osdi") or ()),
+    }
     variant = os.environ.get("PDK") or config.get("variant") or config.get("default_variant")
     if not variant:
         raise PdkConfigError(
@@ -209,7 +311,7 @@ def find_pdk(sim_dir: Path | None = None) -> Pdk:
             )
         return Pdk(
             name=name, path=path, variant=path.name, source=env_var,
-            model_lib_rel=model_lib_rel, design_include_rel=design_include_rel,
+            model_lib_rel=model_lib_rel, **extra,
         )
 
     tried: list[str] = []
@@ -221,7 +323,7 @@ def find_pdk(sim_dir: Path | None = None) -> Pdk:
         if _is_valid_variant_dir(path, model_lib_rel):
             return Pdk(
                 name=name, path=path, variant=variant, source="PDK_ROOT",
-                model_lib_rel=model_lib_rel, design_include_rel=design_include_rel,
+                model_lib_rel=model_lib_rel, **extra,
             )
 
     roots = list(config.get("search_roots") or ()) + list(BUILTIN_SEARCH_ROOTS)
@@ -231,7 +333,7 @@ def find_pdk(sim_dir: Path | None = None) -> Pdk:
         if _is_valid_variant_dir(path, model_lib_rel):
             return Pdk(
                 name=name, path=path, variant=variant, source=f"search_root:{root}",
-                model_lib_rel=model_lib_rel, design_include_rel=design_include_rel,
+                model_lib_rel=model_lib_rel, **extra,
             )
 
     raise PdkNotFound(

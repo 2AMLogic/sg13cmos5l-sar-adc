@@ -61,6 +61,7 @@ from pathlib import Path
 from . import HARNESS_VERSION
 from . import toolchain as toolchain_mod
 from .corners import (
+    CORNERS,
     Corner,
     CornerSelectionError,
     DuplicateArtifactError,
@@ -227,6 +228,25 @@ def _supersedes_ok(tb, supersedes: str) -> bool:
     return False
 
 
+def _pdk_inputs_ok(pdk: Pdk) -> bool:
+    """Can this install supply every (library, section) pair the harness names,
+    and every configured OSDI library? Checked before any workspace, record or
+    simulator launch."""
+    try:
+        problems = pdk.missing_sections(CORNERS.values())
+        problems += [
+            f"OSDI library {path} is missing (build it: sim/tools/build-osdi.sh); "
+            "ngspice would drop every device that needs it"
+            for path in pdk.missing_osdi()
+        ]
+    except PdkConfigError as exc:
+        problems = [str(exc)]
+    if problems:
+        print("error: the resolved PDK cannot supply this harness's decks:\n  - "
+              + "\n  - ".join(problems), file=sys.stderr)
+    return not problems
+
+
 def _toolchain_preflight(
     pdk, allow_drift: bool, warn_on_override: bool = False
 ) -> "int | tuple[str, dict]":
@@ -278,6 +298,8 @@ def cmd_run(args: argparse.Namespace) -> int:
 
     pdk = _resolve_pdk()
     if pdk is None:
+        return 1
+    if not _pdk_inputs_ok(pdk):
         return 1
 
     pre = _toolchain_preflight(pdk, args.allow_toolchain_drift)
@@ -494,6 +516,8 @@ def cmd_selftest(args: argparse.Namespace) -> int:
 
     pdk = _resolve_pdk()
     if pdk is None:
+        return 1
+    if not _pdk_inputs_ok(pdk):
         return 1
 
     # Same pin preflight as `run`, before any workspace or grid launch.
