@@ -7,6 +7,11 @@ No capacitor density, spread or mismatch figure from any process enters here.
 """
 
 import math
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "sim" / "adc-model"))
+import params  # noqa: E402  (the error budget's allocations)
 
 N = 10
 CODES = 1 << N
@@ -46,7 +51,7 @@ def main():
 
     lo = lsb(VDD_LO)
     print("\n== Allowed totals and single terms, VREF = 1.08 V, -1 dBFS")
-    print("(the split between sources is sim/adc-model/budget.py, not this script)")
+    print("(the split between sources is sim/adc-model/params.py, not this script)")
     for name, sndr, comp, t_j, fs, sfdr in (
         ("target", 56.0, 0.50e-3, 10e-12, FS, 66.0),
         ("stretch", sndr_db(9.4), 0.30e-3, 5e-12, FS_STRETCH, 72.0),
@@ -58,6 +63,25 @@ def main():
         print(f"  comparator {comp * 1e3:.2f} mV = {c:.3f} LSB")
         print(f"  jitter {t_j * 1e12:.0f} ps at fin = {fs / 2e6:.1f} MHz = {j:.3f} LSB = {j * lo * 1e3:.3f} mV rms")
         print(f"  largest spur at {sfdr:.0f} dBc = {spur:.3f} LSB = {spur * lo * 1e3:.3f} mV rms")
+
+    # Stretch remainder: independent terms leave the budget in power.
+    stretch = budget_lsb(sndr_db(9.4)) * lo
+    kt_c = math.sqrt(2 * K_B * 398.15 / 1e-12)
+    terms = (0.30e-3, jitter_lsb(5e-12, FS_STRETCH) * lo, kt_c)
+    left = math.sqrt(stretch**2 - sum(t**2 for t in terms))
+    print(f"stretch: kT/C at 1 pF per side = {kt_c * 1e3:.3f} mV rms")
+    print(f"  left for reference and distortion = {left * 1e3:.3f} mV rms")
+
+    # Why the Clock row is not 20 ps: the error budget with its sampling
+    # allocation replaced by kT/C and the jitter error (rss), in volts.
+    jitter = jitter_lsb(20e-12, FS) * lo
+    random = dict(params.ALLOC_RANDOM)
+    random["sampling (kT/C and clock jitter)"] = math.hypot(kt_c, jitter)
+    deterministic = sum(params.ALLOC_DETERMINISTIC.values())
+    total = math.sqrt(lo**2 / 12 + sum(v**2 for v in random.values()) + deterministic**2)
+    print("\n== Error budget with 20 ps jitter")
+    print(f"jitter error {jitter * 1e3:.3f} mV rms")
+    print(f"total {total * 1e3:.3f} mV rms -> SNDR {20 * math.log10(SIGNAL_RMS * lo / total):.2f} dB")
 
     print("\n== Comparator draft figure (1.0 mV rms) against this budget, comparator alone")
     for v in (VDD_LO, VDD, VDD_HI):

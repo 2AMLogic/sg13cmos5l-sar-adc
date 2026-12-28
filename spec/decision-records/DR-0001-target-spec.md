@@ -41,8 +41,8 @@ included: 56.38 dB.
 
 The budget does not cover the stretch values. At 58.35 dB, 0.554 mV is allowed
 beyond quantization; 0.30 mV of comparator noise, 5 ps of jitter at 12.5 MHz
-(0.267 mV) and 1 pF of kT/C (0.105 mV) leave 0.44 mV for reference and
-distortion.
+(0.267 mV) and 1 pF of kT/C (0.105 mV) leave, removed in power, 0.37 mV for
+reference and distortion.
 
 kT/C stays within 0.05 LSB if the array is at least 988 fF per side. That is a
 requirement #3 should check, not an array choice.
@@ -60,8 +60,9 @@ disagreed with them. The rule now:
   (`VREF` = 1.08 V, was 1.0 V), tone (−1 dBFS at bin 2047, was −0.5 dBFS at bin
   2039) and clock jitter bound. The allocations themselves are unchanged.
 - **Jitter: the `Clock` row is tightened from 20 ps to 10 ps rms**, the value
-  the budget assumed. At 20 ps the jitter error is 0.427 mV and the budget's
-  other terms total 1.098 mV, over the 1.079 mV allowed (55.85 dB). The
+  the budget assumed. At 20 ps the jitter error is 0.428 mV. With it and
+  1 pF of kT/C in place of the sampling allocation, the budget totals 1.094 mV,
+  over the 1.079 mV allowed (55.88 dB). The
   dynamic rows also add the 10 ps error to the ideal-clock result, so the
   `ENOB` and `Clock` rows can both be met at their limits.
 - **Spur: not a term of the SNDR budget.** `SFDR` is graded separately. The
