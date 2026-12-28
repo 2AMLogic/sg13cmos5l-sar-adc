@@ -1,0 +1,169 @@
+# DR-0003: Unit capacitor and CDAC array
+
+- **Status**: proposed
+- **Date**: 2026-12-28
+- **Decided by**: Builder agent, issue #3; to be ratified by the route in
+  `CLAUDE.md` (it sets the unit-capacitor row, so it needs an EE and a market
+  review)
+- **Supersedes**: none
+- **Related**: #1 (spec), #4 and DR-0002 (switching), #5 (switches), #6
+  (comparator requirement)
+
+## Decision (proposed)
+
+1. **Unit:** `cap_cmomi`, `l` = 4.2 um, `w` = 3.56 um, Metal1 to Metal4,
+   `feed='double'`. Model 16.90 fF; drawn metal 6.0 x 4.2 um.
+2. **Array:** 512 units per side, upper 4 bits thermometer (15 elements of 32
+   units), lower 5 bits binary (16, 8, 4, 2, 1) and a 1-unit dummy. Switching
+   is DR-0002's merged-capacitor scheme, unchanged in its levels.
+3. **Requirement on the capacitor** (assumed matching model, see below): local
+   random mismatch of this unit **sigma(C)/C <= 1.0 % (1 sigma)**. On its
+   15 um2 active area that is an area coefficient **A_C <= 3.9 %.um**. No PDK or
+   silicon figure says whether the process meets it.
+4. **No trim and no redundancy in the first design.** See "If matching is worse".
+
+## Capacitor evidence
+
+| Question | Result | Record |
+|---|---|---|
+| Model against size, metals, feed, temperature | Equals the Verilog-A formulas; no temperature dependence; no corner or mismatch data | `sim/mom-cap/model-table.md` |
+| PDK DRC deck (not density, not antenna) | All 13 units clean, including the PCell's 2 x 2 um floor for both types | `layout/cap-units/drc_pdk.json` |
+| Smallest gap between two units | 0.21 um between metal boxes (`Mn.b` for `cap_cmomi`, `Vn.b` for `cap_cmomf`). Abutting `cap_cmomi` units pass DRC only because their feed pads merge, which shorts them | same |
+| Drawn unit against model | `cap_cmomi` mid unit: 16.93 fF at the finest grid and still falling slowly (about 16.3 fF extrapolated), against 16.90; other sizes and stacks 1.00 to 1.05 of model on a coarser grid. `cap_cmomf`: 0.63 to 0.79 of model up to 3.6 um square (mid unit 12.0 against 16.68 fF), 0.90 at 8.6 um | `layout/cap-units/comparison.md` |
+
+Small `cap_cmomf` cells extract well below their model in both extractors (the
+gap shrinks with size, as an edge effect would), so at unit size that model is
+not a safe basis for a schematic design. `cap_cmomi` agrees with its
+model within the solver's grid uncertainty of a few percent. Magic reads
+`cap_cmomi` far lower (9.8 fF): it has no via walls, which carry much of this
+cell's coupling.
+
+`cap_cmomf` has the better footprint (14.5 against 27.4 um2 per unit with the
+minimum gap, about 0.8 against 0.6 fF/um2 extracted). Revisit the choice if its
+model is corrected or silicon favours it.
+
+Both rest on an assumed stack: heights from the PDK's `d25` file, one
+dielectric with eps_r = 4.1, ideal substrate plane, no TopMetal1, fill or
+neighbours. The substrate figures of the field solve and Magic differ by about
+a factor of two, so treat them as that uncertain.
+
+The curated `klt drc --deck sg13cmos5l` also passed the units. It was not used
+as the sign-off.
+
+One candidate of each type (the mid units) was drawn, with other sizes and
+stacks beside them.
+
+### Wiring must not be counted twice
+
+The `cap_cmomi` model's capacitance already covers the drawn cell, feed pads
+included. Post-layout, keep the model for each unit and extract only the wiring
+outside the recognition marker. Two present tool behaviours break this:
+
+- `klt extract --parasitics` adds 7.5 and 6.0 fF to ground on the two terminals
+  of the mid unit, from the device's own metal (field solve: 1.26 and 0.63 fF).
+  [klayout-tools#11794](https://github.com/2AMLogic/klayout-tools/issues/11794).
+- `klt extract` reports the marker box as `W` = 4.2, `L` = 6.0 um, not the
+  drawn 3.56 and 4.2. Fed to the model that gives 23.4 fF, 39 % high.
+  [klayout-tools#11789](https://github.com/2AMLogic/klayout-tools/issues/11789).
+
+The model puts all substrate capacitance (2.94 fF) on MINUS. The field solve
+finds less, on both terminals (PLUS 1.26, MINUS 0.63 fF). Connect MINUS to the
+top plate: it is the lower of the two as drawn, and the model then errs high.
+
+## Mismatch requirement: derivation
+
+`sim/cdac/matching.py`, checked by `sim/cdac/test_matching.py`.
+
+A side has N = 512 units. Weight i switches m_i units, so the differential
+decision threshold after decisions s_i = +/-1 is, in LSB,
+T = 256 * sum_i s_i (C_p,i / C_p,total + C_n,i / C_n,total). Code widths are the
+gaps between neighbouring thresholds of the SAR search tree.
+
+**Assumed, not PDK data:** each unit has an independent Gaussian relative error
+sigma_u, so m units have sigma_u / sqrt(m). No gradient. To first order the
+largest binary carry has sigma(DNL) = sigma_u * sqrt(511 / 2) LSB.
+
+"3 sigma" is read as: at least 99.73 % of converters meet the bound at every
+code. 20 000 drawn converters per point.
+
+Largest sigma_u:
+
+| Array | Units per side | DNL < 0.75 | INL < 1.0 | DNL < 0.5 (stretch) | SNDR-budget share: INL <= 0.128 LSB rms |
+|---|---|---|---|---|---|
+| plain binary | 512 | 1.57 % | 1.74 % | 1.05 % | 0.51 % |
+| **segmented 4 + 5** | 512 | 3.58 % | 2.94 % | 2.38 % | **1.05 %** |
+| split 5 + 4, bridge | 48.1 | 0.39 % | 0.45 % | 0.26 % | 0.13 % |
+
+The last column comes from `spec/error-budget.md` (proposed), which gives CDAC
+mismatch and reference settling 0.25 mV rms together. All of it is given to
+mismatch here, so 1.05 % is an upper limit: the requirement is rounded down to
+1.0 % and reference settling is still to be budgeted (#5). The static DNL and
+INL bounds alone would allow 2.9 %.
+
+## Array comparison
+
+| | plain binary | segmented 4 + 5 | split 5 + 4 |
+|---|---|---|---|
+| Units per side | 512 | 512 | 47 + bridge of 16/15 |
+| Unit area per side (27.4 um2 each) | 0.0140 mm2 | 0.0140 mm2 | 0.0013 mm2 |
+| Input capacitance per side (model) | 10.2 pF | 10.2 pF | 0.64 pF |
+| MSB step to 0.1 LSB, 1 kohm MSB switch | 4.98 ns | 4.98 ns | 0.45 ns |
+| Same, 500 ohm | 2.52 ns | 2.52 ns | 0.28 ns |
+| Allowed sigma_u (budget share) | 0.51 % | 1.05 % | 0.13 % |
+| Capacitor area needed at equal A_C, relative | 4.3 | 1 | 6.3 |
+| Extra cost | none | thermometer decode in the switch drivers | non-unit bridge, internal-node parasitic |
+
+Settling and input load: `sim/cdac-settling` (ideal resistive switches, no
+reference impedance, model substrate capacitance on the top node).
+
+**Segmented** wins: it has the binary array's area, load and settling and
+accepts about twice the mismatch.
+
+**Split is rejected.** Capacitance to substrate on its internal node shifts the
+lower weights, and no gain correction removes it: 1 % of the lower array's
+capacitance gives 0.27 LSB INL, 2 % gives 0.54, 5 % gives 1.31. The unit's own
+substrate capacitance is 3.7 % of its value at best. The bridge is also not a
+unit capacitor. And for the same matching coefficient it needs more total
+capacitor area than the segmented array, not less.
+
+## Consequences
+
+- **Input load is large.** About 9 to 10 pF per side, above the 1 to 8 pF source
+  range in `spec/comparator-requirement.md` (#6). With four sample clocks
+  (25 ns) and 7.6 time constants the whole sampling path needs about 320 to
+  360 ohm (#5).
+- **Settling:** the MSB switch needs about 600 ohm or less to fit 3 ns (#5).
+- A smaller unit lowers both, and tightens nothing in sigma terms, but raises
+  sigma for the same A_C. The PCell floor (2 x 2 um, 3.6 fF) is the limit.
+- DR-0002's switch table is per binary capacitor. For the upper four bits #5
+  must decode the decided bits into 15 elements.
+
+## If matching is worse than assumed
+
+| Actual sigma_u of the unit | Effect | Action |
+|---|---|---|
+| <= 1.0 % | requirement met | none |
+| 1.0 to 2.9 % | static DNL/INL still pass at 3 sigma; the SNDR budget's CDAC term does not | re-open the error budget; ENOB may fall short |
+| > 2.9 % | DNL/INL fail | calibration is needed |
+
+Four times the unit area would halve sigma_u if the area law holds, but costs
+about 36 pF per side, so it is not the remedy. Capacitor trim is not either:
+the PCell's smallest unit is 3.6 fF, far coarser than the error to correct. The
+remedy would be digital weight calibration with redundancy (an extra trial or a
+sub-radix weight), because a missing code cannot be repaired afterwards. DR-0002
+has no spare trial, so that is a schedule change (#4).
+
+## What only silicon can settle
+
+- The unit's random mismatch and whether it follows an area law.
+- Systematic gradients and edge effects across a 512-unit array, and the
+  common-centroid pattern needed. This study models none.
+- Absolute density and its die-to-die spread.
+- Temperature and voltage coefficients (the models have neither).
+- Substrate capacitance and coupling, dielectric absorption, and the effect of
+  metal fill and TopMetal1 routing over the array.
+
+## Not done here
+
+No array layout, no array-level DRC or density, no extraction of routing, and no
+post-layout linearity. Only TopMetal1 is free over a Metal1 to Metal4 array.

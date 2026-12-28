@@ -1,0 +1,158 @@
+{
+ "eps_r_assumed": 4.1,
+ "method": "finite-difference Laplace, see extract.py",
+ "rows": [
+  {
+   "name": "cmomi_mid_m14_double",
+   "c_pm_ff": 17.969737503366353,
+   "c_plus_sub_ff": 1.2727561421258677,
+   "c_minus_sub_ff": 0.6355136534025974,
+   "h_um": 0.1,
+   "unknowns": 366715
+  },
+  {
+   "name": "cmomi_mid_m14_double",
+   "c_pm_ff": 17.636842119565586,
+   "c_plus_sub_ff": 1.2684252786084365,
+   "c_minus_sub_ff": 0.6339338239855934,
+   "h_um": 0.07,
+   "unknowns": 671880
+  },
+  {
+   "name": "cmomi_mid_m14_double",
+   "c_pm_ff": 17.089854274959695,
+   "c_plus_sub_ff": 1.26428121097943,
+   "c_minus_sub_ff": 0.6326197276691268,
+   "h_um": 0.05,
+   "unknowns": 1473029
+  },
+  {
+   "name": "cmomi_mid_m14_double",
+   "c_pm_ff": 16.92928237080526,
+   "c_plus_sub_ff": 1.2613689559252066,
+   "c_minus_sub_ff": 0.6316959612013591,
+   "h_um": 0.04,
+   "unknowns": 2457816
+  },
+  {
+   "name": "cmomf_mid_m14",
+   "c_pm_ff": 12.845286568397738,
+   "c_plus_sub_ff": 0.7120627805792541,
+   "c_minus_sub_ff": 0.7185987735802879,
+   "h_um": 0.1,
+   "unknowns": 317490
+  },
+  {
+   "name": "cmomf_mid_m14",
+   "c_pm_ff": 12.475960653449139,
+   "c_plus_sub_ff": 0.7093508822815604,
+   "c_minus_sub_ff": 0.7161522325002156,
+   "h_um": 0.07,
+   "unknowns": 658546
+  },
+  {
+   "name": "cmomf_mid_m14",
+   "c_pm_ff": 12.210572968749057,
+   "c_plus_sub_ff": 0.7075540479735185,
+   "c_minus_sub_ff": 0.714463975185641,
+   "h_um": 0.05,
+   "unknowns": 1070720
+  },
+  {
+   "name": "cmomf_mid_m14",
+   "c_pm_ff": 12.039531519873085,
+   "c_plus_sub_ff": 0.7063013948808798,
+   "c_minus_sub_ff": 0.7134827089641593,
+   "h_um": 0.04,
+   "unknowns": 1984216
+  },
+  {
+   "name": "cmomi_min_m14_double",
+   "c_pm_ff": 3.769155383778015,
+   "c_plus_sub_ff": 0.6791932006809098,
+   "c_minus_sub_ff": 0.2899333118550693,
+   "h_um": 0.07,
+   "unknowns": 324228
+  },
+  {
+   "name": "cmomi_big_m14_double",
+   "c_pm_ff": 86.66693464772501,
+   "c_plus_sub_ff": 3.086637080145053,
+   "c_minus_sub_ff": 2.0582148156040745,
+   "h_um": 0.07,
+   "unknowns": 1889556
+  },
+  {
+   "name": "cmomi_mid_m24_double",
+   "c_pm_ff": 13.461900019090727,
+   "c_plus_sub_ff": 0.8448246859328385,
+   "c_minus_sub_ff": 0.4296140534197832,
+   "h_um": 0.07,
+   "unknowns": 581824
+  },
+  {
+   "name": "cmomi_mid_m13_double",
+   "c_pm_ff": 12.983750530120796,
+   "c_plus_sub_ff": 1.2300441100196284,
+   "c_minus_sub_ff": 0.649815183642998,
+   "h_um": 0.07,
+   "unknowns": 586744
+  },
+  {
+   "name": "cmomi_mid_m34_double",
+   "c_pm_ff": 8.864873024977545,
+   "c_plus_sub_ff": 0.6138656354312815,
+   "c_minus_sub_ff": 0.3430773967081606,
+   "h_um": 0.07,
+   "unknowns": 496688
+  },
+  {
+   "name": "cmomi_mid_m14_same",
+   "c_pm_ff": 17.828101929884465,
+   "c_plus_sub_ff": 1.1282608998414467,
+   "c_minus_sub_ff": 0.5797620876843332,
+   "h_um": 0.07,
+   "unknowns": 529614
+  },
+  {
+   "name": "cmomf_min_m14",
+   "c_pm_ff": 3.25146212733085,
+   "c_plus_sub_ff": 0.39530941137750686,
+   "c_minus_sub_ff": 0.39995327014986604,
+   "h_um": 0.07,
+   "unknowns": 279516
+  },
+  {
+   "name": "cmomf_big_m14",
+   "c_pm_ff": 85.72283220319072,
+   "c_plus_sub_ff": 2.302726527766893,
+   "c_minus_sub_ff": 2.2081769087725007,
+   "h_um": 0.07,
+   "unknowns": 2568238
+  },
+  {
+   "name": "cmomf_mid_m24",
+   "c_pm_ff": 9.366542013669655,
+   "c_plus_sub_ff": 0.49631493388434755,
+   "c_minus_sub_ff": 0.4605221094628398,
+   "h_um": 0.07,
+   "unknowns": 481316
+  },
+  {
+   "name": "cmomf_mid_m13",
+   "c_pm_ff": 9.313854535729085,
+   "c_plus_sub_ff": 0.7027646096873443,
+   "c_minus_sub_ff": 0.694534225665361,
+   "h_um": 0.07,
+   "unknowns": 569210
+  },
+  {
+   "name": "cmomf_mid_m34",
+   "c_pm_ff": 6.261838062519487,
+   "c_plus_sub_ff": 0.36267148779216996,
+   "c_minus_sub_ff": 0.3485651106564749,
+   "h_um": 0.07,
+   "unknowns": 403388
+  }
+ ]
+}
