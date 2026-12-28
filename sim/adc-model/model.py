@@ -97,6 +97,8 @@ def spectrum_metrics(codes, cycles=p.CYCLES):
     power = [abs(spec[k]) ** 2 * (1 if k == n // 2 else 2) for k in range(n // 2 + 1)]
     signal = power[cycles]
     others = [power[k] for k in range(1, n // 2 + 1) if k != cycles]
+    if len(set(codes)) == 1:  # stuck output: no tone to measure
+        return {"sndr": math.nan, "sfdr": math.nan, "enob": math.nan}
     sndr = 10 * math.log10(signal / sum(others))
     return {
         "sndr": sndr,
@@ -127,10 +129,13 @@ def linearity(codes):
         running += hits[k]
         edges.append(running)
     step = (edges[-1] - edges[0]) / (top - 1)
+    missing = [k for k in range(1, top) if not hits[k]]
+    if not step:  # no transitions between the end codes: no reference line
+        return {"dnl": math.nan, "inl": math.nan, "missing": missing}
     dnl = [hits[k] / step - 1 for k in range(1, top)]
     inl = [(edges[k - 1] - edges[0]) / step - (k - 1) for k in range(1, top + 1)]
     return {
         "dnl": max(abs(d) for d in dnl),
         "inl": max(abs(i) for i in inl),
-        "missing": [k for k in range(1, top) if not hits[k]],
+        "missing": missing,
     }

@@ -61,6 +61,11 @@ class Graders(unittest.TestCase):
         for description, ok in run.checks(results):
             self.assertTrue(ok, description)
 
+    def test_stuck_output_reports_no_metrics(self):
+        stuck = [0] * p.RECORD
+        self.assertTrue(math.isnan(model.spectrum_metrics(stuck)["sndr"]))
+        self.assertTrue(math.isnan(model.linearity(stuck)["inl"]))
+
 
 class Budget(unittest.TestCase):
     def test_closes_and_checked_in_file_is_current(self):
