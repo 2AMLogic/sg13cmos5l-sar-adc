@@ -1,0 +1,46 @@
+# flow
+
+Synthesis and place-and-route recipes (Yosys, OpenROAD), driven through klt.
+
+## Structural power delivery (T1 item 11)
+
+**Every `klt place-and-route` request in this directory carries a `power`
+block, and every digital claim built on one is gated on three reads, not
+one.** Without `request.power`, `klt place-and-route` still reaches
+`target_stage: "route"` and reports `status: "ok"` having run no `tapcell`,
+no `global_connect`, no `pdngen` and no filler placement — the routed DEF
+has no `SPECIALNETS` section at all, and gate-level LVS still reports
+`match`, because a signal-only compare has nothing to say about power. That
+is the exact shape `sky130-fpga#41` and `sky130-usb2-phy#59` shipped with.
+
+**`power.row_rail.emitted: true` in a response is not evidence of a PDN
+either.** It is a `sky130_fd_sc_hd`-only routing-obstruction fallback
+(klayout-tools issue #1442): a real, drawn row-rail shape that keeps the
+router from treating a standard cell's own `VPWR`/`VGND` rail as open space
+even when `request.power` was omitted entirely. It draws no strap grid, runs
+no `tapcell`, and inserts no filler — `emitted: true` only means the
+fallback fired, never that a PDN exists.
+
+The three gates, and where each is read:
+
+1. **`power.pdn: true`** in the P&R response, with a named tapcell master or,
+   for a library without tap cells, `power.tapless: true`.
+2. **`power_connectivity.status: "match"`** in a `klt lvs` response — which
+   requires `reference.form: "gate-level-verilog"`, the only reference form
+   for which `klt lvs` runs the power/ground half of the compare at all.
+   Gate on **both** `status` and `power_connectivity.status`; the exit code
+   reflects the signal verdict only.
+3. **A `klt erc` supply read** declaring `power_net`/`ground_net` as
+   `"kind": "supply"` over every strap layer, reporting one electrical
+   island per supply and zero `missing_tie`.
+
+No `request-par.json` is written yet. Two facts about this PDK shape it:
+
+- `sg13cmos5l_stdcell` has no well-tap and no end-cap cells (stated in the PDK's
+  own `libs.tech/librelane/sg13cmos5l_stdcell/config.tcl`). Gate 1 is then
+  `power.pdn: true` with `power.tapless: true` and a null tapcell master, not a
+  named master.
+- `klt place-and-route` ships a `sg13cmos5l` power preset, transcribed from the
+  PDK's LibreLane settings: Metal1 rails, Metal4 and TopMetal1 straps. It is
+  present in klayout-tools v0.10.14 and absent in v0.10.9. Nothing in this repo
+  has run it yet.
