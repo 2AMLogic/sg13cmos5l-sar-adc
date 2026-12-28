@@ -1,0 +1,12 @@
+{
+  "_comment": [
+    "Checked by the harness before any simulator launch (sim/harness/toolchain.py).",
+    "pdk_version is EXACT and equals the commit named in sim/pdk.json.",
+    "ngspice_min_major is a floor: 46 is the oldest major this repo has run these",
+    "OSDI 0.4 objects on (built from source, sim/README.md). Older majors are not",
+    "verified here; the distro ngspice-42 is below it."
+  ],
+  "pdk_version": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+  "ngspice_min_major": 46,
+  "python_min": "3.10"
+}

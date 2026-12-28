@@ -37,8 +37,9 @@ taped out, and nothing has been measured.
 
 **Not here yet, and not being built yet:**
 
-- **Everything.** There is no schematic, RTL, netlist, layout or simulation
-  result in this repo.
+- **Everything.** There is no design schematic, RTL, netlist, layout or
+  simulation result in this repo. `sim/smoke-pdk` and `layout/smoke` only
+  check that the simulator and DRC deck run on the PDK.
 - **The comparator.** This repo will not design one. It plans to use
   `sg13cmos5l-comparator`, a separate block being opened at the same time, by
   pinned reference. That block has no design yet either, so until it does this

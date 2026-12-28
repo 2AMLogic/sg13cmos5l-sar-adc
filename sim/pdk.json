@@ -1,0 +1,17 @@
+{
+  "_comment": [
+    "PDK for this repo's benches: IHP SG13CMOS5L at IHP-Open-PDK commit",
+    "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14 (branch dev). sim/toolchain.json",
+    "enforces it. Pin choice and setup: sim/README.md.",
+    "Paths are relative to the variant directory. A source checkout needs",
+    "ihp-sg13g2/ beside ihp-sg13cmos5l/: cornerMOSlv.lib and the psp103 sources",
+    "are relative symlinks into it. The OSDI objects are not shipped; build them",
+    "with sim/tools/build-osdi.sh."
+  ],
+  "name": "sg13cmos5l",
+  "default_variant": "ihp-sg13cmos5l",
+  "model_lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+  "cap_lib": "libs.tech/ngspice/models/cornerCAP.lib",
+  "osdi_dir": "libs.tech/ngspice/osdi",
+  "osdi": ["psp103.osdi", "psp103_nqs.osdi", "cap_cmomi.osdi", "cap_cmomf.osdi"]
+}

@@ -1014,6 +1014,22 @@ def render_markdown(record: dict) -> str:
                 line += f" — {point['message']}"
             lines.append(line)
 
+    if record.get("points"):
+        names = list(record["measure"])
+        lines += [
+            "", "## Points",
+            "| corner | model sections | temp (C) | supply (V) | status | "
+            + " | ".join(f"`{n}`" for n in names) + " |",
+            "|" + "---|" * (5 + len(names)),
+        ]
+        for point in record["points"]:
+            values = point.get("measurements") or {}
+            lines.append(
+                f"| {point['corner']} | {', '.join(point['corner_sections'])} | "
+                f"{point['temp_c']:g} | {point['vdd']:.2f} | {point['status']} | "
+                + " | ".join(_fmt(values.get(n)) for n in names) + " |"
+            )
+
     lines += ["", "## Summary"]
     for name, stats in record["summary"].items():
         if stats.get("n", 0) == 0:
