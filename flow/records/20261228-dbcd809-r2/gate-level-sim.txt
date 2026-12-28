@@ -1,0 +1,11 @@
+Gate-level run of the pinned cocotb regression (zero delay) on flow/records/20261228-dbcd809-r2/sar_ctrl.v
+Icarus Verilog version 13.0 (stable) (v13_0)
+cocotb 2.1.0
+                                                        ** sar_ctrl_cocotb.test_reset_leaves_controller_idle                    PASS          76.00           0.00      71729.79  **
+                                                        ** sar_ctrl_cocotb.test_bit_cycling_is_msb_first                        PASS         736.00           0.00     157535.12  **
+                                                        ** sar_ctrl_cocotb.test_sample_phase_is_one_cycle_and_holds_the_input   PASS         586.00           0.00     190573.07  **
+                                                        ** sar_ctrl_cocotb.test_conversion_resolves_every_code_region           PASS        2276.00           0.01     168934.89  **
+                                                        ** sar_ctrl_cocotb.test_valid_is_held_until_ready                       PASS         366.00           0.00     175127.49  **
+                                                        ** sar_ctrl_cocotb.test_start_is_ignored_while_busy                     PASS         176.00           0.00     146528.91  **
+                                                        ** sar_ctrl_cocotb.test_back_to_back_conversions_take_n_plus_3_cycles   PASS         416.00           0.00     174497.51  **
+                                                        ** TESTS=7 PASS=7 FAIL=0 SKIP=0                                                     4632.01           0.03     154775.24  **
