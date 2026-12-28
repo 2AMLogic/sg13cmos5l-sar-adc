@@ -67,6 +67,13 @@ class Corner:
     sections: tuple[str, ...]
     description: str = ""
 
+    def validate_sections(self) -> None:
+        if len(self.sections) != len(FAMILIES):
+            raise ValueError(
+                f"corner {self.name!r}: {len(self.sections)} section(s) given, "
+                f"expected one section per family {FAMILIES!r}"
+            )
+
 
 #: The classic five MOS corners, as SG13CMOS5L section names, one per entry in
 #: FAMILIES. The capacitor section is chosen independently of MOS: these five
@@ -102,12 +109,9 @@ def register_corner(
     ``FAMILIES`` first if this corner needs a device family the core does not
     already sweep (e.g. a capacitor or resistor family).
     """
-    if len(sections) != len(FAMILIES):
-        raise ValueError(
-            f"corner {name!r}: {len(sections)} section(s) given, "
-            f"expected one per family {FAMILIES!r}"
-        )
-    CORNERS[name] = Corner(name=name, sections=sections, description=description)
+    corner = Corner(name=name, sections=sections, description=description)
+    corner.validate_sections()
+    CORNERS[name] = corner
     for set_name in sets:
         CORNER_SETS[set_name] = CORNER_SETS.get(set_name, ()) + (name,)
 

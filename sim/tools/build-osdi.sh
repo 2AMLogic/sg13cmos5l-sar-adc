@@ -16,8 +16,18 @@
 set -euo pipefail
 
 [[ "$(uname -s)/$(uname -m)" == "Linux/x86_64" ]] || { echo "build-osdi.sh: only Linux x86_64 is pinned" >&2; exit 3; }
-: "${PDK_ROOT:?set PDK_ROOT to the IHP-Open-PDK checkout to build into (not a shared PDK store)}"
-va_dir="$(cd "${PDK_ROOT}/ihp-sg13cmos5l/libs.tech/verilog-a" && pwd)"
+: "${PDK_ROOT:?set PDK_ROOT to a private checkout at sim/build/IHP-Open-PDK}"
+root="$(realpath -e "${PDK_ROOT}")"
+variant="${root}/ihp-sg13cmos5l"
+osdi_dir="${variant}/libs.tech/ngspice/osdi"
+if [[ -e "${variant}/.pdk-store.json" ||
+      "$(git -C "${root}" rev-parse --show-toplevel 2>/dev/null)" != "${root}" ||
+      "$(realpath -m "${osdi_dir}")" != "${osdi_dir}" ]]; then
+  echo "build-osdi.sh: use a private Git checkout at sim/build/IHP-Open-PDK (see sim/README.md)" >&2
+  echo "Refusing a shared PDK store, a non-checkout, or a redirected OSDI directory." >&2
+  exit 3
+fi
+va_dir="$(cd "${variant}/libs.tech/verilog-a" && pwd -P)"
 sim_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cache="${sim_dir}/build/cache"
 mkdir -p "${cache}"
@@ -40,10 +50,17 @@ fetch "${llvm_url}" "${llvm_sha}" "${cache}/libllvm21.deb"
 export PATH="${cache}/${openvaf}/bin:${PATH}"
 export LD_LIBRARY_PATH="${cache}/libllvm21/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
 openvaf-r --version
-osdi_dir="${va_dir}/../ngspice/osdi"
-rm -f "${osdi_dir}"/*.osdi   # the PDK script does not stop on a failed compile
-( cd "${va_dir}" && bash openvaf-compile-va.sh )
+# The PDK script writes to ../ngspice/osdi. Give it a fresh output directory
+# so a failed compile cannot erase a working build or pass on stale objects.
+stage="$(mktemp -d "${variant}/libs.tech/ngspice/.osdi.XXXXXX")"
+trap 'rm -rf -- "${stage}"' EXIT
+mkdir "${stage}/verilog-a"
+ln -s "${va_dir}"/* "${stage}/verilog-a/"
+( cd "${stage}/verilog-a" && bash -e openvaf-compile-va.sh )
+objects="${stage}/ngspice/osdi"
 for name in psp103 psp103_nqs cap_cmomi cap_cmomf; do
-  [[ -s "${osdi_dir}/${name}.osdi" ]] || { echo "build-osdi.sh: ${name}.osdi was not built" >&2; exit 4; }
+  [[ -s "${objects}/${name}.osdi" ]] || { echo "build-osdi.sh: ${name}.osdi was not built" >&2; exit 4; }
 done
+mkdir -p "${osdi_dir}"
+mv "${objects}"/*.osdi "${osdi_dir}/"
 sha256sum "${osdi_dir}"/*.osdi

@@ -170,8 +170,18 @@ class Pdk:
     def missing_sections(self, corners) -> list[str]:
         """Every (library, section) pair of ``corners`` this install cannot supply."""
         problems: list[str] = []
+        required = {family: set() for family in FAMILIES}
+        for corner in corners:
+            try:
+                corner.validate_sections()
+            except ValueError as exc:
+                problems.append(str(exc))
+                continue
+            for family, section in zip(FAMILIES, corner.sections):
+                required[family].add(section)
+
         defined: dict[Path, set[str]] = {}
-        for index, family in enumerate(FAMILIES):
+        for family, sections in required.items():
             lib = self.lib_for(family)
             if not lib.is_file():
                 problems.append(f"{family} corner library {lib} does not exist")
@@ -184,7 +194,7 @@ class Pdk:
                     for words in (line.split() for line in lib.read_text(errors="replace").splitlines())
                     if len(words) == 2 and words[0].lower() == ".lib"
                 }
-            for section in sorted({c.sections[index] for c in corners}):
+            for section in sorted(sections):
                 if section.lower() not in defined[lib]:
                     problems.append(f"{lib} defines no section {section!r}")
         return problems

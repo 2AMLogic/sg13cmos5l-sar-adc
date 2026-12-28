@@ -12,6 +12,7 @@ import io
 import json
 import os
 import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -123,6 +124,17 @@ class FakePdkTest(unittest.TestCase):
         self.assertEqual(code, 1, text)
         self.assertIn("cap_wcs", text)
 
+    def test_wrong_section_count_fails_before_simulating(self):
+        for sections in [("mos_tt",), ("mos_tt", "cap_typ", "extra")]:
+            with self.subTest(sections=sections):
+                corner = dataclasses.replace(CORNERS["tt"], sections=sections)
+                with mock.patch.dict(CORNERS, tt=corner):
+                    code, text = self.run_cli()
+                self.assertEqual(code, 1, text)
+                self.assertIn("corner 'tt'", text)
+                self.assertIn("one section per family", text)
+                self.assertFalse((self.tmp / "work").exists())
+
     def test_other_revision_is_refused(self):
         (self.variant / "SOURCES").write_text("0" * 40 + "\n")
         code, text = self.run_cli()
@@ -144,6 +156,42 @@ class FakePdkTest(unittest.TestCase):
         self.assertIn('cornerMOSlv.lib" mos_tt\n', deck)
         self.assertIn('cornerCAP.lib" cap_wcs\n', deck)
         self.assertLess(deck.index("pre_osdi "), deck.index("\n  op\n"))
+
+
+class BuildOsdiTest(unittest.TestCase):
+    def test_rejects_installs_before_fetch_or_cleanup(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            script = Path(tmp) / "sim/tools/build-osdi.sh"
+            script.parent.mkdir(parents=True)
+            shutil.copy(SIM / "tools/build-osdi.sh", script)
+            curl = Path(tmp) / "curl"
+            curl.write_text("#!/bin/sh\nexit 1\n")
+            curl.chmod(0o755)
+            env = {**os.environ, "PATH": f"{tmp}:{os.environ['PATH']}"}
+            for install in ("unmanaged", "store", "redirected"):
+                with self.subTest(install=install):
+                    root = Path(tmp) / install
+                    variant = fake_pdk(root)
+                    (variant / "libs.tech/verilog-a").mkdir()
+                    osdi = variant / CONFIG["osdi_dir"]
+                    if install != "unmanaged":
+                        subprocess.run(["git", "init", "-q", root], check=True)
+                    if install == "store":
+                        (variant / ".pdk-store.json").write_text("{}")
+                    if install == "redirected":
+                        osdi.rename(Path(tmp) / "shared")
+                        osdi.symlink_to(Path(tmp) / "shared", target_is_directory=True)
+                    for name in ("mosvar.osdi", "r3_cmc.osdi"):
+                        (osdi / name).write_bytes(b"existing model")
+                    before = {p.name: p.read_bytes() for p in osdi.iterdir()}
+                    result = subprocess.run(
+                        ["bash", script], env={**env, "PDK_ROOT": str(root)},
+                        capture_output=True, text=True,
+                    )
+                    self.assertEqual(result.returncode, 3, result.stderr)
+                    self.assertIn("sim/build/IHP-Open-PDK", result.stderr)
+                    self.assertFalse((script.parents[1] / "build").exists())
+                    self.assertEqual({p.name: p.read_bytes() for p in osdi.iterdir()}, before)
 
 
 def real_pdk():

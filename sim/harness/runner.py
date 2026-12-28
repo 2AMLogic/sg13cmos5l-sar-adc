@@ -142,10 +142,7 @@ def compose_deck(
     lines += ["", f"* ---- {pdk.name} models -----------------------------------------------"]
     if pdk.design_include is not None:
         lines.append(f'.include "{absolute_path(pdk.design_include)}"')
-    if len(point.corner.sections) != len(FAMILIES):
-        raise ValueError(
-            f"corner {point.corner.name!r}: expected one section per family {FAMILIES!r}"
-        )
+    point.corner.validate_sections()
     for family, section in zip(FAMILIES, point.corner.sections):
         lines.append(f'.lib "{absolute_path(pdk.lib_for(family))}" {section}')
 

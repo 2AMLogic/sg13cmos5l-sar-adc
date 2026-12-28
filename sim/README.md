@@ -46,6 +46,11 @@ prefix="$PWD/sim/build/ngspice-46"
 export PATH="$prefix/bin:$PATH"
 ```
 
+Use a private Git checkout for step 2. The builder rejects shared PDK stores
+and redirected OSDI directories before downloading anything. It compiles in a
+temporary directory and checks the required objects before replacing the old
+ones. The harness can use a provisioned store directly.
+
 The floor is ngspice 46: the oldest major these OSDI 0.4 objects have been run
 on here. Older majors are unverified. A `.spiceinit` in your home directory is
 still read by ngspice; the records here were taken without one.
