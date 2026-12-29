@@ -1,0 +1,13 @@
+One-corner debug probe (tt, 27 C, 1.2 V), NOT a grid record. probe.py's circuit and grading; ngspice-47.
+Netlist: this commit's core.spice without the Bon_/Bcnt_/Bovl/Bpark checker sources, reltol 2e-3; waveforms to 55 ns.
+
+sample_en falls: 33.323 ns
+clamp off (VGS < 0.25 V): 33.656 ns
+input switch off (VGS < 0.25 V): 34.778 ns
+trial gate rises: 35.640 ns
+VCM switch gate rises: 35.820 ns
+VREF switch gate rises (trial 2): 40.642 ns
+trial 1: settled d = -0.84791 V, error at strobe a -0.296 LSB, at b -0.057 LSB
+trial 2: settled d = -0.42312 V, error at strobe a -2.651 LSB, at b -1.037 LSB
+trial 3: settled d = -0.63551 V, error at strobe a -0.677 LSB, at b -0.319 LSB
+sample-to-comparator gain 0.8487; simulated to 55.00 ns
