@@ -3,3 +3,6 @@
 Ratified specification and decision records. The target spec is ratified
 through issue #1. `error-budget.md` and `comparator-requirement.md` are
 proposed, not ratified.
+
+`decision-records/DR-0003-unit-capacitor-and-array.md` (proposed) holds the unit
+capacitor, the array and the matching requirement.
