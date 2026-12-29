@@ -2664,6 +2664,6 @@
  },
  "batch": {
   "capacity_wait_s": 600,
-  "max_units_per_job": 23
+  "max_units_per_job": 16
  }
 }

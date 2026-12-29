@@ -5,19 +5,25 @@ sampling clock sequence, with the input switches of DR-0004 split per element.
 Decision, drive logic and limits:
 [DR-0005](../../spec/decision-records/DR-0005-reference-switches-and-decode.md).
 
-**State: no PVT grid record.** One-corner-style probes meet the timing at 1.2 V
-and miss it at 1.08 V, where the `VCM` switch has too little gate drive
-(DR-0005).
+**State: PVT grid pending.** With production solver settings, the short
+sizing probes found small residuals at the tested 1.2 V points and a clear
+timing miss at `ss`, 1.08 V and −40 °C. The `VCM` switch has little gate drive
+at low supply. Some historical probes aborted at startup, and the full
+benches may still need convergence work. See
+[DR-0005](../../spec/decision-records/DR-0005-reference-switches-and-decode.md),
+the [probe commands](records/20261229-sizing-probes/reproduce.md), and the
+[rerun record](records/20261229-sizing-probe-reruns/record.md).
 
 ```bash
 (cd sim/cdac-switching && PDK_ROOT=... python3 probe.py /tmp/probe)   # one corner
 python3 sim/cdac-switching/make_testbench.py     # testbench/*.spice, *.request.json
 python3 sim/cdac-switching/test_decode.py        # decode only; no PDK, needs numpy
 python3 sim/cdac-switching/test_grade.py         # grader and monitor controls; no PDK
+python3 sim/cdac-switching/test_sizing_probe.py  # probe generator and grader; no PDK
 PDK_ROOT=... python3 sim/cdac-switching/vcm_ron.py /tmp/ron   # VCM switch resistance, mos_ss
 cd sim/cdac-switching/testbench
 klt sim --batch-set *.request.json --backend batch \
-    --wait-for-capacity 600 --capacity-retries 3 --portable-paths -o ../_build/grid
+    --wait-for-capacity 600 --capacity-retries 3 -o ../_build/grid
 # gzip each ../_build/grid/<bench>/report.json to ../records/<id>/<bench>.report.json.gz
 python3 ../grade.py ../records/<id> --write      # records/<id>/record.md
 ```
@@ -29,7 +35,8 @@ python3 ../grade.py ../records/<id> --write      # records/<id>/record.md
 | `testbench/core.spice` | the generated circuit, both sides |
 | `testbench/<bench>.spice` | stimulus and source resistances; includes `core.spice` |
 | `grade.py` | reports to record |
-| `probe.py` | one-corner debug probe, local |
+| `probe.py` | staged waveform debug probe at one nominal point |
+| `sizing_probe.py` | sizing and startup request generator, sizing-report grader |
 | `vcm_ron.py` | `VCM` switch on-resistance, DC |
 | `records/` | probe records; no grid record yet |
 

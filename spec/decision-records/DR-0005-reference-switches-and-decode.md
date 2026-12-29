@@ -98,44 +98,55 @@ stages at 0.25 um (`ck`) and 0.13 um (delayed `ck`); they were six and four
 stages at 0.5 um. Driver inverters are sized from `units // 8` (they were
 `units // 4`, larger than the switches they drove).
 
-## Probes: the timing is met at 1.2 V and missed at 1.08 V
+## Sizing probes: small residuals at 1.2 V, clear misses at 1.08 V
 
 Debug probes, **not a grid record**: one conversion with a full-scale input,
 ideal references, the first five trials, checker sources removed, `tt` and `ss`
-at -40 and 27 C, 1.08 and 1.2 V, on the batch fleet
-(`sim/cdac-switching/records/20261229-sizing-probes/probes.txt`). The error is
-against the same node just before the next controller edge, not against a
-slow-clock run. Chosen sizing (`v2` there), worst over trials, DR-0002 strobe
-(3.125 ns) / error-budget strobe (3.5 ns), in LSB:
+at -40 and 27 C, 1.08 and 1.2 V, on the batch fleet. The
+[archived results](../../sim/cdac-switching/records/20261229-sizing-probes/probes.txt)
+and [reproduction commands](../../sim/cdac-switching/records/20261229-sizing-probes/reproduce.md)
+use `reltol=1e-3` and no `rshunt`. The reference is the same node 0.10 ns
+before the next DAC update. For the chosen sizing (`v2`), the table gives the worst
+residual over the first five trials in LSB at the DR-0002 strobe (3.125 ns)
+and the error-budget strobe (3.5 ns).
 
 | Point | 3.125 ns | 3.5 ns |
 |---|---|---|
-| `tt` 1.2 V, -40 and 27 C | 0.03 | < 0.005 |
-| `ss` 1.2 V, -40 and 27 C | 0.04 | < 0.005 |
+| `tt` 1.2 V, -40 and 27 C | 0.03 | below probe resolution |
+| `ss` 1.2 V, -40 and 27 C | 0.04 | below probe resolution |
 | `tt` 1.08 V, 27 C | 0.58 | 0.02 |
 | `tt` 1.08 V, -40 C | 11.9 | 4.9 |
 | `ss` 1.08 V, -40 C | 48 | 38 |
 | `ss` 1.08 V, 27 C | no result (operating point failed) | no result |
 
-The clamp-to-input lag, from clamp gate and input gate-to-source thresholds, is
-0.22 to 0.33 ns in these probes (DR-0004 assumed 0.3 ns). The trial gate rises
-0.90 to 1.26 ns after the clock edge.
+Small residuals near the 0.1 LSB band are sensitive to the numerical setup.
+[Reruns with production solver settings](../../sim/cdac-switching/records/20261229-sizing-probe-reruns/record.md)
+showed the same pattern at the tested 1.2 V points and the cold `ss`, 1.08 V
+point. Settling against the slow reference and the full set of transitions
+still needs the grid.
+
+For `v2`, the clamp-to-input lag from the gate-to-source thresholds is 0.22
+to 0.33 ns (DR-0004 assumed 0.3 ns). The trial gate rises 0.90 to 1.23 ns
+after the first trial clock edge. The input-off to trial-gate interval is
+0.07 to 0.18 ns at the probed points.
 
 **Cause of the low-supply miss.** The `VCM` switch is an NMOS passing 0.5 V
 with its gate at `VDD`. At `mos_ss`, -40 C its resistance at one side's full
 400 um is 69 ohm at 1.08 V, against 12 ohm at 1.2 V
 (`records/20261229-vcm-ron/vcm_ron.txt`, `vcm_ron.py`). Widening `VCM`,
-`VREFP` and `VREFN` from 200/100/40 um to 400/300/120 um improved most cold
-1.08 V trials, but the worst stayed at 11.9 LSB (`tt`) and 48 LSB (`ss`), and a
-wider switch also loads its driver. This
-circuit is therefore **not expected to meet the schedule at 1.08 V**; a `VCM`
+`VREFP` and `VREFN` from probe variant `v3` (200/100/40 um) to `v2`
+(400/300/120 um), together with shortening the trial delay cell, improved most
+cold 1.08 V trials. The worst residual at 3.125 ns stayed at 11.9 LSB (`tt`)
+and 48 LSB (`ss`). A wider switch also loads its driver. This circuit is
+therefore **not expected to meet the schedule at 1.08 V**; a `VCM`
 switch with more gate drive (bootstrapped or boosted) is the next thing to try.
 That is an inference from the probes, not a simulated result.
 
-The DC operating point failed ("timestep too small") at some points of the
-probes. The benches now set `rshunt=1e12` (1 pA per volt). With it, the point
-tried (`ss`, 27 C, 1.08 V) passed in a short local run of the probe deck and of
-the full `ref0` bench. The other points have not been re-checked.
+The DC operating point failed ("timestep too small") at some points in the
+archived probes. The benches now set `rshunt=1e12` (1 pA per volt). The
+[startup comparison](../../sim/cdac-switching/records/20261229-sizing-probe-reruns/record.md)
+uses production tolerance at `ss`, 27 C and 1.08 V and checks the first 2 ns
+of the probe and `ref0`. Full-bench convergence still needs verification.
 
 ## Drive limits
 
@@ -164,7 +175,9 @@ is missed at 1.08 V with ideal sources.
    against a slow run, or monitor result exists until it does.
 3. Waveform checks of non-overlap, parked state, trial-gate glitches, the clock
    sequence over PVT, and device voltages against 1.65 V: measurements are in
-   the benches, none has run.
+   the benches. In particular, verify non-overlap at `ff`, 125 C and 1.32 V,
+   which is outside the archived probe set and can reduce the already short
+   input-off to trial-gate interval.
 4. Device voltages: nothing is claimed. DR-0004's `VGB` risk on the bootstrapped
    devices applies to the split switches.
 5. The probes and benches give `dac` bits no skew; real skew adds decode
