@@ -1,0 +1,246 @@
+{
+ "deck": "libs.tech/klayout/tech/drc/run_drc.py --no_density",
+ "deck_sha256": "12b03e309986ed7f079ca9283eb29d6635918f53ddd09c3c82ea232cca739567",
+ "maximal_deck_sha256": "e793b434ff6a2fc0fd44a3bbad3688ca6019aa89bdb8367632a848d1b6586bf9",
+ "pdk_commit": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+ "tables_completed": [
+  "sg13cmos5l_maximal",
+  "activ",
+  "activfiller",
+  "angle",
+  "cont",
+  "contbar",
+  "forbidden",
+  "forbidden_cmos5l",
+  "gatpoly",
+  "gatpolyfiller",
+  "latchup",
+  "lbe",
+  "metal1",
+  "metaln",
+  "metalnfiller",
+  "metalslits",
+  "nbulay",
+  "nwell",
+  "offgrid",
+  "pad",
+  "passiv",
+  "pin",
+  "psd",
+  "pwellblock",
+  "sealring",
+  "thickgateox",
+  "topmetal1",
+  "topmetal1filler",
+  "topvia1",
+  "via1",
+  "vian"
+ ],
+ "rule_categories_reported": 546,
+ "cases": [
+  {
+   "gds": "cmomi_min_m14_double.gds",
+   "gap_um": null,
+   "violations": {},
+   "clean": true
+  },
+  {
+   "gds": "cmomi_mid_m14_double.gds",
+   "gap_um": null,
+   "violations": {},
+   "clean": true
+  },
+  {
+   "gds": "cmomi_big_m14_double.gds",
+   "gap_um": null,
+   "violations": {},
+   "clean": true
+  },
+  {
+   "gds": "cmomi_mid_m24_double.gds",
+   "gap_um": null,
+   "violations": {},
+   "clean": true
+  },
+  {
+   "gds": "cmomi_mid_m13_double.gds",
+   "gap_um": null,
+   "violations": {},
+   "clean": true
+  },
+  {
+   "gds": "cmomi_mid_m34_double.gds",
+   "gap_um": null,
+   "violations": {},
+   "clean": true
+  },
+  {
+   "gds": "cmomi_mid_m14_same.gds",
+   "gap_um": null,
+   "violations": {},
+   "clean": true
+  },
+  {
+   "gds": "cmomf_min_m14.gds",
+   "gap_um": null,
+   "violations": {},
+   "clean": true
+  },
+  {
+   "gds": "cmomf_mid_m14.gds",
+   "gap_um": null,
+   "violations": {},
+   "clean": true
+  },
+  {
+   "gds": "cmomf_big_m14.gds",
+   "gap_um": null,
+   "violations": {},
+   "clean": true
+  },
+  {
+   "gds": "cmomf_mid_m24.gds",
+   "gap_um": null,
+   "violations": {},
+   "clean": true
+  },
+  {
+   "gds": "cmomf_mid_m13.gds",
+   "gap_um": null,
+   "violations": {},
+   "clean": true
+  },
+  {
+   "gds": "cmomf_mid_m34.gds",
+   "gap_um": null,
+   "violations": {},
+   "clean": true
+  },
+  {
+   "gds": "pair_cmomi_mid_m14_double_000nm.gds",
+   "gap_um": 0.0,
+   "violations": {},
+   "clean": true
+  },
+  {
+   "gds": "pair_cmomi_mid_m14_double_100nm.gds",
+   "gap_um": 0.1,
+   "violations": {
+    "M4.b": 6
+   },
+   "clean": false
+  },
+  {
+   "gds": "pair_cmomi_mid_m14_double_175nm.gds",
+   "gap_um": 0.175,
+   "violations": {
+    "M4.b": 6
+   },
+   "clean": false
+  },
+  {
+   "gds": "pair_cmomi_mid_m14_double_180nm.gds",
+   "gap_um": 0.18,
+   "violations": {
+    "M4.b": 6
+   },
+   "clean": false
+  },
+  {
+   "gds": "pair_cmomi_mid_m14_double_205nm.gds",
+   "gap_um": 0.205,
+   "violations": {
+    "M4.b": 6
+   },
+   "clean": false
+  },
+  {
+   "gds": "pair_cmomi_mid_m14_double_210nm.gds",
+   "gap_um": 0.21,
+   "violations": {},
+   "clean": true
+  },
+  {
+   "gds": "pair_cmomi_mid_m14_double_250nm.gds",
+   "gap_um": 0.25,
+   "violations": {},
+   "clean": true
+  },
+  {
+   "gds": "pair_cmomf_mid_m14_000nm.gds",
+   "gap_um": 0.0,
+   "violations": {
+    "V2.b": 22,
+    "V3.b": 22,
+    "M3.e": 2,
+    "V1.b": 22
+   },
+   "clean": false
+  },
+  {
+   "gds": "pair_cmomf_mid_m14_100nm.gds",
+   "gap_um": 0.1,
+   "violations": {
+    "V2.b": 22,
+    "V3.b": 22,
+    "M2.b": 12,
+    "M3.b": 3,
+    "M4.b": 12,
+    "V1.b": 22,
+    "M1.b": 3
+   },
+   "clean": false
+  },
+  {
+   "gds": "pair_cmomf_mid_m14_175nm.gds",
+   "gap_um": 0.175,
+   "violations": {
+    "V2.b": 22,
+    "V3.b": 22,
+    "M2.b": 12,
+    "M3.b": 3,
+    "M4.b": 12,
+    "V1.b": 22,
+    "M1.b": 3
+   },
+   "clean": false
+  },
+  {
+   "gds": "pair_cmomf_mid_m14_180nm.gds",
+   "gap_um": 0.18,
+   "violations": {
+    "V2.b": 22,
+    "V3.b": 22,
+    "M2.b": 12,
+    "M3.b": 3,
+    "M4.b": 12,
+    "V1.b": 22
+   },
+   "clean": false
+  },
+  {
+   "gds": "pair_cmomf_mid_m14_205nm.gds",
+   "gap_um": 0.205,
+   "violations": {
+    "V2.b": 22,
+    "V3.b": 22,
+    "M2.b": 12,
+    "M3.b": 3,
+    "M4.b": 12
+   },
+   "clean": false
+  },
+  {
+   "gds": "pair_cmomf_mid_m14_210nm.gds",
+   "gap_um": 0.21,
+   "violations": {},
+   "clean": true
+  },
+  {
+   "gds": "pair_cmomf_mid_m14_250nm.gds",
+   "gap_um": 0.25,
+   "violations": {},
+   "clean": true
+  }
+ ]
+}

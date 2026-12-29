@@ -13,6 +13,10 @@ sim/*/_build/
 sim/*/_selftest/
 # synthesis / P&R scratch
 flow/build/
+flow/build.lock
+flow/records/.staging-*/
+# cocotb + Icarus build products
+verification/sim_build/
 # local klt install, created by the setup script
 .venv/
 # this machine's PDK location (sim/pdk.py)

@@ -1,0 +1,9 @@
+{
+  "schema": "klt.synthesize.request/1",
+  "engine": "yosys",
+  "sources": ["../rtl/sar_ctrl.v"],
+  "hdl_toplevel": "sar_ctrl",
+  "pdk": {"cell_library": "sg13cmos5l_stdcell", "corner": "typ_1p20V_25C"},
+  "constraints": {"clock_period_ns": 6.25},
+  "outputs": {"dir": "build/synth"}
+}

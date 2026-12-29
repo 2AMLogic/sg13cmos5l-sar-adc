@@ -10,4 +10,6 @@ Specification and decision records.
 - [`comparator-requirement.md`](comparator-requirement.md): what this block asks
   of the comparator. Status: proposed.
 - [`decision-records/`](decision-records/): why each row says what it says.
+  [DR-0003](decision-records/DR-0003-unit-capacitor-and-array.md) (proposed)
+  holds the unit capacitor, the array and the matching requirement.
 - `dr-NNNN-support/`: scripts that reproduce a record's arithmetic.

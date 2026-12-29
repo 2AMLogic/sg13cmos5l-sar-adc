@@ -1,0 +1,29 @@
+{
+  "schema": "klt.sta.request/1",
+  "def": "../build/par/route/sar_ctrl.def",
+  "spef": "../build/par/route/sar_ctrl_route.spef",
+  "hdl_toplevel": "sar_ctrl",
+  "pdk": {
+    "cell_library": "sg13cmos5l_stdcell",
+    "corners": [
+      "slow_1p08V_125C",
+      "typ_1p20V_25C",
+      "fast_1p32V_m40C"
+    ]
+  },
+  "constraints": {
+    "clock_port": "clk",
+    "clock_period_ns": 6.25,
+    "input_delay_ns": 1.5,
+    "output_delay_ns": 1.5,
+    "input_delays": {
+      "cmp": {
+        "min_ns": 1.5,
+        "max_ns": 4.825
+      }
+    },
+    "propagated_clock": true,
+    "input_transition_ns": 0.5,
+    "output_load_pf": 0.05
+  }
+}
