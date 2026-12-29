@@ -30,7 +30,11 @@ CLOCK_JITTER = 10e-12  # rms, the bound of the spec Clock row
 # Comparator pins to converter input (issue #3). Allocations here are at the
 # converter input; a bound at the pins is the allocation divided by INPUT_REFERRAL.
 C_IN_MAX = 100e-15  # comparator input capacitance per pin (requirement R9)
-INPUT_REFERRAL = 1 + C_IN_MAX / C_SIDE_MIN  # top-plate parasitics not counted
+# DR-0003 segmented array, sim/cdac-settling record 20261228-235122-59bb08b
+# (model capacitance; routing not counted).
+C_TOP = 10.15312e-12  # cin_top_segmented: load at one comparator pin
+ARRAY_TRANSFER = 0.851827  # atten_segmented: input to top plate, before C_IN
+INPUT_REFERRAL = (C_TOP + C_IN_MAX) / (ARRAY_TRANSFER * C_TOP)
 COMPARATOR_OFFSET = 15e-3  # |mean| + 3 sigma, share of the spec offset row
 
 # Allocations, rms. Independent random terms combine as root-sum-square.
@@ -45,6 +49,8 @@ ALLOC_DETERMINISTIC = {
     "CDAC mismatch and reference settling (issue #3)": 0.25e-3,
     "comparator residual error (kickback, reset memory)": 0.10e-3,
 }
+CDAC_KEY = "CDAC mismatch and reference settling (issue #3)"
+REFERENCE_SETTLING_ALLOWANCE = 0.05e-3  # rms share of CDAC_KEY, assumed (issue #5)
 COMPARATOR_NOISE_KEY = "comparator input-referred noise"
 COMPARATOR_RESIDUAL_KEY = "comparator residual error (kickback, reset memory)"
 SIBLING_NOISE = 1.0e-3  # sg13cmos5l-comparator draft at 6934c0f
@@ -52,7 +58,8 @@ SIBLING_NOISE = 1.0e-3  # sg13cmos5l-comparator draft at 6934c0f
 # Bit-trial timing (issue #4)
 CLOCKS_PER_SAMPLE = 16  # sg13g2-sar-adc PR #5 schedule: 4 sample + 10 bit + 2
 T_BIT = 1 / (FS * CLOCKS_PER_SAMPLE)
-T_LOGIC = 0.5e-9  # controller and switch drivers, assumed
-T_SETTLE = 3.0e-9  # CDAC settling, assumed (issues #3, #5)
-T_CAPTURE = 0.3e-9  # decision capture setup and skew, assumed
-T_WINDOW = T_BIT - T_LOGIC - T_SETTLE - T_CAPTURE
+T_STROBE = 3.125e-9  # comparator strobe after the launching edge (DR-0002)
+# Latest cmp arrival with zero slow-corner setup slack at 6.25 ns: -0.156 ns at
+# 5.575 ns, flow/records/20261228-dbcd809 (pinned 13-clock controller).
+T_ARRIVAL_MAX = 5.575e-9 - 0.156e-9
+T_WINDOW = T_ARRIVAL_MAX - T_STROBE  # decision plus CLK and output routing

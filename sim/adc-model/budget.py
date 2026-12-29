@@ -122,8 +122,10 @@ excluded from SNDR; it is limited by headroom in the comparator requirement.
 ## Referral to the comparator pins
 
 The allocations above are at the converter input. Comparator bounds are taken at
-its pins, divided by k = 1 + {p.C_IN_MAX * 1e15:.0f} fF / {p.C_SIDE_MIN * 1e12:.0f} pF = {p.INPUT_REFERRAL:.2f}. Array top-plate
-parasitics are not counted; issue #3 must re-derive k.
+its pins, divided by k = (C_top + C_in) / (a x C_top) = {p.INPUT_REFERRAL:.4f}, with the DR-0003
+segmented array: C_top = {p.C_TOP * 1e12:.2f} pF, a = {p.ARRAY_TRANSFER} (input to top plate,
+sim/cdac-settling/records/20261228-235122-59bb08b.md) and C_in = {p.C_IN_MAX * 1e15:.0f} fF
+(requirement R9). Routing capacitance is not counted and would raise k.
 
 | Comparator term | At the converter input | Bound at the pins (rounded down) |
 |---|---|---|
@@ -149,13 +151,12 @@ and that is graded separately.
 | Term | Time | Basis |
 |---|---|---|
 | Bit cycle, 1 / ({p.CLOCKS_PER_SAMPLE} x {p.FS / 1e6:.0f} MS/s) | {p.T_BIT * 1e9:.3f} ns | sg13g2-sar-adc PR #5 schedule; issue #4 |
-| Controller and switch drive | {p.T_LOGIC * 1e9:.3f} ns | assumed |
-| CDAC settling | {p.T_SETTLE * 1e9:.3f} ns | assumed; issues #3, #5 |
-| Capture setup and skew | {p.T_CAPTURE * 1e9:.3f} ns | assumed |
-| **Comparator decision window** | **{p.T_WINDOW * 1e9:.3f} ns** | remainder |
+| Comparator strobe after the launching edge | {p.T_STROBE * 1e9:.3f} ns | DR-0002 |
+| Latest `cmp` arrival at the controller, slow 1.08 V 125 C | {p.T_ARRIVAL_MAX * 1e9:.3f} ns | routed STA of the pinned 13-clock controller, flow/records/20261228-dbcd809 |
+| **Comparator decision plus CLK and output routing** | **{p.T_WINDOW * 1e9:.3f} ns** | difference |
 
-The 13-clock schedule of the current sibling controller gives a longer cycle,
-so the {p.CLOCKS_PER_SAMPLE}-clock case is the tighter of the two.
+The STA applies no clock uncertainty or derate, and the {p.CLOCKS_PER_SAMPLE}-clock controller is not
+built, so this is not timing closure.
 """
 
 

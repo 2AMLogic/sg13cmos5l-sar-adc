@@ -1,6 +1,10 @@
 """Largest unit-capacitor mismatch each array tolerates at 3 sigma.
 
-    python sim/cdac/matching.py            # needs numpy; writes matching.json
+    python sim/cdac/matching.py            # needs numpy; adds records/<UTC>.json
+
+The dynamic criterion (units, tone, rms share) comes from
+sim/adc-model/params.py, the error budget's inputs. matching.json is the
+earlier run at 0.128 LSB and -0.5 dBFS; it is kept and not rewritten.
 
 Switching scheme: DR-0002, Vcm-based (merged-capacitor) switching with
 bottom-plate sampling (top plates clamped to VCM, the input on every bottom
@@ -23,12 +27,22 @@ Pass criterion ("3 sigma"): at least 99.73 % of converters meet the bound at
 EVERY code. DNL and INL use the end-point line, as sim/adc-model/model.py.
 """
 
+import datetime
 import json
 import pathlib
+import sys
 
 import numpy as np
 
 HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "adc-model"))
+import params  # noqa: E402  (the error budget's inputs)
+
+TONE_AMPLITUDE = 10 ** (params.TONE_DBFS / 20)  # of full scale
+CDAC_ALLOC = params.ALLOC_DETERMINISTIC[params.CDAC_KEY]  # volts rms
+# Reference settling's share of that allocation, rms. ASSUMED; #5 checks it.
+# Deterministic terms add linearly, so mismatch gets the rest.
+SETTLING_ALLOWANCE = params.REFERENCE_SETTLING_ALLOWANCE
 BITS = 10
 CODES = 1 << BITS
 YIELD = 0.9973
@@ -123,8 +137,8 @@ def linearity(name, side_p, side_n, **parasitics):
     return dnl, inl
 
 
-def sine_inl_rms(inl, amplitude=10 ** (-0.5 / 20)):
-    """rms INL in LSB seen by a -0.5 dBFS sine, offset and gain removed."""
+def sine_inl_rms(inl, amplitude=TONE_AMPLITUDE):
+    """rms INL in LSB seen by the budget's test tone, offset and gain removed."""
     levels = np.linspace(-1, 1, inl.shape[0])
     inside = np.abs(levels) < amplitude
     x = levels[inside]
@@ -155,9 +169,8 @@ BOUNDS = {  # name: (index into statistics, bound in LSB)
     "dnl_0.75": (0, 0.75),
     "inl_1.0": (1, 1.0),
     "dnl_0.5_stretch": (0, 0.5),
-    # sim/adc-model/params.py: 0.25 mV rms for CDAC mismatch AND reference
-    # settling; all of it is given to mismatch here, so this is an upper limit.
-    "budget_inl_rms_0.128": (2, 0.128),
+    # The CDAC mismatch AND reference settling allocation, less settling.
+    "budget_inl_rms": (2, (CDAC_ALLOC - SETTLING_ALLOWANCE) / params.LSB),
 }
 
 
@@ -189,11 +202,19 @@ def split_nominal():
 
 def main():
     out = {"scheme": "DR-0002 Vcm-based switching, bottom-plate sampling", "draws": DRAWS, "seed": SEED,
-           "yield": YIELD, "arrays": {}, "split_lower_node_parasitic": []}
+           "yield": YIELD,
+           "budget": {"lsb_v": params.LSB, "tone_dbfs": params.TONE_DBFS, "cdac_alloc_v": CDAC_ALLOC,
+                      "settling_allowance_v": SETTLING_ALLOWANCE,
+                      "inl_rms_bound_lsb": BOUNDS["budget_inl_rms"][1]},
+           "arrays": {}, "split_lower_node_parasitic": []}
     for name in ARRAYS:
         sigma, correction = largest_sigma(name)
         m = units(name)
+        # 99.73 % rms INL at 1.0 % unit mismatch, DR-0003's first limit.
+        at_1pct = float(np.quantile(statistics(name, 0.01)[2], YIELD))
         out["arrays"][name] = {"units_per_side": float(m.sum()), "largest_sigma_u": sigma,
+                               "inl_rms_at_1pct_lsb": at_1pct,
+                               "inl_rms_at_1pct_v": at_1pct * params.LSB,
                                "last_correction": correction}
         print(name, m.sum(), {k: f"{100 * v:.3f}%" for k, v in sigma.items()}, flush=True)
     out["split_nominal"] = split_nominal()
@@ -206,7 +227,11 @@ def main():
                "max_inl": float(np.abs(inl).max())}
         out["split_lower_node_parasitic"].append(row)
         print(row)
-    (HERE / "matching.json").write_text(json.dumps(out, indent=1) + "\n")
+    path = HERE / "records" / f"{datetime.datetime.now(datetime.timezone.utc):%Y%m%d-%H%M%S}.json"
+    path.parent.mkdir(exist_ok=True)
+    with path.open("x") as handle:  # append-only evidence
+        handle.write(json.dumps(out, indent=1) + "\n")
+    print(path)
 
 
 if __name__ == "__main__":

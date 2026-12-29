@@ -81,9 +81,10 @@ def main():
     print(f"  with 10 ps and the noise terms alone: SNDR {20 * math.log10(signal / worse):.2f} dB")
 
     k = params.INPUT_REFERRAL
-    print(f"\n== Comparator pins to converter input, k = {k:.2f}")
+    print(f"\n== Comparator pins to converter input, k = {k:.4f}")
     print(f"noise 0.50 mV at the pins -> {0.50 * k:.3f} mV; offset 15 mV -> {15 * k:.1f} mV, plus 5 mV = {15 * k + 5:.1f} mV")
-    print(f"pin bounds: noise 0.45 mV -> {0.45 * k:.3f} mV; offset 13.6 mV -> {13.6 * k:.2f} mV")
+    print(f"pin bounds: noise 0.42 mV -> {0.42 * k:.3f} mV; offset 12.6 mV -> {12.6 * k:.2f} mV")
+    print(f"8 mV at the pins -> {8 * k:.2f} mV; converter stretch 8 mV needs {8 / k:.2f} mV at the pins")
 
     kt_c = math.sqrt(2 * K_B * 398.15 / 1e-12)
     # Why the Clock row is not 20 ps: the error budget with its sampling

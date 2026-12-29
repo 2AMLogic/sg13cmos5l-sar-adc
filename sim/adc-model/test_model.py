@@ -75,6 +75,15 @@ class Budget(unittest.TestCase):
                                 p.ALLOC_RANDOM[p.COMPARATOR_NOISE_KEY])
         self.assertEqual(budget.OUTPUT.read_text(), budget.render())
 
+    def test_referral_covers_the_selected_array(self):
+        # Charge division at the pin: array signal capacitance over all of it.
+        transfer = p.ARRAY_TRANSFER * p.C_TOP / (p.C_TOP + p.C_IN_MAX)
+        self.assertAlmostEqual(p.INPUT_REFERRAL * transfer, 1.0, places=12)
+        for at_input, step in ((p.ALLOC_RANDOM[p.COMPARATOR_NOISE_KEY], 0.01e-3),
+                               (p.COMPARATOR_OFFSET, 0.1e-3),
+                               (p.ALLOC_DETERMINISTIC[p.COMPARATOR_RESIDUAL_KEY], 0.01e-3)):
+            self.assertLessEqual(budget.pins(at_input, step) / transfer, at_input)
+
     def test_comparator_requirement_quotes_the_referred_bounds(self):
         doc = (budget.OUTPUT.parent / "comparator-requirement.md").read_text()
         noise = budget.pins(p.ALLOC_RANDOM[p.COMPARATOR_NOISE_KEY], 0.01e-3)

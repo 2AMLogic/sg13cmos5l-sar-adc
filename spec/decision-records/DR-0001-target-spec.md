@@ -77,13 +77,19 @@ disagreed with them. The rule now:
   10 mV, was not taken: it asks more of a comparator that has not shown 15 mV.
 
 - **Referral: comparator bounds are at its pins**, the spec rows at the
-  converter input. With `k = 1 + 100 fF / 1 pF` = 1.10, R1 goes from 0.50 to
-  0.45 mV, R2 from 15 to 13.6 mV and R8 from 100 to 90 µV, so that each stays
-  within its allocation at the converter input. Before this, R1 at its limit
-  gave 0.55 mV against the 0.50 mV row, and R2 plus 5 mV gave 21.5 mV against
-  20 mV. The alternative, keeping the pin figures and loosening the rows to
-  0.55 mV and 22 mV, was not taken. `k` depends on the array and its
-  parasitics (#3). The issue filed upstream quotes the earlier figures.
+  converter input. `k = (C_top + C_in)/(a·C_top)` = 1.186 with DR-0003's
+  segmented array (10.15 pF top plate, transfer `a` = 0.851827) and 100 fF of
+  comparator input. R1 is 0.42 mV, R2 12.6 mV and R8 80 µV, so that each stays
+  within its allocation at the converter input. An earlier `k` of 1.10 assumed
+  a 1 pF array: its pin bounds (0.45 mV, 13.6 mV, 90 µV) gave 0.53 mV, 21.1 mV
+  with the 5 mV share, and 107 µV on this array, all over. The alternative,
+  loosening the rows instead, was not taken. Routing is not counted in `k`. The
+  issue filed upstream quotes the earlier figures.
+- **`SFDR` is scoped to an ideal clock.** A permitted 5 ps rms jitter can be a
+  single sinusoid, which puts a spur under 72 dB at the stretch point. No
+  jitter spectrum is defined, so the rows do not guarantee `SFDR` with a real
+  clock. `ENOB`/`SNDR` still include the rms jitter. Defining a spectrum and
+  grading its spurs was not taken: there is no clock source to base it on.
 
 The behavioral-model run record made before this change stays as it is, at its
 stated 1.0 V and −0.5 dBFS. A later record in `sim/adc-model/records/` repeats
@@ -137,7 +143,7 @@ and INL) is a starting point, not adopted here.
 
 | Row | Value and reason |
 |---|---|
-| Offset error | ≤ 20 mV 3σ untrimmed: 15 mV for the comparator, taken from the [comparator draft](https://github.com/2AMLogic/sg13cmos5l-comparator/blob/6934c0f6deb740b660665e6f09937ad609ea0be9/README.md) figure, plus an assumed 5 mV for the sampling switch and the rest. At the pins the comparator share is 13.6 mV. Stretch 8 mV is the comparator draft's stretch figure; a comparator with 8 mV at its pins shows 8.8 mV at the converter input, so the converter stretch needs a comparator under 7.3 mV. 20 mV is 9.5 LSB at 1.08 V, far looser than the ADS7884's ±1 LSB: a user needs system calibration. It does not clip a −1 dBFS tone (117 mV headroom). |
+| Offset error | ≤ 20 mV 3σ untrimmed: 15 mV for the comparator, taken from the [comparator draft](https://github.com/2AMLogic/sg13cmos5l-comparator/blob/6934c0f6deb740b660665e6f09937ad609ea0be9/README.md) figure, plus an assumed 5 mV for the sampling switch and the rest. At the pins the comparator share is 12.6 mV. Stretch 8 mV is the comparator draft's stretch figure; a comparator with 8 mV at its pins shows 9.5 mV at the converter input, so the converter stretch needs a comparator under 6.7 mV. 20 mV is 9.5 LSB at 1.08 V, far looser than the ADS7884's ±1 LSB: a user needs system calibration. It does not clip a −1 dBFS tone (117 mV headroom). |
 | Gain error, 3σ mismatch | OPEN (#3). It depends on the array topology (a split or bridge array adds a ratio a binary array does not have) and on mismatch data that does not exist. |
 | Gain error, systematic | OPEN (#5). It depends on the sampling method and the top-plate parasitics. No bound is derived yet. The ADS7884's ±1 LSB total is a market reference only. A separate row follows [gf180 DR-0012](https://github.com/2AMLogic/gf180-sar-adc/blob/main/spec/decision-records/DR-0012-gain-error-deterministic-vs-mismatch.md) (proposed), which found a mismatch-only gain row leaves the deterministic term unbounded. |
 | Input drive | Levels from the sibling draft. Impedance and capacitance OPEN. |
@@ -157,17 +163,21 @@ not meet this block's ENOB target even with every other term zero: it alone
 gives 55.29 dB at `VREF` = 1.08 V and 55.94 dB at 1.20 V, under 56.0 dB.
 0.50 mV is one allocation that closes the error budget, not the only one; with
 the budget's other terms held the ceiling is 0.590 mV. Both are at the converter
-input; at the comparator pins the requirement is 0.45 mV. The sibling comparator design
+input; at the comparator pins the requirement is 0.42 mV. The sibling comparator design
 reports 1.305 mV rms grid mean (as quoted by the comparator README), so this is
 a known risk. #6 files the requirement and may re-allocate by a new record.
 
-**Decision time: this block takes 2.0 ns, looser than the previous 1.7 ns.**
-At 10 MS/s half a bit period is 3.125 ns with 16 clocks per conversion and
-3.846 ns with 13, leaving 1.1 to 1.8 ns for logic after 2.0 ns. The 1.7 ns
-figure was borrowed and nothing here requires it. Neither value fits a
-half-period at 25 MS/s, so the stretch rate needs a faster comparator or a
-different schedule. Half-period DAC settling and the logic delay are
-assumptions until #4 and #5.
+**Decision time: this block takes 2.0 ns, looser than the previous 1.7 ns, with
+a combined limit on the path.** DR-0002 strobes at 3.125 ns of a 6.25 ns bit
+trial. Routed timing of the pinned controller
+(`flow/records/20261228-dbcd809`, slow corner) has −0.156 ns setup slack with
+`cmp` at 5.575 ns, so decision plus clock and output routing must be ≤ 2.29 ns.
+2.0 ns leaves 0.29 ns for routing, less than the 0.45 ns first held for it. No
+layout shows that this is met, the STA has no clock uncertainty or derate and
+the 16-clock controller is not built: timing closure is open (#4). The 1.7 ns
+figure was borrowed. Neither value fits a half-period at 25 MS/s, so the
+stretch rate needs a faster comparator or a different schedule. Half-period DAC
+settling is an assumption until #5.
 
 ## Alternatives considered
 

@@ -46,7 +46,7 @@ The `Status` column says what each row asks of a reviewer:
 | Unit capacitor and array | OPEN. No MIM sizing carries over | — | OPEN (#3) |
 | Reference and common-mode pins | External. `VREF = VDD` nominal, 0 ≤ `VREFN` < `VREFP` ≤ `VDD`, `VCM` = `(VREFP + VREFN)/2` ± 50 mV. Source impedance OPEN | — | proposed (scope); impedance OPEN (#3, #5) |
 | Input drive | External differential source; common mode `VCM` ± 50 mV, each pin within [`VREFN`, `VREFP`]. Source impedance and input capacitance OPEN | — | proposed (scope); impedance and capacitance OPEN (#3, #5) |
-| Comparator requirement | Noise ≤ 0.50 mV rms referred to the converter input; decision ≤ 2.0 ns at 0.1 mV overdrive | noise ≤ 0.30 mV rms | proposed (design target) |
+| Comparator requirement | Noise ≤ 0.50 mV rms referred to the converter input; decision ≤ 2.0 ns at 0.1 mV overdrive, and decision plus clock and output routing ≤ 2.29 ns | noise ≤ 0.30 mV rms | proposed (design target) |
 | Clock | External, synchronous; duty 45–55 %, edges ≤ 2 ns, aperture jitter ≤ 10 ps rms. Ratio to the sampling rate OPEN | jitter ≤ 5 ps rms | proposed (design target); ratio OPEN (#4) |
 | Active power (`tt`, 10 MS/s, 1.2 V) | ≤ 1.2 mW | ≤ 0.6 mW | proposed (design target) |
 | Area | OPEN. No MIM area figure carries over | — | OPEN (#3) |
@@ -102,15 +102,17 @@ consecutive codes after at least 512 discarded, rectangular window, device
 noise on, at least 3 seeded runs per point, with an ideal clock. `SNDR` and
 `ENOB` are graded on the mean `SNDR` after adding, in power, the error of a
 jittery clock on the test tone (`2π·f_in·A_rms·σ_t`). `SFDR` is graded on the
-simulated spectrum. The rate, points and jitter depend on the column graded:
+simulated spectrum, so **the `SFDR` rows are ideal-clock characterization**:
+they say nothing about spurs from clock jitter, whose spectrum is not defined.
+The rate, points and jitter depend on the column graded:
 
 | Column | `f_S` | Points | `σ_t` (rms) |
 |---|---|---|---|
 | Target | 10 MS/s | those of the test-conditions table | 10 ps, the `Clock` target: 0.214 mV rms at `VREF` = 1.08 V |
 | Stretch (`ENOB`, `SFDR`) | 25 MS/s | `mos_tt`, `cap_typ`, 27 °C, 1.20 V | 5 ps, the `Clock` stretch: 0.297 mV rms |
 
-A part that passes a column still passes it with the worst clock that column
-permits.
+A part that passes a column still passes its `ENOB`/`SNDR` with the worst rms
+jitter that column permits. This does not extend to `SFDR`.
 
 **Offset split.** The 20 mV of the offset row, at the converter input, is 15 mV
 for the comparator and 5 mV for the sampling switch and everything else, added
@@ -118,11 +120,12 @@ linearly.
 
 **Comparator pins and converter input.** The array and the comparator's input
 capacitance divide the signal, so an error at the comparator pins is larger when
-referred to the converter input, by `k = 1 + C_in/C_side`. The assumed bound is
-`k` = 1.10 (`C_in` ≤ 100 fF, `C_side` ≥ 1 pF, top-plate parasitics not yet
-counted). [`comparator-requirement.md`](comparator-requirement.md) states its
-noise, offset and residual bounds at the pins, divided by `k`. #3 chooses the
-array and must re-derive them.
+referred to the converter input, by `k = (C_top + C_in)/(a·C_top)`, where `a` is
+the array's transfer from input to top plate. With DR-0003's segmented array
+(`C_top` = 10.15 pF, `a` = 0.851827, routing not counted) and `C_in` ≤ 100 fF,
+`k` = 1.186. [`comparator-requirement.md`](comparator-requirement.md) states its
+noise, offset and residual bounds at the pins, divided by `k`. Extraction must
+re-derive it.
 
 **Sampling rate.** Met at a point when the target values of `ENOB`, `SFDR` and
 the no-mismatch `DNL`/`INL` rows pass there at that rate. This also holds for the
