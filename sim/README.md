@@ -5,6 +5,8 @@ Testbenches and PVT corner results (ngspice). `harness/` runs them (see
 `smoke-pdk`, which proves the wiring to the PDK and says nothing about the ADC.
 [`sampling-switch`](sampling-switch/README.md) is the input sampling front end,
 run through `klt sim` on the batch fleet.
+[`cdac-switching`](cdac-switching/README.md) is the reference switches and the
+switch-drive decode; its grid has not run yet.
 
 ## PDK pin
 

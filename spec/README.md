@@ -9,3 +9,7 @@ capacitor, the array and the matching requirement.
 
 `decision-records/DR-0004-input-sampling.md` (proposed) holds the sampling method,
 the input switches and the input and reference drive limits.
+
+`decision-records/DR-0005-reference-switches-and-decode.md` (proposed, not ready
+for ratification: no PVT evidence) holds the reference switches, the decode and
+the clock sequence.
