@@ -36,6 +36,18 @@ class DrcCompletenessTest(unittest.TestCase):
 
 
 class ExtractionResumeTest(unittest.TestCase):
+    def test_published_rows_match_their_layout_and_solver(self):
+        cases = json.loads((HERE / "gds/units.json").read_text())
+        rows = json.loads((HERE / "extracted.json").read_text())["rows"]
+        # The abutment pairs reuse the unit's top-cell name in their own GDS files.
+        layouts = {c["top"]: HERE / "gds" / c["gds"] for c in cases if c["gap_um"] is None}
+        expected = [(name, 0.07) for name in layouts]
+        expected.extend((name, h) for name in extract.CONVERGENCE for h in (0.10, 0.05, 0.04))
+        self.assertCountEqual([(row["name"], row["h_um"]) for row in rows], expected)
+        for row in rows:
+            with self.subTest(unit=row["name"], h_um=row["h_um"]):
+                self.assertEqual(row["inputs_sha256"], extract.inputs_sha256(layouts[row["name"]]))
+
     def test_a_replaced_layout_is_not_served_from_the_saved_row(self):
         with tempfile.TemporaryDirectory() as name:
             gds = pathlib.Path(name) / "unit.gds"
