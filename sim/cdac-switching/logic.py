@@ -1,0 +1,179 @@
+"""Gate-level switch-drive logic for one differential CDAC (issue #16, DR-0005).
+
+One description, two users: `make_testbench.py` emits it as transistors, and
+`sim/tests/test_cdac_switching.py` evaluates it as boolean logic. Nothing here
+needs the PDK or numpy.
+
+Controller signals (rtl/sar_ctrl.v, all flip-flop outputs): `sample_en`,
+`dac[9:0]`; plus `clk` and `rst_n`.
+"""
+
+N = 10
+UNITS = 512                      # per side
+# Elements of one side as (name, units). P and N share one decode.
+THERM = [(f"t{k:02d}", 32) for k in range(1, 16)]
+BINARY = [("b16", 16), ("b8", 8), ("b4", 4), ("b2", 2), ("b1", 1)]
+DUMMY = ("dum", 1)
+ELEMENTS = THERM + BINARY + [DUMMY]
+DRIVEN = THERM + BINARY          # elements with reference switches
+
+
+class Logic:
+    """A list of gates `(output, kind, inputs, size)` in evaluation order."""
+
+    def __init__(self):
+        self.gates = []
+        self.count = 0
+
+    def add(self, kind, inputs, out=None, size=1):
+        if out is None:
+            self.count += 1
+            out = f"n{self.count}"
+        self.gates.append((out, kind, tuple(inputs), size))
+        return out
+
+    def not_(self, a, out=None, size=1):
+        return self.add("inv", [a], out, size)
+
+    def and_(self, *a, out=None):
+        return self.not_(self.add(f"nand{len(a)}", a), out)
+
+    def or_(self, *a, out=None):
+        return self.not_(self.add(f"nor{len(a)}", a), out)
+
+    def mux(self, sel, one, zero):
+        """sel ? one : zero"""
+        return self.add("nand2", [self.add("nand2", [sel, one]),
+                                  self.add("nand2", [self.not_(sel), zero])])
+
+    def xnor(self, a, b):
+        return self.mux(a, b, self.not_(b))
+
+
+# "1" below is the supply rail and "0" ground.
+def at_least(logic, bits, k):
+    """Net that is high when the unsigned number `bits` (MSB first) is >= k."""
+    if k <= 0:
+        return "1"
+    top, low = bits[0], bits[1:]
+    half = 1 << len(low)
+    if k <= half:
+        rest = at_least(logic, low, k) if low else "0"
+        return top if rest == "0" else logic.or_(top, rest)
+    rest = at_least(logic, low, k - half) if low else "0"
+    return "0" if rest == "0" else (top if rest == "1" else logic.and_(top, rest))
+
+
+def build():
+    g = Logic()
+    # -- sampling clock sequence (DR-0004: clamp first, input switch after) ----
+    g.not_(g.not_("sample_en", size=2), "cktop", size=8)
+    g.add("dly", ["cktop"], "cktop_d")          # sets the clamp-to-input lag
+    g.not_(g.add("nor2", ["cktop", "cktop_d"], size=2), "ck", size=8)
+    g.not_("cktop", "cktopb", size=8)
+    g.not_("ck", "ckb", size=8)
+    # -- trial phase -----------------------------------------------------------
+    # One flip-flop: set by the sample phase, cleared by the edge that ends the
+    # last trial (the only trial with dac[0] = 1). Gated off until the input
+    # switch has been told to open.
+    hold = g.and_("trial_q", g.not_("dac0"))
+    g.add("dffr", [g.or_("sample_en", hold), "clk", "rst_n"], "trial_q")
+    g.add("dly_short", ["ck"], "ck_d")
+    g.add("nor3", [g.not_("trial_q"), "ck", "ck_d"], "trial", size=4)
+    # Outside the trials and the sample window (DONE, IDLE, reset) the plates
+    # are parked on the input and the top plates on VCM. `trial_q` and `ck` in
+    # this term keep it off across the sample-to-trial edge.
+    g.add("nor3", [g.or_("trial_q", "sample_en"), "ck", "ck_d"], "park", size=4)
+    # -- decided flags: dec[i] is high when any of dac[i-1:0] is set ------------
+    dec = {1: "dac0"}
+    dec[2] = g.or_("dac1", "dac0")
+    dec[3] = g.or_("dac2", dec[2])
+    dec[4] = g.or_(g.or_("dac3", "dac2"), dec[2])
+    dec[5] = g.or_("dac4", dec[4])
+    dec[6] = g.or_(g.or_("dac5", "dac4"), dec[4])
+    dec[7] = g.or_("dac6", dec[6])
+    dec[8] = g.or_(g.or_("dac7", "dac6"), dec[6])
+    dec[9] = g.or_("dac8", dec[8])
+    # -- thermometer count: m = |signed sum of the decided upper bits| ---------
+    same = {i: g.xnor(f"dac{i}", "dac9") for i in (8, 7, 6)}
+    count = [g.mux(dec[8], same[8], dec[9]),
+             g.mux(dec[7], same[7], dec[8]),
+             g.mux(dec[6], same[6], dec[7]),
+             dec[6]]
+    select, sign = {}, {}
+    for k, (name, _) in enumerate(THERM, start=1):
+        select[name], sign[name] = at_least(g, count, k), "dac9"
+    for name, units in BINARY:
+        i = units.bit_length()                  # capacitor of weight 2^(i-1)
+        select[name], sign[name] = dec[i], f"dac{i}"
+    # -- per-element break-before-make drivers ---------------------------------
+    for name, units in ELEMENTS:
+        if name == DUMMY[0]:
+            want = {"cm": "trial"}
+        else:
+            on = g.and_("trial", select[name])
+            want = {"hi": g.and_(on, sign[name]),
+                    "lo": g.and_(on, g.not_(sign[name])),
+                    "cm": g.and_("trial", g.not_(select[name]))}
+        size = max(1, units // 4)
+        for x in want:
+            others = [f"fb_{y}_{name}" for y in want if y != x]
+            gate = f"en_{x}_{name}"
+            if others:
+                free = g.add(f"nor{len(others)}", others)
+                pre = g.add("nand2", [want[x], free], size=max(1, size // 2))
+            else:
+                pre = g.not_(want[x])
+            g.not_(pre, gate, size=2 * size)
+            g.not_(gate, f"enb_{x}_{name}", size=size)
+            g.not_(f"enb_{x}_{name}", f"fb_{x}_{name}")
+        free = g.add(f"nor{len(want)}" if len(want) > 1 else "inv",
+                     [f"fb_{x}_{name}" for x in want])
+        g.not_(g.add("nand2", ["park", free]), f"en_in_{name}", size=size)
+        g.not_(f"en_in_{name}", f"enb_in_{name}", size=size)
+    return g
+
+
+INPUTS = ["clk", "rst_n", "sample_en"] + [f"dac{i}" for i in range(N)]
+
+_FUNC = {"inv": lambda a: not a[0], "dly": lambda a: a[0], "dly_short": lambda a: a[0],
+         "nand2": lambda a: not all(a), "nand3": lambda a: not all(a),
+         "nor2": lambda a: not any(a), "nor3": lambda a: not any(a)}
+
+
+def evaluate(logic, sample_en, dac, trial_q):
+    """Settled value of every net for one controller state (flip-flop given)."""
+    v = {"0": False, "1": True, "clk": False, "rst_n": True,
+         "sample_en": bool(sample_en), "trial_q": bool(trial_q)}
+    v.update({f"dac{i}": bool(dac >> i & 1) for i in range(N)})
+    gates = [x for x in logic.gates if x[1] != "dffr"]
+    # The break-before-make feedback makes loops: iterate to a fixed point.
+    for name, _ in ELEMENTS:
+        for x in ("hi", "lo", "cm"):
+            v.setdefault(f"fb_{x}_{name}", False)
+    for _ in range(20):
+        changed = False
+        for out, kind, inputs, _size in gates:
+            value = _FUNC[kind]([v.get(i, False) for i in inputs])
+            changed |= v.get(out) != value
+            v[out] = value
+        if not changed:
+            return v
+    raise RuntimeError("switch logic did not settle")
+
+
+def next_trial_q(logic, sample_en, dac, trial_q):
+    """What the flip-flop takes at a clock edge."""
+    d = next(x for x in logic.gates if x[1] == "dffr")[2][0]
+    return evaluate(logic, sample_en, dac, trial_q)[d]
+
+
+def states(values):
+    """{element: set of conducting paths} from the gate values."""
+    out = {}
+    for name, _ in ELEMENTS:
+        paths = {x for x in ("hi", "lo", "cm") if values.get(f"en_{x}_{name}")}
+        if values[f"en_in_{name}"] or values["ck"]:
+            paths.add("in")
+        out[name] = paths
+    return out

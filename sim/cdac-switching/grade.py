@@ -1,0 +1,302 @@
+#!/usr/bin/env python3
+"""Grade the `klt sim` reports of the reference-switch benches into one record.
+
+    python3 sim/cdac-switching/grade.py <record-dir> [--write]
+
+<record-dir> holds <bench>.report.json.gz for every bench in make_testbench.py.
+With --write, writes <record-dir>/record.md (else prints it). A corner that did
+not simulate, or lacks a measurement, is listed; it is never dropped.
+"""
+
+import gzip
+import importlib.util
+import json
+import math
+import pathlib
+import sys
+
+_SPEC = importlib.util.spec_from_file_location(
+    "cdac_switching_testbench_g", pathlib.Path(__file__).with_name("make_testbench.py"))
+mt = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(mt)
+L = mt.L
+
+LSB = mt.VREF / 512                       # V differential
+BANDS = (0.1, 0.25)                       # LSB; 0.1 is DR-0003's settling band
+ALLOC = 0.25e-3                           # V rms: error budget "CDAC mismatch and reference settling"
+VMAX = 1.65
+TRIGGER_SLACK = 3e-9
+GRID = 45
+FAST = [n for n in mt.BENCHES if n != "slow"]
+CONVS = range(1, len(mt.conversions()))
+
+
+def load(directory, bench):
+    with gzip.open(directory / f"{bench}.report.json.gz", "rt") as handle:
+        report = json.load(handle)
+    names = {m["name"] for m in mt.measurements(bench)}
+    good, bad = {}, []
+    for corner in report["corners"]:
+        values = {m["name"]: m["value"] for m in corner.get("measurements", [])
+                  if m.get("value") is not None}
+        missing = sorted(names - set(values))
+        if missing:
+            bad.append(f"{corner['corner_id']}: status {corner['status']}, {len(missing)} "
+                       f"measurements missing ({', '.join(missing[:4])})")
+        if not missing:
+            good[corner["corner_id"]] = values
+    if len(report["corners"]) != GRID:
+        bad.append(f"report holds {len(report['corners'])} corners, expected {GRID}")
+    return report, good, bad
+
+
+def gain(slow):
+    """Sample-to-comparator attenuation, from the full-scale code's MSB trial."""
+    return abs(slow["c1_t0_s"] / mt.vdiff(mt.conversions()[1]))
+
+
+def errors(fast, slow, strobe):
+    """{(conversion, trial): input-referred error in LSB} at one strobe."""
+    g = gain(slow)
+    return {(c, j): (fast[f"c{c}_t{j}_{strobe}"] - slow[f"c{c}_t{j}_s"]) / g / LSB
+            for c in CONVS for j in range(L.N)}
+
+
+def wrong_decisions(fast, slow, strobe):
+    """Trials whose top-plate sign at the strobe differs from the settled one."""
+    return sum((fast[f"c{c}_t{j}_{strobe}"] > 0) != (slow[f"c{c}_t{j}_s"] > 0)
+               for c in CONVS for j in range(L.N))
+
+
+def rms(values):
+    return math.sqrt(sum(v * v for v in values) / len(values))
+
+
+def switching(fast):
+    """Checks of one fast-bench corner that need no reference run."""
+    edges = mt.netlist("ref0")[1]
+    first = len(mt.conversions()) - 1
+    # last trial gate falls at the DONE edge of the last conversion
+    expected = edges[first * mt.CYCLES + mt.CYCLES - 2] + mt.TCQ
+    lags = [fast[f"tinput_{s}{c}"] - fast[f"tclamp_{s}{c}"] for s in mt.SIDES for c in CONVS]
+    gaps = [fast[f"on_cm_{s}_{e}"] - fast[f"off_in_{s}_{e}"]
+            for s in mt.SIDES for e in ("t01", "t15", "b1")]
+    park = [fast[k] for k in fast if k.startswith("park_")]
+    return {
+        "overlap": fast["overlap_max"],
+        "park": max(park),
+        "trial_ok": all(-0.5e-9 < fast[f"trial_last_{t}"] - expected < TRIGGER_SLACK
+                        for t in ("hi", "lo")),
+        "lag_min": min(lags), "lag_max": max(lags),
+        "gap_min": min(gaps),
+    }
+
+
+def voltages(fast, vdd):
+    """{quantity: (largest V, device)} over the array switches and boosters."""
+    out = {}
+
+    def note(q, value, device):
+        if value > out.get(q, (-9, ""))[0]:
+            out[q] = (value, device)
+
+    for s in mt.SIDES:
+        for el, _ in L.ELEMENTS:
+            hi, lo = fast[f"vmax_{s}_{el}"], fast[f"vmin_{s}_{el}"]
+            note("plate max", hi, f"{s} {el}")
+            note("plate below ground", -lo, f"{s} {el}")
+            # VCM/reference/park devices: gates 0..VDD, bulks 0 or VDD
+            note("logic-driven switch, any terminal pair", max(hi, vdd) - min(lo, 0), f"{s} {el}")
+            note("input switch VGD", fast[f"vms_{s}_{el}"], f"{s} {el}")
+            note("input switch VDS", max(hi - fast[f"inmin_{s}"], fast[f"inmax_{s}"] - lo), f"{s} {el}")
+        note("input switch VGS", fast[f"vmsin_{s}"], s)
+        note("input switch VGB (terminal)", fast[f"gmax_{s}"], s)
+    for key, value in fast.items():
+        quantity, _, device = key.partition("_")
+        if quantity in mt.SS.TERMINALS:
+            note(f"booster {quantity.upper()}", value, device)
+    return out
+
+
+def vdd_of(corner_id):
+    return float(corner_id.split("/")[1].rstrip("V"))
+
+
+def worst(rows, pick=max):
+    corner = pick(rows, key=rows.get)
+    return rows[corner], corner
+
+
+def render(directory):
+    data = {name: load(directory, name) for name in mt.BENCHES}
+    text = [f"# CDAC switching record {directory.name}", ""]
+    out = text.append
+    out("Generated by `grade.py` from the `klt sim` reports beside this file. Schematic "
+        "simulation of `make_testbench.py`'s netlists: transistor switches, boosters, clock "
+        "sequence and decode; controller outputs, clock and reference sources ideal; no "
+        "layout parasitics, mismatch, noise or capacitor spread. Circuit: DR-0005.")
+    out("")
+    out("## Runs")
+    out("")
+    out("| Bench | VREFP and VREFN source (ohm each) | VCM source (ohm) | Points complete | Fleet job(s) |")
+    out("|---|---|---|---|---|")
+    for name, (report, good, _) in data.items():
+        rref, rcm, _stretch = mt.BENCHES[name]
+        env = report["environment"]
+        remote = env.get("remote") or {}
+        jobs = remote.get("job_id") or ", ".join(
+            str(s.get("job_id")) for s in remote.get("shards", []))
+        out(f"| {name} | {rref if rref >= 1 else 0} | {rcm if rcm >= 1 else 0} | "
+            f"{len(good)} / {GRID} | {jobs} |")
+    env = data["slow"][0]["environment"]
+    out("")
+    out(f"Engine: {env['engine']} {env['engine_version']}.")
+    failures = [f"{name}: {line}" for name, (_, _, bad) in data.items() for line in bad]
+    out("")
+    out("Points that failed or lack a measurement: " + ("none." if not failures else ""))
+    text.extend(f"- {line}" for line in failures)
+
+    slow = data["slow"][1]
+    out("")
+    out("## Settling at the comparator strobe")
+    out("")
+    out(f"Conversions (codes {', '.join(map(str, mt.CODES))}; input at the bin centre), "
+        "10 trials each, 16 clocks of 6.25 ns. Error = differential top-plate voltage at the "
+        "strobe minus the same trial with the clock three times slower, divided by the "
+        "sample-to-comparator gain, in LSB (1.953 mV). It holds what is left of the sampling "
+        f"and of every earlier switching step. The window starts at the clock edge and holds "
+        f"the assumed {mt.TCQ * 1e9:.2f} ns controller delay and the decode. Strobe `a` = "
+        f"{mt.STROBE['a'] * 1e9:.3f} ns (DR-0002, falling edge); `b` = "
+        f"{mt.STROBE['b'] * 1e9:.1f} ns (error-budget: 0.5 ns drive + 3 ns settling). "
+        "`rms` is over all points, codes and trials. `wrong sign` counts trials whose "
+        "top-plate sign at the strobe differs from the settled one.")
+    out("")
+    out("| Bench | Strobe | Worst error (LSB) | At | Worst at trial / code | rms (LSB) | rms (mV) "
+        "| Worst corner rms (mV) | Points within 0.1 LSB | Within 0.25 LSB | Wrong sign |")
+    out("|---|---|---|---|---|---|---|---|---|---|---|")
+    for name in FAST:
+        fast = data[name][1]
+        common = [c for c in fast if c in slow]
+        for strobe in mt.STROBE:
+            if not common:
+                out(f"| {name} | {strobe} | no complete point | | | | | | | | |")
+                continue
+            errs = {c: errors(fast[c], slow[c], strobe) for c in common}
+            peak = {c: max(map(abs, e.values())) for c, e in errs.items()}
+            value, corner = worst(peak)
+            conv, trial = max(errs[corner], key=lambda k: abs(errs[corner][k]))
+            total = rms([v for e in errs.values() for v in e.values()])
+            corner_rms = max(rms(list(e.values())) for e in errs.values())
+            within = [sum(p <= band for p in peak.values()) for band in BANDS]
+            wrong = sum(wrong_decisions(fast[c], slow[c], strobe) for c in common)
+            out(f"| {name} | {strobe} | {value:.3f} | {corner} | {trial + 1} / {mt.conversions()[conv]} "
+                f"| {total:.3f} | {total * LSB * 1e3:.3f} | {corner_rms * LSB * 1e3:.3f} "
+                f"| {within[0]} / {len(peak)} | {within[1]} / {len(peak)} | {wrong} |")
+    out("")
+    out(f"The shared allocation for CDAC mismatch and reference settling is {ALLOC * 1e3:.2f} mV "
+        f"rms ({ALLOC / LSB:.3f} LSB); DR-0003 already assigns all of it to mismatch.")
+
+    out("")
+    out("### Worst error by trial (LSB, strobe `a` / `b`, over all points and codes)")
+    out("")
+    out("| Trial | " + " | ".join(FAST) + " |")
+    out("|---|" + "---|" * len(FAST))
+    for j in range(L.N):
+        cells = []
+        for name in FAST:
+            fast = data[name][1]
+            common = [c for c in fast if c in slow]
+            pair = [max((abs(v) for c in common for (_, t), v in
+                         errors(fast[c], slow[c], s).items() if t == j), default=float("nan"))
+                    for s in mt.STROBE]
+            cells.append(" / ".join(f"{v:.3f}" for v in pair))
+        out(f"| {j + 1} | " + " | ".join(cells) + " |")
+
+    out("")
+    out("### ref0 by point (worst error in LSB, strobe `a` / `b`)")
+    out("")
+    out("| Point | gain | a | b |")
+    out("|---|---|---|---|")
+    for corner, values in data["ref0"][1].items():
+        if corner in slow:
+            cells = [max(map(abs, errors(values, slow[corner], s).values())) for s in mt.STROBE]
+            out(f"| {corner} | {gain(slow[corner]):.3f} | {cells[0]:.3f} | {cells[1]:.3f} |")
+
+    # -- switching checks -------------------------------------------------
+    out("")
+    out("## Non-overlap, parked state, trial gate and clock sequence")
+    out("")
+    out(f"A path counts as conducting while its gate overdrive to either terminal exceeds "
+        f"{mt.VON} V (assumed threshold). `overlap` = largest number of bottom plates with two "
+        "paths conducting at once, over the whole transient. `parked` = plates that are not "
+        "on the input alone at reset, mid sample window, DONE or IDLE (must be 0). `trial` = "
+        "the gate made exactly the expected number of crossings at 20 % and 50 % of VDD. "
+        "`lag` = input switch off minus clamp off. `gap` = VCM switch on minus input path "
+        "off, at the first trial edge.")
+    out("")
+    out("| Bench | overlap (max) | parked violations (max) | trial gate glitch-free | lag min (ps) "
+        "| lag max (ps) | gap min (ps) |")
+    out("|---|---|---|---|---|---|---|")
+    for name in FAST:
+        rows = {c: switching(v) for c, v in data[name][1].items()}
+        if not rows:
+            out(f"| {name} | no complete point | | | | | |")
+            continue
+        ok = sum(r["trial_ok"] for r in rows.values())
+        out(f"| {name} | {max(r['overlap'] for r in rows.values()):.0f} "
+            f"| {max(r['park'] for r in rows.values()):.2f} | {ok} / {len(rows)} "
+            f"| {min(r['lag_min'] for r in rows.values()) * 1e12:.0f} "
+            f"| {max(r['lag_max'] for r in rows.values()) * 1e12:.0f} "
+            f"| {min(r['gap_min'] for r in rows.values()) * 1e12:.0f} |")
+    rows = {c: switching(v) for c, v in data["ref0"][1].items()}
+    if rows:
+        low = worst({c: r["lag_min"] for c, r in rows.items()}, min)
+        high = worst({c: r["lag_max"] for c, r in rows.items()})
+        out("")
+        out(f"ref0: smallest lag {low[0] * 1e12:.0f} ps at {low[1]}, largest "
+            f"{high[0] * 1e12:.0f} ps at {high[1]} (DR-0004 benches assume 300 ps).")
+
+    # -- charge and voltages ------------------------------------------------
+    out("")
+    out("## Reference charge per conversion (ref0, magnitude, pC)")
+    out("")
+    out("| Code | " + " | ".join(("VREFP max", "VREFN max")) + " |")
+    out("|---|---|---|")
+    for c in CONVS:
+        cells = [max((abs(v[f"q_ref{w}{c}"]) for v in data["ref0"][1].values()),
+                     default=float("nan")) * 1e12 for w in ("p", "n")]
+        out(f"| {mt.conversions()[c]} | {cells[0]:.2f} | {cells[1]:.2f} |")
+
+    out("")
+    out("## Device voltages (all benches, all points)")
+    out("")
+    out(f"Limit {VMAX} V: VGS from the process specification; VGD, VDS and VGB assumed equal "
+        "to it. Logic-driven switches and gates are bounded by VDD and the plate excursion.")
+    out("")
+    out("| Quantity | Largest (V) | Device | At | Over limit |")
+    out("|---|---|---|---|---|")
+    table = {}
+    for name in FAST:
+        for corner, values in data[name][1].items():
+            for q, (value, device) in voltages(values, vdd_of(corner)).items():
+                if value > table.get(q, (-9,))[0]:
+                    table[q] = (value, device, f"{name} {corner}")
+    for q, (value, device, where) in table.items():
+        limit = "n/a" if q.startswith("plate") else ("**yes**" if value > VMAX else "no")
+        out(f"| {q} | {value:.3f} | {device} | {where} | {limit} |")
+    out("")
+    return "\n".join(text)
+
+
+def main(argv):
+    directory = pathlib.Path(argv[0]).resolve()
+    text = render(directory)
+    if "--write" in argv:
+        with open(directory / "record.md", "x") as handle:   # records are append-only
+            handle.write(text)
+    else:
+        print(text)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

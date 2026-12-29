@@ -1,0 +1,52 @@
+# cdac-switching (issue #16)
+
+The CDAC reference switches (VREFP, VREFN, VCM), the switch-drive decode and the
+sampling clock sequence, with the input switches of DR-0004 split per element.
+Decision, drive logic and limits:
+[DR-0005](../../spec/decision-records/DR-0005-reference-switches-and-decode.md).
+
+**State: the PVT grid has not run.** The batch fleet refused launches for lack
+of capacity, and no bench above the one-corner probe has completed anywhere, so
+the benches may still need convergence work. The probe misses the timing
+(DR-0005).
+
+```bash
+(cd sim/cdac-switching && PDK_ROOT=... python3 probe.py /tmp/probe)   # one corner
+python3 sim/cdac-switching/make_testbench.py     # testbench/*.spice, *.request.json
+python3 sim/cdac-switching/test_decode.py        # decode only; no PDK, needs numpy
+cd sim/cdac-switching/testbench
+klt sim --batch-set *.request.json --backend batch \
+    --wait-for-capacity 600 --capacity-retries 3 --portable-paths -o ../_build/grid
+# gzip each ../_build/grid/<bench>/report.json to ../records/<id>/<bench>.report.json.gz
+python3 ../grade.py ../records/<id> --write      # records/<id>/record.md
+```
+
+| File | What it is |
+|---|---|
+| `logic.py` | the gate list: clock sequence, trial flag, decode, break-before-make drivers. The netlist and the decode test both come from it |
+| `make_testbench.py` | switch sizes, gate cells as transistors, stimulus, measurements, requests |
+| `testbench/core.spice` | the generated circuit, both sides |
+| `testbench/<bench>.spice` | stimulus and source resistances; includes `core.spice` |
+| `grade.py` | reports to record |
+
+| Bench | VREFP, VREFN source (ohm each) | VCM source (ohm) | Clock |
+|---|---|---|---|
+| `slow` | ideal | ideal | 12.5 ns (settled reference) |
+| `ref0` | ideal | ideal | 6.25 ns |
+| `ref400` | 400 | ideal | 6.25 ns |
+| `ref1000` | 1000 | ideal | 6.25 ns (control: must fail) |
+| `vcm50` | ideal | 50 | 6.25 ns |
+
+Each runs a start-up conversion and then codes 1023, 512 and 341 (input at the
+bin centre, 200 ohm per side), so that the largest steps are covered: all plates
+from a full-scale input to VCM, 8 of 16 element groups switching at once, groups
+returning from VREF to VCM (code 512), and alternating decisions (code 341).
+
+## What this does not cover
+
+Controller outputs, clock and reference sources are ideal, with an assumed
+0.25 ns clock-to-output delay and no skew between `dac` bits. No reference
+decoupling. No comparator input capacitance or kickback, no layout parasitics,
+mismatch, noise or capacitor spread (the PDK has none). Negative full scale
+(code 0) is the mirror of code 1023 and is not simulated. Junction voltages are
+not graded.

@@ -1,0 +1,1653 @@
+{
+ "netlist": "vcm50.spice",
+ "engine": "ngspice",
+ "models": {
+  "pdk": "ihp-sg13cmos5l",
+  "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+ },
+ "corners": {
+  "process": [
+   {
+    "name": "tt",
+    "sections": [
+     "mos_tt",
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     }
+    ]
+   },
+   {
+    "name": "ff",
+    "sections": [
+     "mos_ff",
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     }
+    ]
+   },
+   {
+    "name": "ss",
+    "sections": [
+     "mos_ss",
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     }
+    ]
+   },
+   {
+    "name": "fs",
+    "sections": [
+     "mos_fs",
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     }
+    ]
+   },
+   {
+    "name": "sf",
+    "sections": [
+     "mos_sf",
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     }
+    ]
+   }
+  ],
+  "temperature_c": [
+   -40,
+   27,
+   125
+  ],
+  "supply_v": {
+   "vdd": [
+    1.08,
+    1.2,
+    1.32
+   ]
+  }
+ },
+ "analysis": {
+  "kind": "tran",
+  "args": "200p 4.08e-07 0 200p"
+ },
+ "measurements": [
+  {
+   "name": "c1_t0_a",
+   "spice": ".meas tran c1_t0_a FIND v(d) AT=1.36125e-07"
+  },
+  {
+   "name": "c1_t0_b",
+   "spice": ".meas tran c1_t0_b FIND v(d) AT=1.365e-07"
+  },
+  {
+   "name": "c1_t1_a",
+   "spice": ".meas tran c1_t1_a FIND v(d) AT=1.42375e-07"
+  },
+  {
+   "name": "c1_t1_b",
+   "spice": ".meas tran c1_t1_b FIND v(d) AT=1.4275e-07"
+  },
+  {
+   "name": "c1_t2_a",
+   "spice": ".meas tran c1_t2_a FIND v(d) AT=1.48625e-07"
+  },
+  {
+   "name": "c1_t2_b",
+   "spice": ".meas tran c1_t2_b FIND v(d) AT=1.49e-07"
+  },
+  {
+   "name": "c1_t3_a",
+   "spice": ".meas tran c1_t3_a FIND v(d) AT=1.54875e-07"
+  },
+  {
+   "name": "c1_t3_b",
+   "spice": ".meas tran c1_t3_b FIND v(d) AT=1.5525e-07"
+  },
+  {
+   "name": "c1_t4_a",
+   "spice": ".meas tran c1_t4_a FIND v(d) AT=1.61125e-07"
+  },
+  {
+   "name": "c1_t4_b",
+   "spice": ".meas tran c1_t4_b FIND v(d) AT=1.615e-07"
+  },
+  {
+   "name": "c1_t5_a",
+   "spice": ".meas tran c1_t5_a FIND v(d) AT=1.67375e-07"
+  },
+  {
+   "name": "c1_t5_b",
+   "spice": ".meas tran c1_t5_b FIND v(d) AT=1.6775e-07"
+  },
+  {
+   "name": "c1_t6_a",
+   "spice": ".meas tran c1_t6_a FIND v(d) AT=1.73625e-07"
+  },
+  {
+   "name": "c1_t6_b",
+   "spice": ".meas tran c1_t6_b FIND v(d) AT=1.74e-07"
+  },
+  {
+   "name": "c1_t7_a",
+   "spice": ".meas tran c1_t7_a FIND v(d) AT=1.79875e-07"
+  },
+  {
+   "name": "c1_t7_b",
+   "spice": ".meas tran c1_t7_b FIND v(d) AT=1.8025e-07"
+  },
+  {
+   "name": "c1_t8_a",
+   "spice": ".meas tran c1_t8_a FIND v(d) AT=1.86125e-07"
+  },
+  {
+   "name": "c1_t8_b",
+   "spice": ".meas tran c1_t8_b FIND v(d) AT=1.865e-07"
+  },
+  {
+   "name": "c1_t9_a",
+   "spice": ".meas tran c1_t9_a FIND v(d) AT=1.92375e-07"
+  },
+  {
+   "name": "c1_t9_b",
+   "spice": ".meas tran c1_t9_b FIND v(d) AT=1.9275e-07"
+  },
+  {
+   "name": "c2_t0_a",
+   "spice": ".meas tran c2_t0_a FIND v(d) AT=2.36125e-07"
+  },
+  {
+   "name": "c2_t0_b",
+   "spice": ".meas tran c2_t0_b FIND v(d) AT=2.365e-07"
+  },
+  {
+   "name": "c2_t1_a",
+   "spice": ".meas tran c2_t1_a FIND v(d) AT=2.42375e-07"
+  },
+  {
+   "name": "c2_t1_b",
+   "spice": ".meas tran c2_t1_b FIND v(d) AT=2.4275e-07"
+  },
+  {
+   "name": "c2_t2_a",
+   "spice": ".meas tran c2_t2_a FIND v(d) AT=2.48625e-07"
+  },
+  {
+   "name": "c2_t2_b",
+   "spice": ".meas tran c2_t2_b FIND v(d) AT=2.49e-07"
+  },
+  {
+   "name": "c2_t3_a",
+   "spice": ".meas tran c2_t3_a FIND v(d) AT=2.54875e-07"
+  },
+  {
+   "name": "c2_t3_b",
+   "spice": ".meas tran c2_t3_b FIND v(d) AT=2.5525e-07"
+  },
+  {
+   "name": "c2_t4_a",
+   "spice": ".meas tran c2_t4_a FIND v(d) AT=2.61125e-07"
+  },
+  {
+   "name": "c2_t4_b",
+   "spice": ".meas tran c2_t4_b FIND v(d) AT=2.615e-07"
+  },
+  {
+   "name": "c2_t5_a",
+   "spice": ".meas tran c2_t5_a FIND v(d) AT=2.67375e-07"
+  },
+  {
+   "name": "c2_t5_b",
+   "spice": ".meas tran c2_t5_b FIND v(d) AT=2.6775e-07"
+  },
+  {
+   "name": "c2_t6_a",
+   "spice": ".meas tran c2_t6_a FIND v(d) AT=2.73625e-07"
+  },
+  {
+   "name": "c2_t6_b",
+   "spice": ".meas tran c2_t6_b FIND v(d) AT=2.74e-07"
+  },
+  {
+   "name": "c2_t7_a",
+   "spice": ".meas tran c2_t7_a FIND v(d) AT=2.79875e-07"
+  },
+  {
+   "name": "c2_t7_b",
+   "spice": ".meas tran c2_t7_b FIND v(d) AT=2.8025e-07"
+  },
+  {
+   "name": "c2_t8_a",
+   "spice": ".meas tran c2_t8_a FIND v(d) AT=2.86125e-07"
+  },
+  {
+   "name": "c2_t8_b",
+   "spice": ".meas tran c2_t8_b FIND v(d) AT=2.865e-07"
+  },
+  {
+   "name": "c2_t9_a",
+   "spice": ".meas tran c2_t9_a FIND v(d) AT=2.92375e-07"
+  },
+  {
+   "name": "c2_t9_b",
+   "spice": ".meas tran c2_t9_b FIND v(d) AT=2.9275e-07"
+  },
+  {
+   "name": "c3_t0_a",
+   "spice": ".meas tran c3_t0_a FIND v(d) AT=3.36125e-07"
+  },
+  {
+   "name": "c3_t0_b",
+   "spice": ".meas tran c3_t0_b FIND v(d) AT=3.365e-07"
+  },
+  {
+   "name": "c3_t1_a",
+   "spice": ".meas tran c3_t1_a FIND v(d) AT=3.42375e-07"
+  },
+  {
+   "name": "c3_t1_b",
+   "spice": ".meas tran c3_t1_b FIND v(d) AT=3.4275e-07"
+  },
+  {
+   "name": "c3_t2_a",
+   "spice": ".meas tran c3_t2_a FIND v(d) AT=3.48625e-07"
+  },
+  {
+   "name": "c3_t2_b",
+   "spice": ".meas tran c3_t2_b FIND v(d) AT=3.49e-07"
+  },
+  {
+   "name": "c3_t3_a",
+   "spice": ".meas tran c3_t3_a FIND v(d) AT=3.54875e-07"
+  },
+  {
+   "name": "c3_t3_b",
+   "spice": ".meas tran c3_t3_b FIND v(d) AT=3.5525e-07"
+  },
+  {
+   "name": "c3_t4_a",
+   "spice": ".meas tran c3_t4_a FIND v(d) AT=3.61125e-07"
+  },
+  {
+   "name": "c3_t4_b",
+   "spice": ".meas tran c3_t4_b FIND v(d) AT=3.615e-07"
+  },
+  {
+   "name": "c3_t5_a",
+   "spice": ".meas tran c3_t5_a FIND v(d) AT=3.67375e-07"
+  },
+  {
+   "name": "c3_t5_b",
+   "spice": ".meas tran c3_t5_b FIND v(d) AT=3.6775e-07"
+  },
+  {
+   "name": "c3_t6_a",
+   "spice": ".meas tran c3_t6_a FIND v(d) AT=3.73625e-07"
+  },
+  {
+   "name": "c3_t6_b",
+   "spice": ".meas tran c3_t6_b FIND v(d) AT=3.74e-07"
+  },
+  {
+   "name": "c3_t7_a",
+   "spice": ".meas tran c3_t7_a FIND v(d) AT=3.79875e-07"
+  },
+  {
+   "name": "c3_t7_b",
+   "spice": ".meas tran c3_t7_b FIND v(d) AT=3.8025e-07"
+  },
+  {
+   "name": "c3_t8_a",
+   "spice": ".meas tran c3_t8_a FIND v(d) AT=3.86125e-07"
+  },
+  {
+   "name": "c3_t8_b",
+   "spice": ".meas tran c3_t8_b FIND v(d) AT=3.865e-07"
+  },
+  {
+   "name": "c3_t9_a",
+   "spice": ".meas tran c3_t9_a FIND v(d) AT=3.92375e-07"
+  },
+  {
+   "name": "c3_t9_b",
+   "spice": ".meas tran c3_t9_b FIND v(d) AT=3.9275e-07"
+  },
+  {
+   "name": "park_reset",
+   "spice": ".meas tran park_reset FIND v(notpark) AT=4e-09"
+  },
+  {
+   "name": "park_sample1",
+   "spice": ".meas tran park_sample1 FIND v(notpark) AT=1.17375e-07"
+  },
+  {
+   "name": "park_done1",
+   "spice": ".meas tran park_done1 FIND v(notpark) AT=2.01125e-07"
+  },
+  {
+   "name": "park_idle1",
+   "spice": ".meas tran park_idle1 FIND v(notpark) AT=2.07375e-07"
+  },
+  {
+   "name": "park_sample2",
+   "spice": ".meas tran park_sample2 FIND v(notpark) AT=2.17375e-07"
+  },
+  {
+   "name": "park_done2",
+   "spice": ".meas tran park_done2 FIND v(notpark) AT=3.01125e-07"
+  },
+  {
+   "name": "park_idle2",
+   "spice": ".meas tran park_idle2 FIND v(notpark) AT=3.07375e-07"
+  },
+  {
+   "name": "park_sample3",
+   "spice": ".meas tran park_sample3 FIND v(notpark) AT=3.17375e-07"
+  },
+  {
+   "name": "park_done3",
+   "spice": ".meas tran park_done3 FIND v(notpark) AT=4.01125e-07"
+  },
+  {
+   "name": "park_idle3",
+   "spice": ".meas tran park_idle3 FIND v(notpark) AT=4.07375e-07"
+  },
+  {
+   "name": "overlap_max",
+   "expr": "vecmax(v(ovl))"
+  },
+  {
+   "name": "trial_last_hi",
+   "spice": ".meas tran trial_last_hi WHEN v(trh)=0 CROSS=8"
+  },
+  {
+   "name": "trial_last_lo",
+   "spice": ".meas tran trial_last_lo WHEN v(trl)=0 CROSS=8"
+  },
+  {
+   "name": "tclamp_p1",
+   "spice": ".meas tran tclamp_p1 WHEN v(ov_cp)=0.25 FALL=2"
+  },
+  {
+   "name": "tinput_p1",
+   "spice": ".meas tran tinput_p1 WHEN v(ov_ip)=0.25 FALL=2"
+  },
+  {
+   "name": "tclamp_n1",
+   "spice": ".meas tran tclamp_n1 WHEN v(ov_cn)=0.25 FALL=2"
+  },
+  {
+   "name": "tinput_n1",
+   "spice": ".meas tran tinput_n1 WHEN v(ov_in)=0.25 FALL=2"
+  },
+  {
+   "name": "tclamp_p2",
+   "spice": ".meas tran tclamp_p2 WHEN v(ov_cp)=0.25 FALL=3"
+  },
+  {
+   "name": "tinput_p2",
+   "spice": ".meas tran tinput_p2 WHEN v(ov_ip)=0.25 FALL=3"
+  },
+  {
+   "name": "tclamp_n2",
+   "spice": ".meas tran tclamp_n2 WHEN v(ov_cn)=0.25 FALL=3"
+  },
+  {
+   "name": "tinput_n2",
+   "spice": ".meas tran tinput_n2 WHEN v(ov_in)=0.25 FALL=3"
+  },
+  {
+   "name": "tclamp_p3",
+   "spice": ".meas tran tclamp_p3 WHEN v(ov_cp)=0.25 FALL=4"
+  },
+  {
+   "name": "tinput_p3",
+   "spice": ".meas tran tinput_p3 WHEN v(ov_ip)=0.25 FALL=4"
+  },
+  {
+   "name": "tclamp_n3",
+   "spice": ".meas tran tclamp_n3 WHEN v(ov_cn)=0.25 FALL=4"
+  },
+  {
+   "name": "tinput_n3",
+   "spice": ".meas tran tinput_n3 WHEN v(ov_in)=0.25 FALL=4"
+  },
+  {
+   "name": "off_in_p_t01",
+   "spice": ".meas tran off_in_p_t01 WHEN v(on_in_p_t01)=0.5 FALL=1 TD=1.33e-07"
+  },
+  {
+   "name": "on_cm_p_t01",
+   "spice": ".meas tran on_cm_p_t01 WHEN v(on_cm_p_t01)=0.5 RISE=1 TD=1.33e-07"
+  },
+  {
+   "name": "off_in_n_t01",
+   "spice": ".meas tran off_in_n_t01 WHEN v(on_in_n_t01)=0.5 FALL=1 TD=1.33e-07"
+  },
+  {
+   "name": "on_cm_n_t01",
+   "spice": ".meas tran on_cm_n_t01 WHEN v(on_cm_n_t01)=0.5 RISE=1 TD=1.33e-07"
+  },
+  {
+   "name": "off_in_p_t15",
+   "spice": ".meas tran off_in_p_t15 WHEN v(on_in_p_t15)=0.5 FALL=1 TD=1.33e-07"
+  },
+  {
+   "name": "on_cm_p_t15",
+   "spice": ".meas tran on_cm_p_t15 WHEN v(on_cm_p_t15)=0.5 RISE=1 TD=1.33e-07"
+  },
+  {
+   "name": "off_in_n_t15",
+   "spice": ".meas tran off_in_n_t15 WHEN v(on_in_n_t15)=0.5 FALL=1 TD=1.33e-07"
+  },
+  {
+   "name": "on_cm_n_t15",
+   "spice": ".meas tran on_cm_n_t15 WHEN v(on_cm_n_t15)=0.5 RISE=1 TD=1.33e-07"
+  },
+  {
+   "name": "off_in_p_b1",
+   "spice": ".meas tran off_in_p_b1 WHEN v(on_in_p_b1)=0.5 FALL=1 TD=1.33e-07"
+  },
+  {
+   "name": "on_cm_p_b1",
+   "spice": ".meas tran on_cm_p_b1 WHEN v(on_cm_p_b1)=0.5 RISE=1 TD=1.33e-07"
+  },
+  {
+   "name": "off_in_n_b1",
+   "spice": ".meas tran off_in_n_b1 WHEN v(on_in_n_b1)=0.5 FALL=1 TD=1.33e-07"
+  },
+  {
+   "name": "on_cm_n_b1",
+   "spice": ".meas tran on_cm_n_b1 WHEN v(on_cm_n_b1)=0.5 RISE=1 TD=1.33e-07"
+  },
+  {
+   "name": "q_refp1",
+   "spice": ".meas tran q_refp1 INTEG i(vrefp_s) FROM=1.33e-07 TO=2.0175e-07"
+  },
+  {
+   "name": "q_refn1",
+   "spice": ".meas tran q_refn1 INTEG i(vrefn_s) FROM=1.33e-07 TO=2.0175e-07"
+  },
+  {
+   "name": "q_refp2",
+   "spice": ".meas tran q_refp2 INTEG i(vrefp_s) FROM=2.33e-07 TO=3.0175e-07"
+  },
+  {
+   "name": "q_refn2",
+   "spice": ".meas tran q_refn2 INTEG i(vrefn_s) FROM=2.33e-07 TO=3.0175e-07"
+  },
+  {
+   "name": "q_refp3",
+   "spice": ".meas tran q_refp3 INTEG i(vrefp_s) FROM=3.33e-07 TO=4.0175e-07"
+  },
+  {
+   "name": "q_refn3",
+   "spice": ".meas tran q_refn3 INTEG i(vrefn_s) FROM=3.33e-07 TO=4.0175e-07"
+  },
+  {
+   "name": "vmax_p_t01",
+   "expr": "vecmax(v(bp_p_t01))"
+  },
+  {
+   "name": "vmin_p_t01",
+   "expr": "vecmin(v(bp_p_t01))"
+  },
+  {
+   "name": "vms_p_t01",
+   "expr": "vecmax(abs(v(g_p)-v(bp_p_t01)))"
+  },
+  {
+   "name": "vmax_p_t02",
+   "expr": "vecmax(v(bp_p_t02))"
+  },
+  {
+   "name": "vmin_p_t02",
+   "expr": "vecmin(v(bp_p_t02))"
+  },
+  {
+   "name": "vms_p_t02",
+   "expr": "vecmax(abs(v(g_p)-v(bp_p_t02)))"
+  },
+  {
+   "name": "vmax_p_t03",
+   "expr": "vecmax(v(bp_p_t03))"
+  },
+  {
+   "name": "vmin_p_t03",
+   "expr": "vecmin(v(bp_p_t03))"
+  },
+  {
+   "name": "vms_p_t03",
+   "expr": "vecmax(abs(v(g_p)-v(bp_p_t03)))"
+  },
+  {
+   "name": "vmax_p_t04",
+   "expr": "vecmax(v(bp_p_t04))"
+  },
+  {
+   "name": "vmin_p_t04",
+   "expr": "vecmin(v(bp_p_t04))"
+  },
+  {
+   "name": "vms_p_t04",
+   "expr": "vecmax(abs(v(g_p)-v(bp_p_t04)))"
+  },
+  {
+   "name": "vmax_p_t05",
+   "expr": "vecmax(v(bp_p_t05))"
+  },
+  {
+   "name": "vmin_p_t05",
+   "expr": "vecmin(v(bp_p_t05))"
+  },
+  {
+   "name": "vms_p_t05",
+   "expr": "vecmax(abs(v(g_p)-v(bp_p_t05)))"
+  },
+  {
+   "name": "vmax_p_t06",
+   "expr": "vecmax(v(bp_p_t06))"
+  },
+  {
+   "name": "vmin_p_t06",
+   "expr": "vecmin(v(bp_p_t06))"
+  },
+  {
+   "name": "vms_p_t06",
+   "expr": "vecmax(abs(v(g_p)-v(bp_p_t06)))"
+  },
+  {
+   "name": "vmax_p_t07",
+   "expr": "vecmax(v(bp_p_t07))"
+  },
+  {
+   "name": "vmin_p_t07",
+   "expr": "vecmin(v(bp_p_t07))"
+  },
+  {
+   "name": "vms_p_t07",
+   "expr": "vecmax(abs(v(g_p)-v(bp_p_t07)))"
+  },
+  {
+   "name": "vmax_p_t08",
+   "expr": "vecmax(v(bp_p_t08))"
+  },
+  {
+   "name": "vmin_p_t08",
+   "expr": "vecmin(v(bp_p_t08))"
+  },
+  {
+   "name": "vms_p_t08",
+   "expr": "vecmax(abs(v(g_p)-v(bp_p_t08)))"
+  },
+  {
+   "name": "vmax_p_t09",
+   "expr": "vecmax(v(bp_p_t09))"
+  },
+  {
+   "name": "vmin_p_t09",
+   "expr": "vecmin(v(bp_p_t09))"
+  },
+  {
+   "name": "vms_p_t09",
+   "expr": "vecmax(abs(v(g_p)-v(bp_p_t09)))"
+  },
+  {
+   "name": "vmax_p_t10",
+   "expr": "vecmax(v(bp_p_t10))"
+  },
+  {
+   "name": "vmin_p_t10",
+   "expr": "vecmin(v(bp_p_t10))"
+  },
+  {
+   "name": "vms_p_t10",
+   "expr": "vecmax(abs(v(g_p)-v(bp_p_t10)))"
+  },
+  {
+   "name": "vmax_p_t11",
+   "expr": "vecmax(v(bp_p_t11))"
+  },
+  {
+   "name": "vmin_p_t11",
+   "expr": "vecmin(v(bp_p_t11))"
+  },
+  {
+   "name": "vms_p_t11",
+   "expr": "vecmax(abs(v(g_p)-v(bp_p_t11)))"
+  },
+  {
+   "name": "vmax_p_t12",
+   "expr": "vecmax(v(bp_p_t12))"
+  },
+  {
+   "name": "vmin_p_t12",
+   "expr": "vecmin(v(bp_p_t12))"
+  },
+  {
+   "name": "vms_p_t12",
+   "expr": "vecmax(abs(v(g_p)-v(bp_p_t12)))"
+  },
+  {
+   "name": "vmax_p_t13",
+   "expr": "vecmax(v(bp_p_t13))"
+  },
+  {
+   "name": "vmin_p_t13",
+   "expr": "vecmin(v(bp_p_t13))"
+  },
+  {
+   "name": "vms_p_t13",
+   "expr": "vecmax(abs(v(g_p)-v(bp_p_t13)))"
+  },
+  {
+   "name": "vmax_p_t14",
+   "expr": "vecmax(v(bp_p_t14))"
+  },
+  {
+   "name": "vmin_p_t14",
+   "expr": "vecmin(v(bp_p_t14))"
+  },
+  {
+   "name": "vms_p_t14",
+   "expr": "vecmax(abs(v(g_p)-v(bp_p_t14)))"
+  },
+  {
+   "name": "vmax_p_t15",
+   "expr": "vecmax(v(bp_p_t15))"
+  },
+  {
+   "name": "vmin_p_t15",
+   "expr": "vecmin(v(bp_p_t15))"
+  },
+  {
+   "name": "vms_p_t15",
+   "expr": "vecmax(abs(v(g_p)-v(bp_p_t15)))"
+  },
+  {
+   "name": "vmax_p_b16",
+   "expr": "vecmax(v(bp_p_b16))"
+  },
+  {
+   "name": "vmin_p_b16",
+   "expr": "vecmin(v(bp_p_b16))"
+  },
+  {
+   "name": "vms_p_b16",
+   "expr": "vecmax(abs(v(g_p)-v(bp_p_b16)))"
+  },
+  {
+   "name": "vmax_p_b8",
+   "expr": "vecmax(v(bp_p_b8))"
+  },
+  {
+   "name": "vmin_p_b8",
+   "expr": "vecmin(v(bp_p_b8))"
+  },
+  {
+   "name": "vms_p_b8",
+   "expr": "vecmax(abs(v(g_p)-v(bp_p_b8)))"
+  },
+  {
+   "name": "vmax_p_b4",
+   "expr": "vecmax(v(bp_p_b4))"
+  },
+  {
+   "name": "vmin_p_b4",
+   "expr": "vecmin(v(bp_p_b4))"
+  },
+  {
+   "name": "vms_p_b4",
+   "expr": "vecmax(abs(v(g_p)-v(bp_p_b4)))"
+  },
+  {
+   "name": "vmax_p_b2",
+   "expr": "vecmax(v(bp_p_b2))"
+  },
+  {
+   "name": "vmin_p_b2",
+   "expr": "vecmin(v(bp_p_b2))"
+  },
+  {
+   "name": "vms_p_b2",
+   "expr": "vecmax(abs(v(g_p)-v(bp_p_b2)))"
+  },
+  {
+   "name": "vmax_p_b1",
+   "expr": "vecmax(v(bp_p_b1))"
+  },
+  {
+   "name": "vmin_p_b1",
+   "expr": "vecmin(v(bp_p_b1))"
+  },
+  {
+   "name": "vms_p_b1",
+   "expr": "vecmax(abs(v(g_p)-v(bp_p_b1)))"
+  },
+  {
+   "name": "vmax_p_dum",
+   "expr": "vecmax(v(bp_p_dum))"
+  },
+  {
+   "name": "vmin_p_dum",
+   "expr": "vecmin(v(bp_p_dum))"
+  },
+  {
+   "name": "vms_p_dum",
+   "expr": "vecmax(abs(v(g_p)-v(bp_p_dum)))"
+  },
+  {
+   "name": "inmax_p",
+   "expr": "vecmax(v(in_p))"
+  },
+  {
+   "name": "inmin_p",
+   "expr": "vecmin(v(in_p))"
+  },
+  {
+   "name": "vmsin_p",
+   "expr": "vecmax(abs(v(g_p)-v(in_p)))"
+  },
+  {
+   "name": "gmax_p",
+   "expr": "vecmax(v(g_p))"
+  },
+  {
+   "name": "vgs_n1_p",
+   "expr": "vecmax(abs(v(ckb)-0))"
+  },
+  {
+   "name": "vgd_n1_p",
+   "expr": "vecmax(abs(v(ckb)-v(n_p)))"
+  },
+  {
+   "name": "vds_n1_p",
+   "expr": "vecmax(abs(v(n_p)-0))"
+  },
+  {
+   "name": "vgb_n1_p",
+   "expr": "vecmax(abs(v(ckb)-0))"
+  },
+  {
+   "name": "vgs_p2_p",
+   "expr": "vecmax(abs(v(g_p)-v(vddr)))"
+  },
+  {
+   "name": "vgd_p2_p",
+   "expr": "vecmax(abs(v(g_p)-v(p_p)))"
+  },
+  {
+   "name": "vds_p2_p",
+   "expr": "vecmax(abs(v(p_p)-v(vddr)))"
+  },
+  {
+   "name": "vgb_p2_p",
+   "expr": "vecmax(abs(v(g_p)-v(p_p)))"
+  },
+  {
+   "name": "vgs_p3_p",
+   "expr": "vecmax(abs(v(x_p)-v(p_p)))"
+  },
+  {
+   "name": "vgd_p3_p",
+   "expr": "vecmax(abs(v(x_p)-v(g_p)))"
+  },
+  {
+   "name": "vds_p3_p",
+   "expr": "vecmax(abs(v(g_p)-v(p_p)))"
+  },
+  {
+   "name": "vgb_p3_p",
+   "expr": "vecmax(abs(v(x_p)-v(p_p)))"
+  },
+  {
+   "name": "vgs_n4_p",
+   "expr": "vecmax(abs(v(g_p)-v(in_p)))"
+  },
+  {
+   "name": "vgd_n4_p",
+   "expr": "vecmax(abs(v(g_p)-v(n_p)))"
+  },
+  {
+   "name": "vds_n4_p",
+   "expr": "vecmax(abs(v(n_p)-v(in_p)))"
+  },
+  {
+   "name": "vgb_n4_p",
+   "expr": "vecmax(abs(v(g_p)-0))"
+  },
+  {
+   "name": "vgs_px_p",
+   "expr": "vecmax(abs(v(ck)-v(vddr)))"
+  },
+  {
+   "name": "vgd_px_p",
+   "expr": "vecmax(abs(v(ck)-v(x_p)))"
+  },
+  {
+   "name": "vds_px_p",
+   "expr": "vecmax(abs(v(x_p)-v(vddr)))"
+  },
+  {
+   "name": "vgb_px_p",
+   "expr": "vecmax(abs(v(ck)-v(vddr)))"
+  },
+  {
+   "name": "vgs_n7_p",
+   "expr": "vecmax(abs(v(ck)-v(n_p)))"
+  },
+  {
+   "name": "vgd_n7_p",
+   "expr": "vecmax(abs(v(ck)-v(x_p)))"
+  },
+  {
+   "name": "vds_n7_p",
+   "expr": "vecmax(abs(v(x_p)-v(n_p)))"
+  },
+  {
+   "name": "vgb_n7_p",
+   "expr": "vecmax(abs(v(ck)-0))"
+  },
+  {
+   "name": "vgs_n8_p",
+   "expr": "vecmax(abs(v(g_p)-v(n_p)))"
+  },
+  {
+   "name": "vgd_n8_p",
+   "expr": "vecmax(abs(v(g_p)-v(x_p)))"
+  },
+  {
+   "name": "vds_n8_p",
+   "expr": "vecmax(abs(v(x_p)-v(n_p)))"
+  },
+  {
+   "name": "vgb_n8_p",
+   "expr": "vecmax(abs(v(g_p)-0))"
+  },
+  {
+   "name": "vgs_n6_p",
+   "expr": "vecmax(abs(v(vddr)-v(y_p)))"
+  },
+  {
+   "name": "vgd_n6_p",
+   "expr": "vecmax(abs(v(vddr)-v(g_p)))"
+  },
+  {
+   "name": "vds_n6_p",
+   "expr": "vecmax(abs(v(g_p)-v(y_p)))"
+  },
+  {
+   "name": "vgb_n6_p",
+   "expr": "vecmax(abs(v(vddr)-0))"
+  },
+  {
+   "name": "vgs_n5_p",
+   "expr": "vecmax(abs(v(ckb)-0))"
+  },
+  {
+   "name": "vgd_n5_p",
+   "expr": "vecmax(abs(v(ckb)-v(y_p)))"
+  },
+  {
+   "name": "vds_n5_p",
+   "expr": "vecmax(abs(v(y_p)-0))"
+  },
+  {
+   "name": "vgb_n5_p",
+   "expr": "vecmax(abs(v(ckb)-0))"
+  },
+  {
+   "name": "vgs_msc_p",
+   "expr": "vecmax(abs(v(g_pc)-v(top_p)))"
+  },
+  {
+   "name": "vgd_msc_p",
+   "expr": "vecmax(abs(v(g_pc)-v(vcmn)))"
+  },
+  {
+   "name": "vds_msc_p",
+   "expr": "vecmax(abs(v(vcmn)-v(top_p)))"
+  },
+  {
+   "name": "vgb_msc_p",
+   "expr": "vecmax(abs(v(g_pc)-0))"
+  },
+  {
+   "name": "vgs_n1c_p",
+   "expr": "vecmax(abs(v(cktopb)-0))"
+  },
+  {
+   "name": "vgd_n1c_p",
+   "expr": "vecmax(abs(v(cktopb)-v(n_pc)))"
+  },
+  {
+   "name": "vds_n1c_p",
+   "expr": "vecmax(abs(v(n_pc)-0))"
+  },
+  {
+   "name": "vgb_n1c_p",
+   "expr": "vecmax(abs(v(cktopb)-0))"
+  },
+  {
+   "name": "vgs_p2c_p",
+   "expr": "vecmax(abs(v(g_pc)-v(vddr)))"
+  },
+  {
+   "name": "vgd_p2c_p",
+   "expr": "vecmax(abs(v(g_pc)-v(p_pc)))"
+  },
+  {
+   "name": "vds_p2c_p",
+   "expr": "vecmax(abs(v(p_pc)-v(vddr)))"
+  },
+  {
+   "name": "vgb_p2c_p",
+   "expr": "vecmax(abs(v(g_pc)-v(p_pc)))"
+  },
+  {
+   "name": "vgs_p3c_p",
+   "expr": "vecmax(abs(v(x_pc)-v(p_pc)))"
+  },
+  {
+   "name": "vgd_p3c_p",
+   "expr": "vecmax(abs(v(x_pc)-v(g_pc)))"
+  },
+  {
+   "name": "vds_p3c_p",
+   "expr": "vecmax(abs(v(g_pc)-v(p_pc)))"
+  },
+  {
+   "name": "vgb_p3c_p",
+   "expr": "vecmax(abs(v(x_pc)-v(p_pc)))"
+  },
+  {
+   "name": "vgs_n4c_p",
+   "expr": "vecmax(abs(v(g_pc)-v(vcmn)))"
+  },
+  {
+   "name": "vgd_n4c_p",
+   "expr": "vecmax(abs(v(g_pc)-v(n_pc)))"
+  },
+  {
+   "name": "vds_n4c_p",
+   "expr": "vecmax(abs(v(n_pc)-v(vcmn)))"
+  },
+  {
+   "name": "vgb_n4c_p",
+   "expr": "vecmax(abs(v(g_pc)-0))"
+  },
+  {
+   "name": "vgs_pxc_p",
+   "expr": "vecmax(abs(v(cktop)-v(vddr)))"
+  },
+  {
+   "name": "vgd_pxc_p",
+   "expr": "vecmax(abs(v(cktop)-v(x_pc)))"
+  },
+  {
+   "name": "vds_pxc_p",
+   "expr": "vecmax(abs(v(x_pc)-v(vddr)))"
+  },
+  {
+   "name": "vgb_pxc_p",
+   "expr": "vecmax(abs(v(cktop)-v(vddr)))"
+  },
+  {
+   "name": "vgs_n7c_p",
+   "expr": "vecmax(abs(v(cktop)-v(n_pc)))"
+  },
+  {
+   "name": "vgd_n7c_p",
+   "expr": "vecmax(abs(v(cktop)-v(x_pc)))"
+  },
+  {
+   "name": "vds_n7c_p",
+   "expr": "vecmax(abs(v(x_pc)-v(n_pc)))"
+  },
+  {
+   "name": "vgb_n7c_p",
+   "expr": "vecmax(abs(v(cktop)-0))"
+  },
+  {
+   "name": "vgs_n8c_p",
+   "expr": "vecmax(abs(v(g_pc)-v(n_pc)))"
+  },
+  {
+   "name": "vgd_n8c_p",
+   "expr": "vecmax(abs(v(g_pc)-v(x_pc)))"
+  },
+  {
+   "name": "vds_n8c_p",
+   "expr": "vecmax(abs(v(x_pc)-v(n_pc)))"
+  },
+  {
+   "name": "vgb_n8c_p",
+   "expr": "vecmax(abs(v(g_pc)-0))"
+  },
+  {
+   "name": "vgs_n6c_p",
+   "expr": "vecmax(abs(v(vddr)-v(y_pc)))"
+  },
+  {
+   "name": "vgd_n6c_p",
+   "expr": "vecmax(abs(v(vddr)-v(g_pc)))"
+  },
+  {
+   "name": "vds_n6c_p",
+   "expr": "vecmax(abs(v(g_pc)-v(y_pc)))"
+  },
+  {
+   "name": "vgb_n6c_p",
+   "expr": "vecmax(abs(v(vddr)-0))"
+  },
+  {
+   "name": "vgs_n5c_p",
+   "expr": "vecmax(abs(v(cktopb)-0))"
+  },
+  {
+   "name": "vgd_n5c_p",
+   "expr": "vecmax(abs(v(cktopb)-v(y_pc)))"
+  },
+  {
+   "name": "vds_n5c_p",
+   "expr": "vecmax(abs(v(y_pc)-0))"
+  },
+  {
+   "name": "vgb_n5c_p",
+   "expr": "vecmax(abs(v(cktopb)-0))"
+  },
+  {
+   "name": "vmax_n_t01",
+   "expr": "vecmax(v(bp_n_t01))"
+  },
+  {
+   "name": "vmin_n_t01",
+   "expr": "vecmin(v(bp_n_t01))"
+  },
+  {
+   "name": "vms_n_t01",
+   "expr": "vecmax(abs(v(g_n)-v(bp_n_t01)))"
+  },
+  {
+   "name": "vmax_n_t02",
+   "expr": "vecmax(v(bp_n_t02))"
+  },
+  {
+   "name": "vmin_n_t02",
+   "expr": "vecmin(v(bp_n_t02))"
+  },
+  {
+   "name": "vms_n_t02",
+   "expr": "vecmax(abs(v(g_n)-v(bp_n_t02)))"
+  },
+  {
+   "name": "vmax_n_t03",
+   "expr": "vecmax(v(bp_n_t03))"
+  },
+  {
+   "name": "vmin_n_t03",
+   "expr": "vecmin(v(bp_n_t03))"
+  },
+  {
+   "name": "vms_n_t03",
+   "expr": "vecmax(abs(v(g_n)-v(bp_n_t03)))"
+  },
+  {
+   "name": "vmax_n_t04",
+   "expr": "vecmax(v(bp_n_t04))"
+  },
+  {
+   "name": "vmin_n_t04",
+   "expr": "vecmin(v(bp_n_t04))"
+  },
+  {
+   "name": "vms_n_t04",
+   "expr": "vecmax(abs(v(g_n)-v(bp_n_t04)))"
+  },
+  {
+   "name": "vmax_n_t05",
+   "expr": "vecmax(v(bp_n_t05))"
+  },
+  {
+   "name": "vmin_n_t05",
+   "expr": "vecmin(v(bp_n_t05))"
+  },
+  {
+   "name": "vms_n_t05",
+   "expr": "vecmax(abs(v(g_n)-v(bp_n_t05)))"
+  },
+  {
+   "name": "vmax_n_t06",
+   "expr": "vecmax(v(bp_n_t06))"
+  },
+  {
+   "name": "vmin_n_t06",
+   "expr": "vecmin(v(bp_n_t06))"
+  },
+  {
+   "name": "vms_n_t06",
+   "expr": "vecmax(abs(v(g_n)-v(bp_n_t06)))"
+  },
+  {
+   "name": "vmax_n_t07",
+   "expr": "vecmax(v(bp_n_t07))"
+  },
+  {
+   "name": "vmin_n_t07",
+   "expr": "vecmin(v(bp_n_t07))"
+  },
+  {
+   "name": "vms_n_t07",
+   "expr": "vecmax(abs(v(g_n)-v(bp_n_t07)))"
+  },
+  {
+   "name": "vmax_n_t08",
+   "expr": "vecmax(v(bp_n_t08))"
+  },
+  {
+   "name": "vmin_n_t08",
+   "expr": "vecmin(v(bp_n_t08))"
+  },
+  {
+   "name": "vms_n_t08",
+   "expr": "vecmax(abs(v(g_n)-v(bp_n_t08)))"
+  },
+  {
+   "name": "vmax_n_t09",
+   "expr": "vecmax(v(bp_n_t09))"
+  },
+  {
+   "name": "vmin_n_t09",
+   "expr": "vecmin(v(bp_n_t09))"
+  },
+  {
+   "name": "vms_n_t09",
+   "expr": "vecmax(abs(v(g_n)-v(bp_n_t09)))"
+  },
+  {
+   "name": "vmax_n_t10",
+   "expr": "vecmax(v(bp_n_t10))"
+  },
+  {
+   "name": "vmin_n_t10",
+   "expr": "vecmin(v(bp_n_t10))"
+  },
+  {
+   "name": "vms_n_t10",
+   "expr": "vecmax(abs(v(g_n)-v(bp_n_t10)))"
+  },
+  {
+   "name": "vmax_n_t11",
+   "expr": "vecmax(v(bp_n_t11))"
+  },
+  {
+   "name": "vmin_n_t11",
+   "expr": "vecmin(v(bp_n_t11))"
+  },
+  {
+   "name": "vms_n_t11",
+   "expr": "vecmax(abs(v(g_n)-v(bp_n_t11)))"
+  },
+  {
+   "name": "vmax_n_t12",
+   "expr": "vecmax(v(bp_n_t12))"
+  },
+  {
+   "name": "vmin_n_t12",
+   "expr": "vecmin(v(bp_n_t12))"
+  },
+  {
+   "name": "vms_n_t12",
+   "expr": "vecmax(abs(v(g_n)-v(bp_n_t12)))"
+  },
+  {
+   "name": "vmax_n_t13",
+   "expr": "vecmax(v(bp_n_t13))"
+  },
+  {
+   "name": "vmin_n_t13",
+   "expr": "vecmin(v(bp_n_t13))"
+  },
+  {
+   "name": "vms_n_t13",
+   "expr": "vecmax(abs(v(g_n)-v(bp_n_t13)))"
+  },
+  {
+   "name": "vmax_n_t14",
+   "expr": "vecmax(v(bp_n_t14))"
+  },
+  {
+   "name": "vmin_n_t14",
+   "expr": "vecmin(v(bp_n_t14))"
+  },
+  {
+   "name": "vms_n_t14",
+   "expr": "vecmax(abs(v(g_n)-v(bp_n_t14)))"
+  },
+  {
+   "name": "vmax_n_t15",
+   "expr": "vecmax(v(bp_n_t15))"
+  },
+  {
+   "name": "vmin_n_t15",
+   "expr": "vecmin(v(bp_n_t15))"
+  },
+  {
+   "name": "vms_n_t15",
+   "expr": "vecmax(abs(v(g_n)-v(bp_n_t15)))"
+  },
+  {
+   "name": "vmax_n_b16",
+   "expr": "vecmax(v(bp_n_b16))"
+  },
+  {
+   "name": "vmin_n_b16",
+   "expr": "vecmin(v(bp_n_b16))"
+  },
+  {
+   "name": "vms_n_b16",
+   "expr": "vecmax(abs(v(g_n)-v(bp_n_b16)))"
+  },
+  {
+   "name": "vmax_n_b8",
+   "expr": "vecmax(v(bp_n_b8))"
+  },
+  {
+   "name": "vmin_n_b8",
+   "expr": "vecmin(v(bp_n_b8))"
+  },
+  {
+   "name": "vms_n_b8",
+   "expr": "vecmax(abs(v(g_n)-v(bp_n_b8)))"
+  },
+  {
+   "name": "vmax_n_b4",
+   "expr": "vecmax(v(bp_n_b4))"
+  },
+  {
+   "name": "vmin_n_b4",
+   "expr": "vecmin(v(bp_n_b4))"
+  },
+  {
+   "name": "vms_n_b4",
+   "expr": "vecmax(abs(v(g_n)-v(bp_n_b4)))"
+  },
+  {
+   "name": "vmax_n_b2",
+   "expr": "vecmax(v(bp_n_b2))"
+  },
+  {
+   "name": "vmin_n_b2",
+   "expr": "vecmin(v(bp_n_b2))"
+  },
+  {
+   "name": "vms_n_b2",
+   "expr": "vecmax(abs(v(g_n)-v(bp_n_b2)))"
+  },
+  {
+   "name": "vmax_n_b1",
+   "expr": "vecmax(v(bp_n_b1))"
+  },
+  {
+   "name": "vmin_n_b1",
+   "expr": "vecmin(v(bp_n_b1))"
+  },
+  {
+   "name": "vms_n_b1",
+   "expr": "vecmax(abs(v(g_n)-v(bp_n_b1)))"
+  },
+  {
+   "name": "vmax_n_dum",
+   "expr": "vecmax(v(bp_n_dum))"
+  },
+  {
+   "name": "vmin_n_dum",
+   "expr": "vecmin(v(bp_n_dum))"
+  },
+  {
+   "name": "vms_n_dum",
+   "expr": "vecmax(abs(v(g_n)-v(bp_n_dum)))"
+  },
+  {
+   "name": "inmax_n",
+   "expr": "vecmax(v(in_n))"
+  },
+  {
+   "name": "inmin_n",
+   "expr": "vecmin(v(in_n))"
+  },
+  {
+   "name": "vmsin_n",
+   "expr": "vecmax(abs(v(g_n)-v(in_n)))"
+  },
+  {
+   "name": "gmax_n",
+   "expr": "vecmax(v(g_n))"
+  },
+  {
+   "name": "vgs_n1_n",
+   "expr": "vecmax(abs(v(ckb)-0))"
+  },
+  {
+   "name": "vgd_n1_n",
+   "expr": "vecmax(abs(v(ckb)-v(n_n)))"
+  },
+  {
+   "name": "vds_n1_n",
+   "expr": "vecmax(abs(v(n_n)-0))"
+  },
+  {
+   "name": "vgb_n1_n",
+   "expr": "vecmax(abs(v(ckb)-0))"
+  },
+  {
+   "name": "vgs_p2_n",
+   "expr": "vecmax(abs(v(g_n)-v(vddr)))"
+  },
+  {
+   "name": "vgd_p2_n",
+   "expr": "vecmax(abs(v(g_n)-v(p_n)))"
+  },
+  {
+   "name": "vds_p2_n",
+   "expr": "vecmax(abs(v(p_n)-v(vddr)))"
+  },
+  {
+   "name": "vgb_p2_n",
+   "expr": "vecmax(abs(v(g_n)-v(p_n)))"
+  },
+  {
+   "name": "vgs_p3_n",
+   "expr": "vecmax(abs(v(x_n)-v(p_n)))"
+  },
+  {
+   "name": "vgd_p3_n",
+   "expr": "vecmax(abs(v(x_n)-v(g_n)))"
+  },
+  {
+   "name": "vds_p3_n",
+   "expr": "vecmax(abs(v(g_n)-v(p_n)))"
+  },
+  {
+   "name": "vgb_p3_n",
+   "expr": "vecmax(abs(v(x_n)-v(p_n)))"
+  },
+  {
+   "name": "vgs_n4_n",
+   "expr": "vecmax(abs(v(g_n)-v(in_n)))"
+  },
+  {
+   "name": "vgd_n4_n",
+   "expr": "vecmax(abs(v(g_n)-v(n_n)))"
+  },
+  {
+   "name": "vds_n4_n",
+   "expr": "vecmax(abs(v(n_n)-v(in_n)))"
+  },
+  {
+   "name": "vgb_n4_n",
+   "expr": "vecmax(abs(v(g_n)-0))"
+  },
+  {
+   "name": "vgs_px_n",
+   "expr": "vecmax(abs(v(ck)-v(vddr)))"
+  },
+  {
+   "name": "vgd_px_n",
+   "expr": "vecmax(abs(v(ck)-v(x_n)))"
+  },
+  {
+   "name": "vds_px_n",
+   "expr": "vecmax(abs(v(x_n)-v(vddr)))"
+  },
+  {
+   "name": "vgb_px_n",
+   "expr": "vecmax(abs(v(ck)-v(vddr)))"
+  },
+  {
+   "name": "vgs_n7_n",
+   "expr": "vecmax(abs(v(ck)-v(n_n)))"
+  },
+  {
+   "name": "vgd_n7_n",
+   "expr": "vecmax(abs(v(ck)-v(x_n)))"
+  },
+  {
+   "name": "vds_n7_n",
+   "expr": "vecmax(abs(v(x_n)-v(n_n)))"
+  },
+  {
+   "name": "vgb_n7_n",
+   "expr": "vecmax(abs(v(ck)-0))"
+  },
+  {
+   "name": "vgs_n8_n",
+   "expr": "vecmax(abs(v(g_n)-v(n_n)))"
+  },
+  {
+   "name": "vgd_n8_n",
+   "expr": "vecmax(abs(v(g_n)-v(x_n)))"
+  },
+  {
+   "name": "vds_n8_n",
+   "expr": "vecmax(abs(v(x_n)-v(n_n)))"
+  },
+  {
+   "name": "vgb_n8_n",
+   "expr": "vecmax(abs(v(g_n)-0))"
+  },
+  {
+   "name": "vgs_n6_n",
+   "expr": "vecmax(abs(v(vddr)-v(y_n)))"
+  },
+  {
+   "name": "vgd_n6_n",
+   "expr": "vecmax(abs(v(vddr)-v(g_n)))"
+  },
+  {
+   "name": "vds_n6_n",
+   "expr": "vecmax(abs(v(g_n)-v(y_n)))"
+  },
+  {
+   "name": "vgb_n6_n",
+   "expr": "vecmax(abs(v(vddr)-0))"
+  },
+  {
+   "name": "vgs_n5_n",
+   "expr": "vecmax(abs(v(ckb)-0))"
+  },
+  {
+   "name": "vgd_n5_n",
+   "expr": "vecmax(abs(v(ckb)-v(y_n)))"
+  },
+  {
+   "name": "vds_n5_n",
+   "expr": "vecmax(abs(v(y_n)-0))"
+  },
+  {
+   "name": "vgb_n5_n",
+   "expr": "vecmax(abs(v(ckb)-0))"
+  },
+  {
+   "name": "vgs_msc_n",
+   "expr": "vecmax(abs(v(g_nc)-v(top_n)))"
+  },
+  {
+   "name": "vgd_msc_n",
+   "expr": "vecmax(abs(v(g_nc)-v(vcmn)))"
+  },
+  {
+   "name": "vds_msc_n",
+   "expr": "vecmax(abs(v(vcmn)-v(top_n)))"
+  },
+  {
+   "name": "vgb_msc_n",
+   "expr": "vecmax(abs(v(g_nc)-0))"
+  },
+  {
+   "name": "vgs_n1c_n",
+   "expr": "vecmax(abs(v(cktopb)-0))"
+  },
+  {
+   "name": "vgd_n1c_n",
+   "expr": "vecmax(abs(v(cktopb)-v(n_nc)))"
+  },
+  {
+   "name": "vds_n1c_n",
+   "expr": "vecmax(abs(v(n_nc)-0))"
+  },
+  {
+   "name": "vgb_n1c_n",
+   "expr": "vecmax(abs(v(cktopb)-0))"
+  },
+  {
+   "name": "vgs_p2c_n",
+   "expr": "vecmax(abs(v(g_nc)-v(vddr)))"
+  },
+  {
+   "name": "vgd_p2c_n",
+   "expr": "vecmax(abs(v(g_nc)-v(p_nc)))"
+  },
+  {
+   "name": "vds_p2c_n",
+   "expr": "vecmax(abs(v(p_nc)-v(vddr)))"
+  },
+  {
+   "name": "vgb_p2c_n",
+   "expr": "vecmax(abs(v(g_nc)-v(p_nc)))"
+  },
+  {
+   "name": "vgs_p3c_n",
+   "expr": "vecmax(abs(v(x_nc)-v(p_nc)))"
+  },
+  {
+   "name": "vgd_p3c_n",
+   "expr": "vecmax(abs(v(x_nc)-v(g_nc)))"
+  },
+  {
+   "name": "vds_p3c_n",
+   "expr": "vecmax(abs(v(g_nc)-v(p_nc)))"
+  },
+  {
+   "name": "vgb_p3c_n",
+   "expr": "vecmax(abs(v(x_nc)-v(p_nc)))"
+  },
+  {
+   "name": "vgs_n4c_n",
+   "expr": "vecmax(abs(v(g_nc)-v(vcmn)))"
+  },
+  {
+   "name": "vgd_n4c_n",
+   "expr": "vecmax(abs(v(g_nc)-v(n_nc)))"
+  },
+  {
+   "name": "vds_n4c_n",
+   "expr": "vecmax(abs(v(n_nc)-v(vcmn)))"
+  },
+  {
+   "name": "vgb_n4c_n",
+   "expr": "vecmax(abs(v(g_nc)-0))"
+  },
+  {
+   "name": "vgs_pxc_n",
+   "expr": "vecmax(abs(v(cktop)-v(vddr)))"
+  },
+  {
+   "name": "vgd_pxc_n",
+   "expr": "vecmax(abs(v(cktop)-v(x_nc)))"
+  },
+  {
+   "name": "vds_pxc_n",
+   "expr": "vecmax(abs(v(x_nc)-v(vddr)))"
+  },
+  {
+   "name": "vgb_pxc_n",
+   "expr": "vecmax(abs(v(cktop)-v(vddr)))"
+  },
+  {
+   "name": "vgs_n7c_n",
+   "expr": "vecmax(abs(v(cktop)-v(n_nc)))"
+  },
+  {
+   "name": "vgd_n7c_n",
+   "expr": "vecmax(abs(v(cktop)-v(x_nc)))"
+  },
+  {
+   "name": "vds_n7c_n",
+   "expr": "vecmax(abs(v(x_nc)-v(n_nc)))"
+  },
+  {
+   "name": "vgb_n7c_n",
+   "expr": "vecmax(abs(v(cktop)-0))"
+  },
+  {
+   "name": "vgs_n8c_n",
+   "expr": "vecmax(abs(v(g_nc)-v(n_nc)))"
+  },
+  {
+   "name": "vgd_n8c_n",
+   "expr": "vecmax(abs(v(g_nc)-v(x_nc)))"
+  },
+  {
+   "name": "vds_n8c_n",
+   "expr": "vecmax(abs(v(x_nc)-v(n_nc)))"
+  },
+  {
+   "name": "vgb_n8c_n",
+   "expr": "vecmax(abs(v(g_nc)-0))"
+  },
+  {
+   "name": "vgs_n6c_n",
+   "expr": "vecmax(abs(v(vddr)-v(y_nc)))"
+  },
+  {
+   "name": "vgd_n6c_n",
+   "expr": "vecmax(abs(v(vddr)-v(g_nc)))"
+  },
+  {
+   "name": "vds_n6c_n",
+   "expr": "vecmax(abs(v(g_nc)-v(y_nc)))"
+  },
+  {
+   "name": "vgb_n6c_n",
+   "expr": "vecmax(abs(v(vddr)-0))"
+  },
+  {
+   "name": "vgs_n5c_n",
+   "expr": "vecmax(abs(v(cktopb)-0))"
+  },
+  {
+   "name": "vgd_n5c_n",
+   "expr": "vecmax(abs(v(cktopb)-v(y_nc)))"
+  },
+  {
+   "name": "vds_n5c_n",
+   "expr": "vecmax(abs(v(y_nc)-0))"
+  },
+  {
+   "name": "vgb_n5c_n",
+   "expr": "vecmax(abs(v(cktopb)-0))"
+  }
+ ],
+ "options": {
+  "timeout_s": 1800,
+  "keep_artifacts": false,
+  "osdi_preload": [
+   "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103.osdi",
+   "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/cap_cmomi.osdi"
+  ],
+  "ngspice_init": [
+   "set num_threads=1",
+   "set numdgt=10",
+   "set measureprec=10"
+  ]
+ },
+ "batch": {
+  "capacity_wait_s": 600,
+  "max_units_per_job": 16
+ }
+}
