@@ -51,6 +51,8 @@ SLOW = 2                    # clock stretch of the settled reference run
 CODES = [1023, 512, 341]
 VON = 0.25                  # V of gate overdrive above which a switch counts as conducting
 SIDES = ("p", "n")
+SENTINEL = 0.5e-9           # after the last IDLE cycle: a known edge on the trial monitors
+TAIL = 2e-9                 # transient past the last IDLE cycle, holding that edge
 
 # name: (VREFP and VREFN source ohm each, VCM source ohm, clock stretch)
 BENCHES = {
@@ -175,6 +177,31 @@ def booster(tag, i, o, c, cb, with_main):
     return lines
 
 
+def in_switch(s, name):
+    """(d, g, s, b) of one element's share of the bootstrapped input switch."""
+    return f"in_{s}", f"g_{s}", f"bp_{s}_{name}", "0"
+
+
+def clamp_switch(s):
+    """(d, g, s, b) of the top-plate clamp, DR-0004's booster main switch."""
+    pins = SS.BOOT["ms"][:4]
+    return tuple(x.format(t=f"{s}c", i="vcmn", o=f"top_{s}", c="cktop", cb="cktopb") for x in pins)
+
+
+def release(name, pins):
+    """B source: gate overdrive to whichever channel terminal is lower (NMOS)."""
+    d, g, src, _ = pins
+    return f"Bov_{name} ov_{name} 0 V=v({g})-min(v({d}),v({src}))"
+
+
+def trial_monitor(end):
+    """The trial gate against 50 % and 20 % of VDD, plus the sentinel edge."""
+    at_s = end + SENTINEL
+    return [f"Vsent sent 0 pwl(0 0 {at_s:.9g} 0 {at_s + EDGE:.9g} 1)",
+            "Btrh trh 0 V=v(trial)+v(vddr)*v(sent)-0.5*v(vddr)",
+            "Btrl trl 0 V=v(trial)+v(vddr)*v(sent)-0.2*v(vddr)"]
+
+
 def side(s):
     """One side: input booster, clamp, and every element's bottom-plate switches."""
     top = f"top_{s}"
@@ -184,7 +211,7 @@ def side(s):
     for name, units in L.ELEMENTS:
         bp, t = f"bp_{s}_{name}", f"{s}_{name}"
         lines += [f"Xc_{t} {bp} {top} cap_cmomi {SS.UNIT} m={units}",
-                  mos(f"in_{t}", f"in_{s}", f"g_{s}", bp, "0", "n", width(W_IN, units)),
+                  mos(f"in_{t}", *in_switch(s, name), "n", width(W_IN, units)),
                   mos(f"pkn_{t}", f"in_{s}", f"en_in_{name}", bp, "0", "n", width(W_PARK_N, units)),
                   mos(f"pkp_{t}", f"in_{s}", f"enb_in_{name}", bp, "vddr", "p",
                       width(W_PARK_P, units)),
@@ -300,11 +327,12 @@ def netlist(name):
     stim, edges = stimulus(stretch)
     end = edges[-1] + TCLK * stretch
     lines += stim
-    lines += ["Btrh trh 0 V=v(trial)-0.5*v(vddr)", "Btrl trl 0 V=v(trial)-0.2*v(vddr)",
-              "Bov_cp ov_cp 0 V=v(g_pc)-v(vcmn)", "Bov_cn ov_cn 0 V=v(g_nc)-v(vcmn)",
-              "Bov_ip ov_ip 0 V=v(g_p)-v(in_p)", "Bov_in ov_in 0 V=v(g_n)-v(in_n)",
-              "Bd d 0 V=v(top_p)-v(top_n)"]
-    return "\n".join(lines) + "\n", edges, end
+    lines += trial_monitor(end)
+    for s in SIDES:
+        lines.append(release(f"c{s}", clamp_switch(s)))
+        lines += [release(f"i{s}_{el}", in_switch(s, el)) for el, _ in L.ELEMENTS]
+    lines.append("Bd d 0 V=v(top_p)-v(top_n)")
+    return "\n".join(lines) + "\n", edges, end + TAIL
 
 
 def at(name, vec, t):
@@ -313,6 +341,12 @@ def at(name, vec, t):
 
 def when(name, vec, level, kind, index):
     return {"name": name, "spice": f".meas tran {name} WHEN v({vec})={level} {kind}={index}"}
+
+
+def terminal_max(pins, quantity):
+    """Largest magnitude of one terminal pair of a device with pins (d, g, s, b)."""
+    va, vb = ("0" if pins[k] == "0" else f"v({pins[k]})" for k in SS.TERMINALS[quantity])
+    return f"vecmax(abs({va}-{vb}))"
 
 
 def measurements(name):
@@ -339,14 +373,19 @@ def measurements(name):
             meas.append(at(f"park_{tag}{c}", "notpark", edges[first + cyc] + frac * TCLK))
     meas.append({"name": "overlap_max", "expr": "vecmax(v(ovl))"})
     # -- trial gate: exactly one high pulse per conversion ---------------------
-    last = 2 * len(conversions())
+    # A rise and a fall per conversion, then the sentinel. An extra crossing
+    # anywhere before the sentinel moves a later one out of its window.
     for tag, vec in (("hi", "trh"), ("lo", "trl")):
-        meas.append(when(f"trial_last_{tag}", vec, 0, "CROSS", last))
+        meas += [when(f"trial_{tag}{k}", vec, 0, "CROSS", k)
+                 for k in range(1, 2 * len(conversions()) + 2)]
     # -- clock sequence and break-before-make separations ----------------------
     for c in range(1, len(conversions())):
+        td = edges[c * CYCLES + SAMPLE_CYCLES]    # sample_en falls TCQ after this
         for s in SIDES:
-            meas += [when(f"tclamp_{s}{c}", f"ov_c{s}", VON, "FALL", c + 1),
-                     when(f"tinput_{s}{c}", f"ov_i{s}", VON, "FALL", c + 1)]
+            for name, vec in [(f"tclamp_{s}{c}", f"ov_c{s}")] + [
+                    (f"tinput_{s}_{el}_{c}", f"ov_i{s}_{el}") for el, _ in L.ELEMENTS]:
+                meas.append({"name": name, "spice":
+                             f".meas tran {name} WHEN v({vec})={VON} FALL=1 TD={td:.9g}"})
     edge = edges[CYCLES + SAMPLE_CYCLES]          # conversion 1, first trial edge
     for el in ("t01", "t15", "b1"):
         for s in SIDES:
@@ -365,12 +404,9 @@ def measurements(name):
         for el, _ in L.ELEMENTS:
             bp = f"v(bp_{s}_{el})"
             meas += [{"name": f"vmax_{s}_{el}", "expr": f"vecmax({bp})"},
-                     {"name": f"vmin_{s}_{el}", "expr": f"vecmin({bp})"},
-                     {"name": f"vms_{s}_{el}", "expr": f"vecmax(abs(v(g_{s})-{bp}))"}]
-        meas += [{"name": f"inmax_{s}", "expr": f"vecmax(v(in_{s}))"},
-                 {"name": f"inmin_{s}", "expr": f"vecmin(v(in_{s}))"},
-                 {"name": f"vmsin_{s}", "expr": f"vecmax(abs(v(g_{s})-v(in_{s})))"},
-                 {"name": f"gmax_{s}", "expr": f"vecmax(v(g_{s}))"}]
+                     {"name": f"vmin_{s}_{el}", "expr": f"vecmin({bp})"}]
+            meas += [{"name": f"sw_{q}_{s}_{el}", "expr": terminal_max(in_switch(s, el), q)}
+                     for q in SS.TERMINALS]
         boosters = {"": (s, f"in_{s}", "unused", "ck", "ckb"),
                     "c": (f"{s}c", "vcmn", f"top_{s}", "cktop", "cktopb")}
         for which, (t, i, o, c, cb) in boosters.items():
@@ -378,9 +414,8 @@ def measurements(name):
                 if dev == "ms" and not which:
                     continue
                 nodes = [x.format(t=t, i=i, o=o, c=c, cb=cb) for x in spec[:4]]
-                for q, (x, y) in SS.TERMINALS.items():
-                    va, vb = (("0" if nodes[k] == "0" else f"v({nodes[k]})") for k in (x, y))
-                    meas.append({"name": f"{q}_{dev}{which}_{s}", "expr": f"vecmax(abs({va}-{vb}))"})
+                for q in SS.TERMINALS:
+                    meas.append({"name": f"{q}_{dev}{which}_{s}", "expr": terminal_max(nodes, q)})
     return meas
 
 

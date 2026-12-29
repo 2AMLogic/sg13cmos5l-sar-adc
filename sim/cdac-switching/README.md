@@ -14,6 +14,7 @@ the benches may still need convergence work. The probe misses the timing
 (cd sim/cdac-switching && PDK_ROOT=... python3 probe.py /tmp/probe)   # one corner
 python3 sim/cdac-switching/make_testbench.py     # testbench/*.spice, *.request.json
 python3 sim/cdac-switching/test_decode.py        # decode only; no PDK, needs numpy
+python3 sim/cdac-switching/test_grade.py         # grader and monitor controls; no PDK
 cd sim/cdac-switching/testbench
 klt sim --batch-set *.request.json --backend batch \
     --wait-for-capacity 600 --capacity-retries 3 --portable-paths -o ../_build/grid
@@ -28,6 +29,13 @@ python3 ../grade.py ../records/<id> --write      # records/<id>/record.md
 | `testbench/core.spice` | the generated circuit, both sides |
 | `testbench/<bench>.spice` | stimulus and source resistances; includes `core.spice` |
 | `grade.py` | reports to record |
+
+`grade.py` drops a corner that `klt sim` did not pass or that lacks a finite
+value, and reports no settling error where the `slow` run does not sit at the
+intended plate levels (within 0.5 LSB + 1 %, with the decision's sign). The
+trial gate is checked edge by edge; a sentinel edge after the last IDLE cycle
+exposes any extra pulse. The input switch and clamp count as off only when the
+gate is off to both channel terminals.
 
 | Bench | VREFP, VREFN source (ohm each) | VCM source (ohm) | Clock |
 |---|---|---|---|

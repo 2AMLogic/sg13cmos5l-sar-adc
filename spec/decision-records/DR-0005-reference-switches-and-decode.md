@@ -104,7 +104,7 @@ The checked-in circuit (waveforms to 55 ns, so the first three trials):
 
 | Quantity | Result |
 |---|---|
-| clamp off to input switch off | 1.12 ns (DR-0004 assumed 0.3 ns) |
+| clamp off to input switch off (probe: clamp gate to `VCM`, input gate to input only) | 1.12 ns (DR-0004 assumed 0.3 ns) |
 | clock edge to `VCM` switch gates on, first trial | 2.8 ns |
 | clock edge to `VREF` switch gates on, second trial | 1.4 ns |
 | error at the strobe, trial 1 / 2 / 3, strobe `a` | 0.30 / 2.65 / 0.68 LSB |
@@ -113,6 +113,11 @@ The checked-in circuit (waveforms to 55 ns, so the first three trials):
 So this circuit **does not meet** DR-0002's schedule at the one corner tried,
 and is recorded as a starting point, not as a solution. Its clamp-to-input lag
 is also not DR-0004's 0.3 ns.
+
+An independent run of the probe in review of the pull request (same point,
+ngspice 47) gave 2.67 LSB at trial 2 and 1.11 ns of lag, but 0.03 LSB at trial 1
+against 0.30 LSB above. The two are on opposite sides of the 0.1 LSB band, so
+the probe does not resolve errors of that size.
 
 A second sizing (two- and four-stage delay cells at 0.35 and 0.3 um; widths
 300 / 100 / 50 um) was tried once. ngspice aborted at 15.3 ns with "timestep too

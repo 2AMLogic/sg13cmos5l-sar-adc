@@ -35,6 +35,7 @@ def deck(work):
     (work / "core.spice").write_text(core + "\n")
     title, rest = text.split("\n", 1)
     rest = rest.replace("reltol=5e-4", "reltol=2e-3")
+    rest = "".join(line for line in rest.splitlines(True) if not line.startswith("Bov_"))
     rest = re.sub(r"Vsrc_p src_p 0 pwl\([^)]*\)", "Vsrc_p src_p 0 0.99902", rest)
     rest = re.sub(r"Vsrc_n src_n 0 pwl\([^)]*\)", "Vsrc_n src_n 0 0.00098", rest)
     control = ["set filetype=ascii", "set num_threads=1", f"stop when time > {STOPS[0]}n",

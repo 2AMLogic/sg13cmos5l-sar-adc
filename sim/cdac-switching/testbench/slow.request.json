@@ -73,7 +73,7 @@
  },
  "analysis": {
   "kind": "tran",
-  "args": "200p 8.08e-07 0 200p"
+  "args": "200p 8.1e-07 0 200p"
  },
  "measurements": [
   {

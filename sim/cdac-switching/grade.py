@@ -5,7 +5,9 @@
 
 <record-dir> holds <bench>.report.json.gz for every bench in make_testbench.py.
 With --write, writes <record-dir>/record.md (else prints it). A corner that did
-not simulate, or lacks a measurement, is listed; it is never dropped.
+not pass in `klt sim`, or lacks a finite measurement, is listed and left out of
+every aggregate. A settled reference that does not sit at the intended plate
+levels is listed too, and no settling error is reported against it.
 """
 
 import gzip
@@ -28,6 +30,9 @@ VMAX = 1.65
 TRIGGER_SLACK = 3e-9
 GRID = 45
 FAST = [n for n in mt.BENCHES if n != "slow"]
+# Settled reference against the ideal plate levels: half an LSB is the margin of
+# a bin-centre input; the relative part allows gain change with signal size.
+BASE_LSB, BASE_REL = 0.5, 0.01
 CONVS = range(1, len(mt.conversions()))
 
 
@@ -38,12 +43,12 @@ def load(directory, bench):
     good, bad = {}, []
     for corner in report["corners"]:
         values = {m["name"]: m["value"] for m in corner.get("measurements", [])
-                  if m.get("value") is not None}
+                  if isinstance(m.get("value"), (int, float)) and math.isfinite(m["value"])}
         missing = sorted(names - set(values))
-        if missing:
+        if corner["status"] != "pass" or missing:
             bad.append(f"{corner['corner_id']}: status {corner['status']}, {len(missing)} "
-                       f"measurements missing ({', '.join(missing[:4])})")
-        if not missing:
+                       f"measurements missing or not finite ({', '.join(missing[:4])})")
+        else:
             good[corner["corner_id"]] = values
     if len(report["corners"]) != GRID:
         bad.append(f"report holds {len(report['corners'])} corners, expected {GRID}")
@@ -53,6 +58,23 @@ def load(directory, bench):
 def gain(slow):
     """Sample-to-comparator attenuation, from the full-scale code's MSB trial."""
     return abs(slow["c1_t0_s"] / mt.vdiff(mt.conversions()[1]))
+
+
+def baseline_fault(slow):
+    """Why the settled run is no reference, or None. Checks every trial's sign
+    (the decision) and level against the ideal plate levels of the trial word."""
+    g = gain(slow)
+    if not g > 0:
+        return "no sample-to-comparator gain"
+    for c in CONVS:
+        code = mt.conversions()[c]
+        for j, word in enumerate(mt.trial_words(code)[0]):
+            want = word - code - 0.5                 # LSB, top_p - top_n
+            got = slow[f"c{c}_t{j}_s"] / g / LSB
+            if (got > 0) != (want > 0) or abs(got - want) > BASE_LSB + BASE_REL * abs(want):
+                return (f"code {code} trial {j + 1} settled at {got:+.2f} LSB, "
+                        f"expected {want:+.2f} LSB")
+    return None
 
 
 def errors(fast, slow, strobe):
@@ -75,19 +97,33 @@ def rms(values):
 def switching(fast):
     """Checks of one fast-bench corner that need no reference run."""
     edges = mt.netlist("ref0")[1]
-    first = len(mt.conversions()) - 1
-    # last trial gate falls at the DONE edge of the last conversion
-    expected = edges[first * mt.CYCLES + mt.CYCLES - 2] + mt.TCQ
-    lags = [fast[f"tinput_{s}{c}"] - fast[f"tclamp_{s}{c}"] for s in mt.SIDES for c in CONVS]
+    count = len(mt.conversions())
+    # trial gate: rise after the first trial edge, fall after the DONE edge
+    windows = []
+    for c in range(count):
+        for edge in (c * mt.CYCLES + mt.SAMPLE_CYCLES, c * mt.CYCLES + mt.CYCLES - 2):
+            expected = edges[edge] + mt.TCQ
+            windows.append((expected - 0.5e-9, expected + TRIGGER_SLACK))
+    sentinel = edges[-1] + mt.TCLK + mt.SENTINEL
+    windows.append((sentinel - 0.05e-9, sentinel + mt.EDGE + 0.05e-9))
+    lags, limit = [], {}
+    for s in mt.SIDES:
+        for c in CONVS:
+            # the side's input switch is off when its last plate has released
+            off, el = max((fast[f"tinput_{s}_{el}_{c}"], el) for el, _ in L.ELEMENTS)
+            lag = off - fast[f"tclamp_{s}{c}"]
+            lags.append(lag)
+            if lag > limit.get(s, (-math.inf,))[0]:
+                limit[s] = (lag, el)
     gaps = [fast[f"on_cm_{s}_{e}"] - fast[f"off_in_{s}_{e}"]
             for s in mt.SIDES for e in ("t01", "t15", "b1")]
     park = [fast[k] for k in fast if k.startswith("park_")]
     return {
         "overlap": fast["overlap_max"],
         "park": max(park),
-        "trial_ok": all(-0.5e-9 < fast[f"trial_last_{t}"] - expected < TRIGGER_SLACK
-                        for t in ("hi", "lo")),
-        "lag_min": min(lags), "lag_max": max(lags),
+        "trial_ok": all(low < fast[f"trial_{t}{k}"] < high
+                        for t in ("hi", "lo") for k, (low, high) in enumerate(windows, start=1)),
+        "lag_min": min(lags), "lag_max": max(lags), "limit": limit,
         "gap_min": min(gaps),
     }
 
@@ -107,10 +143,9 @@ def voltages(fast, vdd):
             note("plate below ground", -lo, f"{s} {el}")
             # VCM/reference/park devices: gates 0..VDD, bulks 0 or VDD
             note("logic-driven switch, any terminal pair", max(hi, vdd) - min(lo, 0), f"{s} {el}")
-            note("input switch VGD", fast[f"vms_{s}_{el}"], f"{s} {el}")
-            note("input switch VDS", max(hi - fast[f"inmin_{s}"], fast[f"inmax_{s}"] - lo), f"{s} {el}")
-        note("input switch VGS", fast[f"vmsin_{s}"], s)
-        note("input switch VGB (terminal)", fast[f"gmax_{s}"], s)
+            for q in mt.SS.TERMINALS:
+                suffix = " (terminal)" if q == "vgb" else ""
+                note(f"input switch {q.upper()}{suffix}", fast[f"sw_{q}_{s}_{el}"], f"{s} {el}")
     for key, value in fast.items():
         quantity, _, device = key.partition("_")
         if quantity in mt.SS.TERMINALS:
@@ -156,7 +191,12 @@ def render(directory):
     out("Points that failed or lack a measurement: " + ("none." if not failures else ""))
     text.extend(f"- {line}" for line in failures)
 
-    slow = data["slow"][1]
+    faults = {c: baseline_fault(v) for c, v in data["slow"][1].items()}
+    slow = {c: v for c, v in data["slow"][1].items() if not faults[c]}
+    out("")
+    out("Invalid settled references (no settling error reported at these points): "
+        + ("none." if len(slow) == len(faults) else ""))
+    text.extend(f"- {c}: {why}" for c, why in faults.items() if why)
     out("")
     out("## Settling at the comparator strobe")
     out("")
@@ -231,22 +271,25 @@ def render(directory):
         "paths conducting at once, over the whole transient. `parked` = plates that are not "
         "on the input alone at reset, mid sample window, DONE or IDLE (must be 0). `trial` = "
         "the gate made exactly the expected number of crossings at 20 % and 50 % of VDD. "
-        "`lag` = input switch off minus clamp off. `gap` = VCM switch on minus input path "
+        "`lag` = input switch off minus clamp off, each off when the overdrive to both "
+        "channel terminals is below that threshold; `limiting plate` = the last input "
+        "device to release on each side, at its largest lag. `gap` = VCM switch on minus input path "
         "off, at the first trial edge.")
     out("")
     out("| Bench | overlap (max) | parked violations (max) | trial gate glitch-free | lag min (ps) "
-        "| lag max (ps) | gap min (ps) |")
-    out("|---|---|---|---|---|---|---|")
+        "| lag max (ps) | limiting plate P / N | gap min (ps) |")
+    out("|---|---|---|---|---|---|---|---|")
     for name in FAST:
         rows = {c: switching(v) for c, v in data[name][1].items()}
         if not rows:
-            out(f"| {name} | no complete point | | | | | |")
+            out(f"| {name} | no complete point | | | | | | |")
             continue
         ok = sum(r["trial_ok"] for r in rows.values())
+        plates = " / ".join(max(r["limit"][s] for r in rows.values())[1] for s in mt.SIDES)
         out(f"| {name} | {max(r['overlap'] for r in rows.values()):.0f} "
             f"| {max(r['park'] for r in rows.values()):.2f} | {ok} / {len(rows)} "
             f"| {min(r['lag_min'] for r in rows.values()) * 1e12:.0f} "
-            f"| {max(r['lag_max'] for r in rows.values()) * 1e12:.0f} "
+            f"| {max(r['lag_max'] for r in rows.values()) * 1e12:.0f} | {plates} "
             f"| {min(r['gap_min'] for r in rows.values()) * 1e12:.0f} |")
     rows = {c: switching(v) for c, v in data["ref0"][1].items()}
     if rows:
