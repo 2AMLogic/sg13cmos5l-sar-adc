@@ -5,16 +5,15 @@
 
 tt, 27 C, 1.2 V, ideal reference sources, the first conversion, whose
 trial words are those of code 512 (a first decision, then groups returning to
-VCM) with a full-scale differential input held from t = 0. The circuit is make_testbench's `core.spice` without the
-checker sources (Bon_, Bcnt_, Bovl, Bpark), with a looser reltol, so that it
-finishes on one core. The waveforms are written in stages, so a run that is cut
-short still grades the trials it reached. Each trial's error at the strobe is
-against the same node just before the next controller edge.
+VCM) with a near-full-scale differential input held from t = 0. The circuit
+uses make_testbench's `core.spice` without the checker sources and a looser
+reltol. The waveforms are written in stages, so a run that is cut short still
+grades the trials it reached. The reference sample is taken 0.15 ns after
+the next clock edge, before the delayed controller output changes.
 """
 
 import os
 import pathlib
-import re
 import subprocess
 import sys
 
@@ -28,16 +27,9 @@ SAMPLE_END = 33.25e-9    # sample_en falls: edge 4 plus the controller delay
 
 def deck(work):
     pdk = pathlib.Path(os.environ["PDK_ROOT"]) / "ihp-sg13cmos5l/libs.tech/ngspice"
-    mt.CODES = [1023]
-    text, edges, _ = mt.netlist("ref0")
-    core = "\n".join(line for line in mt.core().splitlines()
-                     if not re.match(r"B(on|cnt|ovl|park)", line))
-    (work / "core.spice").write_text(core + "\n")
+    text, edges, _ = mt.netlist("ref0", probe=True, reltol="2e-3")
+    (work / "core.spice").write_text(mt.core(monitors=False))
     title, rest = text.split("\n", 1)
-    rest = rest.replace("reltol=5e-4", "reltol=2e-3")
-    rest = "".join(line for line in rest.splitlines(True) if not line.startswith("Bov_"))
-    rest = re.sub(r"Vsrc_p src_p 0 pwl\([^)]*\)", "Vsrc_p src_p 0 0.99902", rest)
-    rest = re.sub(r"Vsrc_n src_n 0 pwl\([^)]*\)", "Vsrc_n src_n 0 0.00098", rest)
     control = ["set filetype=ascii", "set num_threads=1", f"stop when time > {STOPS[0]}n",
                f"tran 200p {STOPS[-1] + 4}n 0 200p"]
     for i, stop in enumerate(STOPS):
@@ -98,7 +90,7 @@ def report(points, edges):
     gain = None
     for trial in range(1, mt.L.N + 1):
         edge = edges[mt.SAMPLE_CYCLES + trial - 1]
-        settled_at = edge + mt.TCLK + 0.15e-9
+        settled_at = edge + mt.TCLK + mt.PROBE_REFERENCE_OFFSET
         settled = at(points, "v(d)", settled_at)
         if settled is None:
             break

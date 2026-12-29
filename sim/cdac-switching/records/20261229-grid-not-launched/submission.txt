@@ -1,0 +1,16 @@
+PVT grid submission of 2026-12-29 (klt sim --batch-set, 5 benches x 45 points, 10 fleet jobs,
+submitted about 18:15 UTC, stopped about 19:11 UTC). No job launched, so there are no results.
+Refusals reported by the fleet, counted over the client log:
+      6 [batch_concurrency_cap] (limit instance_cap)
+     11 [batch_no_capacity] (limit shared_vcpu_budget)
+All ten job ids were cancelled:
+klt-sim-2c6df99eee55
+klt-sim-7c9731e71ccf
+klt-sim-7ee7bdfb7451
+klt-sim-81eee8bfe614
+klt-sim-bb9e1f3ee90a
+klt-sim-c0d6eddbd661
+klt-sim-d7e6f881cc1e
+klt-sim-e57189f4c875
+klt-sim-f19532162fc4
+klt-sim-fdb23e30816d

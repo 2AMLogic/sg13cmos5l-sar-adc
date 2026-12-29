@@ -79,11 +79,14 @@ def build():
     hold = g.and_("trial_q", g.not_("dac0"))
     g.add("dffr", [g.or_("sample_en", hold), "clk", "rst_n"], "trial_q")
     g.add("dly_short", ["ck"], "ck_d")
-    g.add("nor3", [g.not_("trial_q"), "ck", "ck_d"], "trial", size=4)
+    # Three tapered stages: `trial` and `park` each drive about forty gate inputs.
+    early = g.add("nor3", [g.not_("trial_q"), "ck", "ck_d"], size=2)
+    g.not_(g.not_(early, size=4), "trial", size=16)
     # Outside the trials and the sample window (DONE, IDLE, reset) the plates
     # are parked on the input and the top plates on VCM. `trial_q` and `ck` in
     # this term keep it off across the sample-to-trial edge.
-    g.add("nor3", [g.or_("trial_q", "sample_en"), "ck", "ck_d"], "park", size=4)
+    early = g.add("nor3", [g.or_("trial_q", "sample_en"), "ck", "ck_d"], size=2)
+    g.not_(g.not_(early, size=4), "park", size=16)
     # -- decided flags: dec[i] is high when any of dac[i-1:0] is set ------------
     dec = {1: "dac0"}
     dec[2] = g.or_("dac1", "dac0")
@@ -115,7 +118,8 @@ def build():
             want = {"hi": g.and_(on, sign[name]),
                     "lo": g.and_(on, g.not_(sign[name])),
                     "cm": g.and_("trial", g.not_(select[name]))}
-        size = max(1, units // 4)
+        # gate inverter about as large as the switches it drives, not larger
+        size = max(1, units // 8)
         for x in want:
             others = [f"fb_{y}_{name}" for y in want if y != x]
             gate = f"en_{x}_{name}"
