@@ -1,0 +1,208 @@
+{
+ "netlist": "settle_boot.spice",
+ "engine": "ngspice",
+ "models": {
+  "pdk": "ihp-sg13cmos5l",
+  "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+ },
+ "corners": {
+  "process": [
+   {
+    "name": "tt",
+    "sections": [
+     "mos_tt",
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     }
+    ]
+   },
+   {
+    "name": "ff",
+    "sections": [
+     "mos_ff",
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     }
+    ]
+   },
+   {
+    "name": "ss",
+    "sections": [
+     "mos_ss",
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     }
+    ]
+   },
+   {
+    "name": "fs",
+    "sections": [
+     "mos_fs",
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     }
+    ]
+   },
+   {
+    "name": "sf",
+    "sections": [
+     "mos_sf",
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     }
+    ]
+   }
+  ],
+  "temperature_c": [
+   -40,
+   27,
+   125
+  ],
+  "supply_v": {
+   "vdd": [
+    1.08,
+    1.2,
+    1.32
+   ]
+  }
+ },
+ "analysis": {
+  "kind": "tran",
+  "args": "200p 5e-07 0 200p"
+ },
+ "measurements": [
+  {
+   "name": "nom_pfs_step",
+   "spice": ".meas tran nom_pfs_step FIND v(d_nom) AT=1.42e-07"
+  },
+  {
+   "name": "nom_pfs_ref",
+   "spice": ".meas tran nom_pfs_ref FIND v(d_nom) AT=2.42e-07"
+  },
+  {
+   "name": "nom_nfs_step",
+   "spice": ".meas tran nom_nfs_step FIND v(d_nom) AT=3.42e-07"
+  },
+  {
+   "name": "nom_nfs_ref",
+   "spice": ".meas tran nom_nfs_ref FIND v(d_nom) AT=4.42e-07"
+  },
+  {
+   "name": "clo_pfs_step",
+   "spice": ".meas tran clo_pfs_step FIND v(d_clo) AT=1.42e-07"
+  },
+  {
+   "name": "clo_pfs_ref",
+   "spice": ".meas tran clo_pfs_ref FIND v(d_clo) AT=2.42e-07"
+  },
+  {
+   "name": "clo_nfs_step",
+   "spice": ".meas tran clo_nfs_step FIND v(d_clo) AT=3.42e-07"
+  },
+  {
+   "name": "clo_nfs_ref",
+   "spice": ".meas tran clo_nfs_ref FIND v(d_clo) AT=4.42e-07"
+  },
+  {
+   "name": "chi_pfs_step",
+   "spice": ".meas tran chi_pfs_step FIND v(d_chi) AT=1.42e-07"
+  },
+  {
+   "name": "chi_pfs_ref",
+   "spice": ".meas tran chi_pfs_ref FIND v(d_chi) AT=2.42e-07"
+  },
+  {
+   "name": "chi_nfs_step",
+   "spice": ".meas tran chi_nfs_step FIND v(d_chi) AT=3.42e-07"
+  },
+  {
+   "name": "chi_nfs_ref",
+   "spice": ".meas tran chi_nfs_ref FIND v(d_chi) AT=4.42e-07"
+  },
+  {
+   "name": "r200_pfs_step",
+   "spice": ".meas tran r200_pfs_step FIND v(d_r200) AT=1.42e-07"
+  },
+  {
+   "name": "r200_pfs_ref",
+   "spice": ".meas tran r200_pfs_ref FIND v(d_r200) AT=2.42e-07"
+  },
+  {
+   "name": "r200_nfs_step",
+   "spice": ".meas tran r200_nfs_step FIND v(d_r200) AT=3.42e-07"
+  },
+  {
+   "name": "r200_nfs_ref",
+   "spice": ".meas tran r200_nfs_ref FIND v(d_r200) AT=4.42e-07"
+  },
+  {
+   "name": "r250_pfs_step",
+   "spice": ".meas tran r250_pfs_step FIND v(d_r250) AT=1.42e-07"
+  },
+  {
+   "name": "r250_pfs_ref",
+   "spice": ".meas tran r250_pfs_ref FIND v(d_r250) AT=2.42e-07"
+  },
+  {
+   "name": "r250_nfs_step",
+   "spice": ".meas tran r250_nfs_step FIND v(d_r250) AT=3.42e-07"
+  },
+  {
+   "name": "r250_nfs_ref",
+   "spice": ".meas tran r250_nfs_ref FIND v(d_r250) AT=4.42e-07"
+  },
+  {
+   "name": "r300_pfs_step",
+   "spice": ".meas tran r300_pfs_step FIND v(d_r300) AT=1.42e-07"
+  },
+  {
+   "name": "r300_pfs_ref",
+   "spice": ".meas tran r300_pfs_ref FIND v(d_r300) AT=2.42e-07"
+  },
+  {
+   "name": "r300_nfs_step",
+   "spice": ".meas tran r300_nfs_step FIND v(d_r300) AT=3.42e-07"
+  },
+  {
+   "name": "r300_nfs_ref",
+   "spice": ".meas tran r300_nfs_ref FIND v(d_r300) AT=4.42e-07"
+  },
+  {
+   "name": "r400_pfs_step",
+   "spice": ".meas tran r400_pfs_step FIND v(d_r400) AT=1.42e-07"
+  },
+  {
+   "name": "r400_pfs_ref",
+   "spice": ".meas tran r400_pfs_ref FIND v(d_r400) AT=2.42e-07"
+  },
+  {
+   "name": "r400_nfs_step",
+   "spice": ".meas tran r400_nfs_step FIND v(d_r400) AT=3.42e-07"
+  },
+  {
+   "name": "r400_nfs_ref",
+   "spice": ".meas tran r400_nfs_ref FIND v(d_r400) AT=4.42e-07"
+  }
+ ],
+ "options": {
+  "timeout_s": 600,
+  "keep_artifacts": false,
+  "osdi_preload": [
+   "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103.osdi",
+   "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/cap_cmomi.osdi"
+  ],
+  "ngspice_init": [
+   "set num_threads=1",
+   "set numdgt=10",
+   "set measureprec=10"
+  ]
+ },
+ "batch": {
+  "capacity_wait_s": 600
+ }
+}
