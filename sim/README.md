@@ -3,6 +3,8 @@
 Testbenches and PVT corner results (ngspice). `harness/` runs them (see
 [harness/README.md](harness/README.md)). So far there is one bench,
 `smoke-pdk`, which proves the wiring to the PDK and says nothing about the ADC.
+[`sampling-switch`](sampling-switch/README.md) is the input sampling front end,
+run through `klt sim` on the batch fleet.
 
 ## PDK pin
 
