@@ -14,6 +14,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -94,6 +95,30 @@ class FakePdkTest(unittest.TestCase):
         results, record = self.record()
         self.assertEqual(results[0].status, "ok", results[0].message)
         self.assertNotEqual(record["status"], "error")
+
+    def test_parallel_grid_keeps_input_order_when_second_point_finishes_first(self):
+        points = build_grid([CORNERS["tt"], CORNERS["ff"]], [27.0], [1.2])
+        first, second = points
+        second_reported = threading.Event()
+        reported = []
+
+        def run_point(tb, pdk, point, workdir, **kwargs):
+            if point == first:
+                self.assertTrue(second_reported.wait(timeout=5), "second point was not reported")
+            return runner.PointResult(point, "failed" if point == second else "ok")
+
+        def on_result(result):
+            reported.append(result)
+            if result.point == second:
+                second_reported.set()
+
+        with mock.patch.object(runner, "run_point", side_effect=run_point):
+            results = runner.run_grid(load(SMOKE), find_pdk(), points, self.tmp,
+                                      jobs=2, on_result=on_result)
+
+        self.assertEqual([r.point for r in reported], [second, first])
+        self.assertEqual([r.point for r in results], points)
+        self.assertEqual([r.status for r in results], ["ok", "failed"])
 
     def test_dropped_device_fails_despite_zero_exit_and_full_output(self):
         os.environ["FAKE_DIAGNOSTIC"] = DROPPED
