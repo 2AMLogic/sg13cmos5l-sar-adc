@@ -5,6 +5,7 @@ waveform control needs ngspice and is skipped without it.
 """
 
 import gzip
+import hashlib
 import importlib.util
 import json
 import pathlib
@@ -28,6 +29,12 @@ def ideal_slow(gain=0.85):
             for j, word in enumerate(mt.trial_words(mt.conversions()[c])[0])}
 
 
+def identified(bench, circuit="c0"):
+    """The environment block `klt sim` writes for a bench deck and its include."""
+    deck = hashlib.sha256(mt.netlist(bench)[0].encode()).hexdigest()
+    return {"netlist_closure": [{"sha256": deck}, {"sha256": circuit}]}
+
+
 class FailedCorners(unittest.TestCase):
     def load(self, last_status="pass", last_value=1.0):
         names = [m["name"] for m in mt.measurements("ref0")]
@@ -38,7 +45,7 @@ class FailedCorners(unittest.TestCase):
         corners[-1]["measurements"][0]["value"] = last_value
         with tempfile.TemporaryDirectory() as tmp:
             with gzip.open(pathlib.Path(tmp) / "ref0.report.json.gz", "wt") as handle:
-                json.dump({"corners": corners}, handle)
+                json.dump({"corners": corners, "environment": identified("ref0")}, handle)
             return grade.load(pathlib.Path(tmp), "ref0")
 
     def test_all_passing(self):
@@ -51,6 +58,23 @@ class FailedCorners(unittest.TestCase):
             _, good, bad = self.load(**kwargs)
             self.assertNotIn(f"c{grade.GRID - 1}", good, kwargs)
             self.assertEqual((len(good), len(bad)), (grade.GRID - 1, 1), kwargs)
+
+
+class Identity(unittest.TestCase):
+    def test_report_of_another_bench_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "not made with the drive deck"):
+            grade.circuit_of({"environment": identified("ref0")}, "drive")
+        with self.assertRaisesRegex(ValueError, "does not identify"):
+            grade.circuit_of({"environment": {}}, "drive")
+        self.assertEqual(grade.circuit_of({"environment": identified("drive")}, "drive"), "c0")
+
+    def test_benches_of_different_circuits_are_not_combined(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for bench, circuit in (("slow", "c0"), ("ref0", "c1")):
+                with gzip.open(pathlib.Path(tmp) / f"{bench}.report.json.gz", "wt") as handle:
+                    json.dump({"corners": [], "environment": identified(bench, circuit)}, handle)
+            with self.assertRaisesRegex(ValueError, "different circuits"):
+                grade.render(pathlib.Path(tmp))
 
 
 class Baseline(unittest.TestCase):

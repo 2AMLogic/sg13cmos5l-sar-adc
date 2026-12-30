@@ -12,6 +12,7 @@ levels is listed too, and no settling error is reported against it.
 """
 
 import gzip
+import hashlib
 import importlib.util
 import json
 import math
@@ -38,23 +39,47 @@ BASE_LSB, BASE_REL = 0.5, 0.01
 CONVS = range(1, len(mt.conversions()))
 
 
+def circuit_of(report, bench):
+    """Hash of the circuit a report's `bench` deck included. Raises unless the
+    report was made with that bench's own deck (source resistances and clock),
+    so a file name alone never assigns a source condition."""
+    closure = report.get("environment", {}).get("netlist_closure") or []
+    if len(closure) != 2:
+        raise ValueError(f"{bench}: report does not identify its deck and included circuit")
+    deck, circuit = (entry.get("sha256") for entry in closure)
+    if deck != hashlib.sha256(mt.netlist(bench)[0].encode()).hexdigest():
+        raise ValueError(f"{bench}: report was not made with the {bench} deck (sha256 {deck})")
+    if not circuit:
+        raise ValueError(f"{bench}: report does not identify its included circuit")
+    return circuit
+
+
 def load(directory, bench):
     with gzip.open(directory / f"{bench}.report.json.gz", "rt") as handle:
         report = json.load(handle)
+    circuit_of(report, bench)
     names = {m["name"] for m in mt.measurements(bench)}
     good, bad = {}, []
     for corner in report["corners"]:
-        values = {m["name"]: m["value"] for m in corner.get("measurements", [])
-                  if isinstance(m.get("value"), (int, float)) and math.isfinite(m["value"])}
-        missing = sorted(names - set(values))
-        if corner["status"] != "pass" or missing:
-            bad.append(f"{corner['corner_id']}: status {corner['status']}, {len(missing)} "
-                       f"measurements missing or not finite ({', '.join(missing[:4])})")
+        values, fault = corner_values(corner, names)
+        if fault:
+            bad.append(f"{corner['corner_id']}: {fault}")
         else:
             good[corner["corner_id"]] = values
     if len(report["corners"]) != GRID:
         bad.append(f"report holds {len(report['corners'])} corners, expected {GRID}")
     return report, good, bad
+
+
+def corner_values(corner, names):
+    """(finite measurements, why the corner is unusable or None)."""
+    values = {m["name"]: m["value"] for m in corner.get("measurements", [])
+              if isinstance(m.get("value"), (int, float)) and math.isfinite(m["value"])}
+    missing = sorted(names - set(values))
+    if corner["status"] != "pass" or missing:
+        return values, (f"status {corner['status']}, {len(missing)} measurements missing "
+                        f"or not finite ({', '.join(missing[:4])})")
+    return values, None
 
 
 def gain(slow):
@@ -133,7 +158,7 @@ def switching(fast):
 VCM_BOOSTER = re.compile(r"^[a-z0-9]+v(t\d\d|b\d+|dum)_")
 
 
-def voltages(fast, vdd):
+def voltages(fast):
     """{quantity: (largest V, device)} over the array switches and boosters."""
     out = {}
 
@@ -146,8 +171,6 @@ def voltages(fast, vdd):
             hi, lo = fast[f"vmax_{s}_{el}"], fast[f"vmin_{s}_{el}"]
             note("plate max", hi, f"{s} {el}")
             note("plate below ground", -lo, f"{s} {el}")
-            # VCM/reference/park devices: gates 0..VDD, bulks 0 or VDD
-            note("logic-driven switch, any terminal pair", max(hi, vdd) - min(lo, 0), f"{s} {el}")
             for q in mt.SS.TERMINALS:
                 suffix = " (terminal)" if q == "vgb" else ""
                 note(f"input switch {q.upper()}{suffix}", fast[f"sw_{q}_{s}_{el}"], f"{s} {el}")
@@ -164,10 +187,6 @@ def voltages(fast, vdd):
     return out
 
 
-def vdd_of(corner_id):
-    return float(corner_id.split("/")[1].rstrip("V"))
-
-
 def worst(rows, pick=max):
     corner = pick(rows, key=rows.get)
     return rows[corner], corner
@@ -176,6 +195,9 @@ def worst(rows, pick=max):
 def render(directory):
     data = {name: load(directory, name) for name in mt.BENCHES
             if name in ("slow", "ref0") or (directory / f"{name}.report.json.gz").exists()}
+    circuits = {name: circuit_of(report, name) for name, (report, _, _) in data.items()}
+    if len(set(circuits.values())) != 1:
+        raise ValueError(f"reports include different circuits: {circuits}")
     benches = [name for name in FAST if name in data]
     absent = [name for name in mt.BENCHES if name not in data]
     text = [f"# CDAC switching record {directory.name}", ""]
@@ -194,7 +216,7 @@ def render(directory):
         env = report["environment"]
         remote = env.get("remote") or {}
         jobs = remote.get("job_id") or ", ".join(
-            str(s.get("job_id")) for s in remote.get("shards", []))
+            str(s.get("job_id")) for s in remote.get("fleet", remote.get("shards", [])))
         out(f"| {name} | {rref if rref >= 1 else 0} | {rcm if rcm >= 1 else 0} | "
             f"{len(good)} / {GRID} | {jobs} |")
     env = data["slow"][0]["environment"]
@@ -332,14 +354,15 @@ def render(directory):
     out("## Device voltages (all benches, all points)")
     out("")
     out(f"Limit {VMAX} V: VGS from the process specification; VGD, VDS and VGB assumed equal "
-        "to it. Logic-driven switches and gates are bounded by VDD and the plate excursion.")
+        "to it. The pins of the reference, parking and VCM switches are not in this table: "
+        "their logic gates leave the 0 to VDD range, so `stress.py` measures them.")
     out("")
     out("| Quantity | Largest (V) | Device | At | Over limit |")
     out("|---|---|---|---|---|")
     table = {}
     for name in benches:
         for corner, values in data[name][1].items():
-            for q, (value, device) in voltages(values, vdd_of(corner)).items():
+            for q, (value, device) in voltages(values).items():
                 if value > table.get(q, (-9,))[0]:
                     table[q] = (value, device, f"{name} {corner}")
     for q, (value, device, where) in table.items():
