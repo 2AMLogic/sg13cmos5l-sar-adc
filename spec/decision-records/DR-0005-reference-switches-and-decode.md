@@ -8,9 +8,9 @@
 - **Supersedes**: none
 - **Related**: DR-0002 (schedule and switching), DR-0003 (array), DR-0004 (input
   sampling)
-- **Evidence**: `sim/cdac-switching/test_decode.py` (logic, no PDK) and the
-  debug probes under `sim/cdac-switching/records/`. **No PVT grid record
-  exists.**
+- **Evidence**: `sim/cdac-switching/test_decode.py` (logic, no PDK), the
+  debug probes and a five-trial probe over 45 points under
+  `sim/cdac-switching/records/`. **No settling grid record exists.**
 
 ## Decision (proposed)
 
@@ -23,16 +23,37 @@ Circuit: `sim/cdac-switching/logic.py` (gates) and `make_testbench.py`
 |---|---|---|
 | input, sampling | bootstrapped NMOS (DR-0004 booster, one per side) | 40 |
 | input, outside trials and sample window | transmission gate | 4 NMOS, 8 PMOS |
-| `VCM` | NMOS | 400 |
+| `VCM` | NMOS, gate bootstrapped (below) | 200 |
 | `VREFP` | PMOS | 300 |
 | `VREFN` | NMOS | 120 |
 
 The `VCM`, `VREFP` and `VREFN` widths were 200, 40 and 20 um in the first
-version of this record, which missed by 2.65 LSB at `tt`, 1.2 V.
+version of this record, which missed by 2.65 LSB at `tt`, 1.2 V. The second
+had a 400 um `VCM` switch with its gate driven by the logic, which missed at
+1.08 V.
 Channel length 0.13 um; drawn width at least 0.15 um, so the small elements are
 relatively stronger. The `VCM` path has no PMOS: at `ss`, -40 C, 1.08 V a 10 um
 PMOS at 0.5 V was 188 kohm against 3.1 kohm for the NMOS (single-point probe,
 not a record).
+
+### `VCM` gate boost
+
+Each element's `VCM` switch has its own copy of DR-0004's booster, with `VCM`
+as the booster input, so that the gate goes to `VCM` + the boost capacitor's
+voltage (ideally `VCM` + `VDD`) while `en_cm` is high and to ground otherwise.
+It is the arrangement of the top-plate clamp. Boost capacitor: 256 `cap_cmomi`
+units per side (about 4.3 pF), split by element units, at least one unit.
+Booster device widths are DR-0004's times (element `VCM` width / 25 um), at
+least 0.15 um. The dummy has one too. This adds 42 boosters (nine transistors
+and a capacitor each) to the two sides.
+
+The break-before-make feedback still senses the logic drive, not the boosted
+gate, which falls later than `enb_cm` rises. Only the overlap monitor, which
+watches the boosted gate, can show that this is safe.
+
+The booster draws charge from the `VCM` source (its capacitor's bottom plate
+rises from ground to `VCM`) and from `VDD` (precharge). The `VCM` source limit,
+when derived, has to include it.
 
 The input switch of DR-0004 is split: one device per element, all driven by the
 one booster. A lumped switch cannot be used, because it would join plates that
@@ -98,9 +119,48 @@ stages at 0.25 um (`ck`) and 0.13 um (delayed `ck`); they were six and four
 stages at 0.5 um. Driver inverters are sized from `units // 8` (they were
 `units // 4`, larger than the switches they drove).
 
-## Sizing probes: small residuals at 1.2 V, clear misses at 1.08 V
+## Probes of the boosted circuit
 
-Debug probes, **not a grid record**: one conversion with a full-scale input,
+At `mos_ss`, -40 C, 1.08 V the unboosted circuit's worst residual at 3.125 ns
+was 46.8 LSB. An ideal 1.5 V source on the `VCM` gates alone brought it to
+0.03 LSB, and the chosen booster to 0.01 LSB or less. With 128 units of boost
+capacitor per side it missed: 0.46 LSB with a 100 um switch, 2.2 LSB with
+200 um
+([record](../../sim/cdac-switching/records/20261229-vcm-boost-sizing/record.md)).
+
+Over five MOS corners x -40 / 27 / 125 C x 1.08 / 1.20 / 1.32 V, the five-trial
+probe's worst residual is 0.01 LSB at both 3.125 ns and 3.5 ns, with all 45
+points complete
+([record](../../sim/cdac-switching/records/20261229-boost-probe-grid/record.md)).
+The probe has one full-scale input, the first five trials, ideal reference
+sources, and compares each trial with itself just before the next DAC update.
+It does not cover the other codes and trials, a slow-run reference, source
+resistance, or any switching monitor.
+
+## Full benches at ten points
+
+`slow` and `ref0` (all codes and trials, ideal sources, all monitors) ran at
+`ss` and `ff` x -40 / 125 C x 1.08 / 1.32 V, `tt` 27 C 1.2 V and `ss` 27 C
+1.08 V ([record](../../sim/cdac-switching/records/20261229-boost-subset/record.md)).
+This is ten of the 45 points.
+
+| Result | Value |
+|---|---|
+| Worst error at 3.5 ns | 0.026 LSB; 10 of 10 points within 0.1 LSB |
+| Worst error at 3.125 ns | **1.003 LSB**, `ss` -40 C 1.08 V, trial 1 of code 512, wrong sign; the other 9 points at most 0.046 LSB |
+| rms over all points at 3.125 / 3.5 ns | 0.116 / 0.022 mV (allocation 0.25 mV, already used by DR-0003) |
+| Worst-corner rms at 3.125 / 3.5 ns | 0.359 / 0.036 mV |
+| Parked outside the trials; trial gate glitch-free | all 10 points |
+| Clamp off to input switch off | 165 to 549 ps |
+| Input path off to `VCM` switch on | 15 ps or more |
+| **Two paths conducting on one plate** | **seen (monitor value 1), so non-overlap fails** |
+
+So the circuit **does not meet** the DR-0002 strobe at every probed point, and
+it **does not meet** the non-overlap requirement.
+
+## Sizing probes of the unboosted circuit: misses at 1.08 V
+
+Debug probes of the previous circuit (`sizing_probe.py` variants `v1` to `v3`), **not a grid record**: one conversion with a full-scale input,
 ideal references, the first five trials, checker sources removed, `tt` and `ss`
 at -40 and 27 C, 1.08 and 1.2 V, on the batch fleet. The
 [archived results](../../sim/cdac-switching/records/20261229-sizing-probes/probes.txt)
@@ -125,7 +185,7 @@ showed the same pattern at the tested 1.2 V points and the cold `ss`, 1.08 V
 point. Settling against the slow reference and the full set of transitions
 still needs the grid.
 
-For `v2`, the clamp-to-input lag from the gate-to-source thresholds is 0.22
+In the unboosted `v2` probes, the clamp-to-input lag from the gate-to-source thresholds is 0.22
 to 0.33 ns (DR-0004 assumed 0.3 ns). The trial gate rises 0.90 to 1.23 ns
 after the first trial clock edge. The input-off to trial-gate interval is
 0.07 to 0.18 ns at the probed points.
@@ -137,10 +197,8 @@ with its gate at `VDD`. At `mos_ss`, -40 C its resistance at one side's full
 `VREFP` and `VREFN` from probe variant `v3` (200/100/40 um) to `v2`
 (400/300/120 um), together with shortening the trial delay cell, improved most
 cold 1.08 V trials. The worst residual at 3.125 ns stayed at 11.9 LSB (`tt`)
-and 48 LSB (`ss`). A wider switch also loads its driver. This circuit is
-therefore **not expected to meet the schedule at 1.08 V**; a `VCM`
-switch with more gate drive (bootstrapped or boosted) is the next thing to try.
-That is an inference from the probes, not a simulated result.
+and 48 LSB (`ss`). A wider switch also loads its driver, hence the gate boost
+above.
 
 The DC operating point failed ("timestep too small") at some points in the
 archived probes. The benches now set `rshunt=1e12` (1 pA per volt). The
@@ -152,10 +210,9 @@ of the probe and `ref0`. Full-bench convergence still needs verification.
 
 **None are established.** DR-0004's 580 ohm for source plus reference switch is
 neither confirmed nor revised, no `VCM` source limit is derived, and `VCM` must
-still be treated as ideal. Reference-settling error against the shared 0.25 mV
+still be treated as ideal. Every probe used ideal sources. Reference-settling error against the shared 0.25 mV
 rms is not computed; DR-0003 has already given all of that allocation to
-mismatch, so any reference-settling error conflicts with it. Settling to 0.1 LSB
-is missed at 1.08 V with ideal sources.
+mismatch, so any reference-settling error conflicts with it.
 
 ## Alternatives not chosen
 
@@ -165,22 +222,34 @@ is missed at 1.08 V with ideal sources.
   move; the one flip-flop does without it.
 - **Fixed 8/4/2/1 groups of thermometer elements**: binary-array matching.
 - **Transmission gate to `VCM`**: the PMOS adds almost nothing at 0.5 V.
+- **A wider unboosted `VCM` switch**: 400 um per side still missed by 47 LSB.
+- **A boosted supply rail for the `VCM` drivers**: needs a pump or a second
+  supply, and level shifters in the timing path. Not simulated.
 
 ## Open
 
-1. The `VCM` switch at 1.08 V: needs more gate drive (see above).
-2. Run the grid: `slow`, `ref0`, `ref400`, `ref1000`, `vcm50` over 45 points.
-   On 2026-12-29 the fleet launched none of the ten jobs in about 55 minutes
-   (`records/20261229-grid-not-launched/`). No drive limit, settling figure
-   against a slow run, or monitor result exists until it does.
-3. Waveform checks of non-overlap, parked state, trial-gate glitches, the clock
-   sequence over PVT, and device voltages against 1.65 V: measurements are in
-   the benches. In particular, verify non-overlap at `ff`, 125 C and 1.32 V,
-   which is outside the archived probe set and can reduce the already short
-   input-off to trial-gate interval.
-4. Device voltages: nothing is claimed. DR-0004's `VGB` risk on the bootstrapped
-   devices applies to the split switches.
-5. The probes and benches give `dac` bits no skew; real skew adds decode
+1. **Overlap.** The full `ref0` bench reports two paths conducting on one
+   bottom plate (see above). It has to be located and removed.
+2. **The `ss` -40 C 1.08 V trial 1 miss at 3.125 ns** (1.0 LSB). The five-trial
+   probe does not show it, because it holds one input from t = 0 and follows
+   no other conversion.
+3. Run the settling grid: `slow`, `ref0`, `ref400`, `ref1000`, `vcm50` over 45
+   points. The fleet launched none of its jobs on 2026-12-29, in two attempts
+   (`records/20261229-grid-not-launched/`,
+   `records/20261229-boost-grid-not-launched/`). Only the ten points above have
+   settling figures against a slow run. `ref400`, `ref1000` and `vcm50` have
+   not run, so there is no drive limit and no failing control.
+4. Waveform checks of parked state, trial-gate glitches, the clock sequence
+   and non-overlap over the other 35 points.
+5. Device voltages. The input booster's gate-to-bulk voltage reaches 2.13 V
+   (DR-0004's open risk, now on the split switches). The boost added here takes
+   the `VCM` switches and their boosters to 1.69 V at 1.32 V supply. Both
+   exceed the assumed 1.65 V limit and have to be resolved before ratification.
+6. **The settling deadline is stated twice.** DR-0002 strobes at 3.125 ns, the
+   falling edge. `spec/error-budget.md` allows 0.5 ns of drive plus 3.0 ns of
+   settling, 3.5 ns. Results are reported against both. Changing either needs a
+   decision record.
+7. The probes and benches give `dac` bits no skew; real skew adds decode
    glitches and settling time.
 
 ## Limits of the evidence

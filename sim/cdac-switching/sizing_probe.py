@@ -9,10 +9,13 @@ from pathlib import Path
 import make_testbench as mt
 
 # Reference widths (VCM, VREFP, VREFN) and the short delay (stages, length in um).
+# v1 to v3 drive the VCM gates straight from the logic, as the records of
+# 20261229 did; "boost" is make_testbench's circuit with the VCM boosters.
 SIZINGS = {
     "v1": ((300, 200, 80), (2, 0.2)),
     "v2": ((400, 300, 120), (2, 0.13)),
     "v3": ((200, 100, 40), (2, 0.2)),
+    "boost": (mt.REF_WIDTHS, mt.DELAY["dly_short"]),
 }
 TRIALS = range(1, 6)
 SAMPLES = {**mt.STROBE, "d": mt.TCLK + mt.PROBE_REFERENCE_OFFSET}
@@ -42,7 +45,8 @@ def probe_deck(*, reltol=mt.RELTOL, rshunt=True):
 
 def generate(work, variant, processes, temperatures, supplies, historical):
     widths, delay = SIZINGS[variant]
-    core = mt.core(ref_widths=widths, short_delay=delay, monitors=False)
+    core = mt.core(ref_widths=widths, short_delay=delay, monitors=False,
+                   boost=variant == "boost")
     deck, edges = probe_deck(reltol="1e-3" if historical else mt.RELTOL, rshunt=not historical)
     measures = []
     for name, _, level, direction in EVENTS:
@@ -122,6 +126,8 @@ def main():
     gen.add_argument("--corner", choices=mt.SS.MOS.values(), help="default: mos_tt and mos_ss")
     gen.add_argument("--vdd", type=float, choices=(1.08, 1.2, 1.32), help="default: 1.08 and 1.2 V")
     gen.add_argument("--temp", type=int, choices=(-40, 27, 125), help="default: -40 and 27 C")
+    gen.add_argument("--grid", action="store_true",
+                     help="all 45 points (five MOS corners, three temperatures and supplies)")
     gen.add_argument("--historical", action="store_true", help="use reltol=1e-3 and omit rshunt")
     op = commands.add_parser("startup", help="write short probe and ref0 comparisons with and without rshunt")
     op.add_argument("work", type=Path)
@@ -133,6 +139,8 @@ def main():
         processes = {k: v for k, v in mt.SS.MOS.items() if v in sections}
         temperatures = (-40, 27) if args.temp is None else (args.temp,)
         supplies = (1.08, 1.2) if args.vdd is None else (args.vdd,)
+        if args.grid:
+            processes, temperatures, supplies = mt.SS.MOS, (-40, 27, 125), (1.08, 1.2, 1.32)
         variants = SIZINGS if args.variant == "all" else (args.variant,)
         for variant in variants:
             generate(args.work, variant, processes, temperatures, supplies, args.historical)
