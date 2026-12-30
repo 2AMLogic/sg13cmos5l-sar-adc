@@ -28,7 +28,7 @@ on the drive speed). Intervals are on the transient's own time steps.
 3. **The `vcm50` flag is not two drives on at once.** All flags of the
    code 512 conversions (conversions 0 and 2) start about 0.6 ns after the edge
    that enters DONE: `in`+`cm` on 34 plates, `in`+`rn` and `cm`+`rn` on 6,
-   each at most 104 ps. `VCM` dips to about 0.15 V, the top plates and the
+   each at most 104 ps (not an upper bound: see the correction below). `VCM` dips to about 0.15 V, the top plates and the
    floating bottom plates follow to -0.28 V, and NMOS devices whose gates are
    at 0 V pass the 0.25 V criterion (see the CSV: `g_p_b1v` 4 mV and `en_lo_b1`
    about -30 mV while `cnt` reads 3). This is weak conduction through off
@@ -47,3 +47,26 @@ on the drive speed). Intervals are on the transient's own time steps.
 
 The 1 nF case starts from a charged capacitor and covers four conversions, so
 it says nothing about the average droop of a longer run.
+
+## Correction: 104 ps is not an upper bound on duration
+
+Finding 3's "each at most 104 ps" is **withdrawn**. `locate.py` reported the
+span from the first to the last *flagged sample*, which is a lower bound on the
+time the criterion is exceeded. Rerun of the as-merged circuit (`e13a6e2`),
+`vcm50`, `ff` -40 C 1.32 V, ngspice 47, transient stopped at 105 ns, for the
+`cm`+`rn` pair on `p_b2` entering DONE in conversion 0:
+
+| Timestep | First to last flagged sample (ps) | Surrounding clear samples apart (ps) |
+|---|---|---|
+| 200 ps maximum (as recorded) | 103.59 | 121.23 |
+| plus 1 ps breakpoints, 95.9 to 96.5 ns | 109.47 | 110.00 |
+
+The interval on this plate is therefore about 110 ps. The review of this change
+measured 108.18 ps between flagged samples with its own 1 ps breakpoints. The
+other pairs, plates and conversion 2 were not rerun at the finer step, so their
+recorded figures remain lower bounds only.
+
+The breakpoints come from an unconnected source added before `.control` in the
+`locate.py deck` output, its points 1 ps apart and alternating 0 and 1 uV:
+`Vbrk brk_dummy 0 pwl(0 0 95.900n 0u 95.901n 1u ... 96.500n 0u)` with
+`Rbrk brk_dummy 0 1k`.
