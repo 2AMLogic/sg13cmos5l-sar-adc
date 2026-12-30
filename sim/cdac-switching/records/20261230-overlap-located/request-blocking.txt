@@ -1,0 +1,6 @@
+ss/1.080V/-40C: overlap_max 0, 0 plates
+ss/1.080V/125C: overlap_max 0, 0 plates
+ss/1.320V/-40C: overlap_max 0, 0 plates
+ss/1.320V/125C: overlap_max 0, 0 plates
+ff/1.320V/125C: overlap_max 1, 1 plates
+  n_dum: in+cm 19.5 ps; first 133.901 ns (conv 1 code 1023 trial 1 +0.901 ns), last 133.901 ns (conv 1 code 1023 trial 1 +0.901 ns)

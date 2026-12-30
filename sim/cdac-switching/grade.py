@@ -218,8 +218,9 @@ def render(directory):
     out("## Settling at the comparator strobe")
     out("")
     out(f"Conversions (codes {', '.join(map(str, mt.CODES))}; input at the bin centre), "
-        "10 trials each, 16 clocks of 6.25 ns. Error = differential top-plate voltage at the "
-        "strobe minus the same trial with the clock three times slower, divided by the "
+        f"10 trials each, 16 clocks of {mt.TCLK * 1e9:g} ns. Error = differential top-plate "
+        "voltage at the strobe minus the same trial in the `slow` run (clock "
+        f"{mt.TCLK * mt.SLOW * 1e9:g} ns, {mt.SLOW} times slower), divided by the "
         "sample-to-comparator gain, in LSB (1.953 mV). It holds what is left of the sampling "
         f"and of every earlier switching step. The window starts at the clock edge and holds "
         f"the assumed {mt.TCQ * 1e9:.2f} ns controller delay and the decode. Strobe `a` = "
