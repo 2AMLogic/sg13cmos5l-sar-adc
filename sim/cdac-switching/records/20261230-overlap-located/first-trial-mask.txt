@@ -1,0 +1,18 @@
+ss/1.080V/-40C: overlap_max 1, 2 plates
+  p_t07: cm+rn 84.0 ps; first 360.064 ns (conv 3 code 341 trial 5 +2.064 ns), last 360.130 ns (conv 3 code 341 trial 5 +2.130 ns)
+  n_t07: cm+rp 54.0 ps; first 360.146 ns (conv 3 code 341 trial 5 +2.146 ns), last 360.186 ns (conv 3 code 341 trial 5 +2.186 ns)
+ss/1.080V/125C: overlap_max 2, 2 plates
+  p_t07: cm+rn 111.6 ps; first 360.040 ns (conv 3 code 341 trial 5 +2.040 ns), last 360.133 ns (conv 3 code 341 trial 5 +2.133 ns)
+  n_t07: cm+rp 86.8 ps; first 360.104 ns (conv 3 code 341 trial 5 +2.104 ns), last 360.173 ns (conv 3 code 341 trial 5 +2.173 ns)
+ss/1.320V/-40C: overlap_max 2, 2 plates
+  p_t07: cm+rn 88.8 ps; first 359.344 ns (conv 3 code 341 trial 5 +1.344 ns), last 359.422 ns (conv 3 code 341 trial 5 +1.422 ns)
+  n_t07: cm+rp 59.5 ps; first 359.386 ns (conv 3 code 341 trial 5 +1.386 ns), last 359.435 ns (conv 3 code 341 trial 5 +1.435 ns)
+ss/1.320V/125C: overlap_max 2, 3 plates
+  p_t07: cm+rn 104.1 ps; first 359.464 ns (conv 3 code 341 trial 5 +1.464 ns), last 359.556 ns (conv 3 code 341 trial 5 +1.556 ns)
+  n_t07: cm+rp 91.2 ps; first 359.496 ns (conv 3 code 341 trial 5 +1.496 ns), last 359.569 ns (conv 3 code 341 trial 5 +1.569 ns)
+  n_b8: cm+rn 33.0 ps; first 171.470 ns (conv 1 code 1023 trial 7 +0.970 ns), last 171.470 ns (conv 1 code 1023 trial 7 +0.970 ns)
+ff/1.320V/125C: overlap_max 2, 4 plates
+  p_t07: cm+rn 78.0 ps; first 359.117 ns (conv 3 code 341 trial 5 +1.117 ns), last 359.186 ns (conv 3 code 341 trial 5 +1.186 ns)
+  n_t07: cm+rp 71.0 ps; first 359.142 ns (conv 3 code 341 trial 5 +1.142 ns), last 359.202 ns (conv 3 code 341 trial 5 +1.202 ns)
+  n_b16: cm+rn 19.2 ps; first 164.958 ns (conv 1 code 1023 trial 6 +0.708 ns), last 164.958 ns (conv 1 code 1023 trial 6 +0.708 ns)
+  n_dum: in+cm 18.4 ps; first 133.889 ns (conv 1 code 1023 trial 1 +0.889 ns), last 133.889 ns (conv 1 code 1023 trial 1 +0.889 ns)

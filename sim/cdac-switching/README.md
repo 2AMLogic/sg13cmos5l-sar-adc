@@ -5,13 +5,16 @@ sampling clock sequence, with the input switches of DR-0004 split per element.
 Decision, drive logic and limits:
 [DR-0005](../../spec/decision-records/DR-0005-reference-switches-and-decode.md).
 
-**State: settling grid pending.** Each `VCM` switch now has a bootstrapped
-gate. A five-trial probe over all 45 points leaves at most 0.01 LSB at both
-3.125 ns and 3.5 ns ([record](records/20261229-boost-probe-grid/record.md));
-it has ideal sources, no monitors and no slow-run reference. `slow` and `ref0`
-at [ten of the points](records/20261229-boost-subset/record.md) show **two
-failures**: a 1.0 LSB miss at 3.125 ns (`ss`, −40 °C, 1.08 V) and two paths
-conducting on one plate at five points. No drive limit is established. See
+**State: settling grid pending.** The overlap seen at ten points is located and
+is a decode problem, not the boost
+([record](records/20261230-overlap-located/record.md)); the drivers now mask
+the decode in the first trial and block a path while another is requested.
+At ten of the 45 points with ideal sources
+([record](records/20261230-request-blocking-subset/record.md)) no plate has two
+paths conducting, and every point is within 0.026 LSB at 3.5 ns, but **three
+points miss at 3.125 ns** (up to 3.9 LSB, `ss` 1.08 V). `ref400` and `vcm50`
+both fail.
+No drive limit is established. See
 [DR-0005](../../spec/decision-records/DR-0005-reference-switches-and-decode.md).
 
 ```bash
@@ -22,6 +25,7 @@ python3 sim/cdac-switching/test_grade.py         # grader and monitor controls; 
 python3 sim/cdac-switching/test_sizing_probe.py  # probe generator and grader; no PDK
 python3 sim/cdac-switching/sizing_probe.py generate /tmp/pg --variant boost --grid  # 45-point probe
 python3 sim/cdac-switching/subset.py /tmp/sub    # full benches at ten points
+python3 sim/cdac-switching/overlap.py /tmp/ov    # which paths overlap, on which plate, how long
 PDK_ROOT=... python3 sim/cdac-switching/vcm_ron.py /tmp/ron   # VCM switch resistance, mos_ss
 cd sim/cdac-switching/testbench
 klt sim --batch-set *.request.json --backend batch \
@@ -40,8 +44,9 @@ python3 ../grade.py ../records/<id> --write      # records/<id>/record.md
 | `probe.py` | staged waveform debug probe at one nominal point |
 | `sizing_probe.py` | sizing and startup request generator, sizing-report grader |
 | `subset.py` | the full benches cut to ten points, one fleet job each |
+| `overlap.py` | per-path overlap requests (boosted and unboosted) and their grader |
 | `vcm_ron.py` | `VCM` switch on-resistance without boost, DC |
-| `records/` | probe records; no grid record yet |
+| `records/` | probe, subset and overlap records; no grid record yet |
 
 `grade.py` drops a corner that `klt sim` did not pass or that lacks a finite
 value, and reports no settling error where the `slow` run does not sit at the

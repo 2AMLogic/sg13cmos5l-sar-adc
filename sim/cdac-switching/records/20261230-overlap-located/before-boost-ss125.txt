@@ -1,0 +1,2 @@
+ss/1.080V/125C: overlap_max 1, 1 plates
+  n_t01: cm+rn 23.4 ps; first 234.895 ns (conv 2 code 512 trial 1 +1.895 ns), last 234.895 ns (conv 2 code 512 trial 1 +1.895 ns)

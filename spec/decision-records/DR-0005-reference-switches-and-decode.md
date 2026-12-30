@@ -8,9 +8,10 @@
 - **Supersedes**: none
 - **Related**: DR-0002 (schedule and switching), DR-0003 (array), DR-0004 (input
   sampling)
-- **Evidence**: `sim/cdac-switching/test_decode.py` (logic, no PDK), the
-  debug probes and a five-trial probe over 45 points under
-  `sim/cdac-switching/records/`. **No settling grid record exists.**
+- **Evidence**: `sim/cdac-switching/test_decode.py` (logic, no PDK), and probe,
+  overlap and ten-point records under `sim/cdac-switching/records/`; the
+  current circuit's is `20261230-request-blocking-subset/`. **No 45-point
+  settling grid record exists.**
 
 ## Decision (proposed)
 
@@ -91,6 +92,7 @@ The controller has no trial output, and `busy` is a combinational decode of two
 state bits. The drivers hold one flip-flop instead, on the ADC clock:
 
     trial_q <= sample_en | (trial_q & ~dac[0])
+    armed_q <= trial_q & ~sample_en
     trial    = trial_q & ~ck & ~ck_delayed
 
 `dac[0]` is 1 only in the last trial, so the flag clears on the edge that enters
@@ -98,9 +100,17 @@ DONE. `ck`, the input-switch clock, masks it until the input switch has been
 told to open, which also covers a sample window of several clocks (during which
 `dac` still holds the last result). The flag is a register output and the mask
 is one delayed copy of one signal, so at each end of the trials a single input
-of the gate changes. `trial` and `park` each drive about forty gate inputs, so
+of the gate changes.
+
+`armed_q` is low in the first trial and high from the second (added after the
+overlap was located, below). In the first trial nothing is decided and every
+plate goes to `VCM` whatever the decode says: the element selects are ANDed
+with `armed_q` (buffered) at the drivers. This is needed because `dac` holds
+the previous result until the edge that starts the trials, and the thermometer
+count settles after `trial` has risen. `armed_q` is static in later trials, so
+it adds no delay to their decode. `trial` and `park` each drive about forty gate inputs, so
 each is followed by a two-inverter tapered buffer. That argument is logical; the waveform check of it is in
-the grid benches and has not run. No controller change is needed.
+the benches, which have run at ten points only (below). No controller change is needed.
 
 Outside the trials every `VCM`, `VREFP` and `VREFN` switch is off. In the sample
 window the plates are on the input through the bootstrapped switch; in DONE,
@@ -110,8 +120,11 @@ clocks.
 
 ### Non-overlap and clock sequence
 
-Each element's `VCM`, "high" and "low" drive can rise only after the other two
-have fallen (cross-coupled gating), and its parking gate only after all three.
+Each element's `VCM`, "high" and "low" drive can rise only while the other two
+are neither requested (first driver stage, `pre`) nor still on (`fb`), and its
+parking gate only after all three. Sensing `fb` alone let a decode glitch turn
+the outgoing path back on before the incoming one showed. The dummy's `VCM`
+request goes through two inverters so that it is as deep as the others'.
 The input switch and the reference side are separated by delay, not by sensing:
 `trial` waits for `ck` and a delayed `ck`. `cktop` follows `sample_en`; `ck`
 falls one delay cell later (DR-0004: clamp first). The cells are two inverter
@@ -119,7 +132,7 @@ stages at 0.25 um (`ck`) and 0.13 um (delayed `ck`); they were six and four
 stages at 0.5 um. Driver inverters are sized from `units // 8` (they were
 `units // 4`, larger than the switches they drove).
 
-## Probes of the boosted circuit
+## Probes of the boosted circuit (before the overlap fix)
 
 At `mos_ss`, -40 C, 1.08 V the unboosted circuit's worst residual at 3.125 ns
 was 46.8 LSB. An ideal 1.5 V source on the `VCM` gates alone brought it to
@@ -137,7 +150,7 @@ sources, and compares each trial with itself just before the next DAC update.
 It does not cover the other codes and trials, a slow-run reference, source
 resistance, or any switching monitor.
 
-## Full benches at ten points
+## Earlier ten-point run (before the overlap fix)
 
 `slow` and `ref0` (all codes and trials, ideal sources, all monitors) ran at
 `ss` and `ff` x -40 / 125 C x 1.08 / 1.32 V, `tt` 27 C 1.2 V and `ss` 27 C
@@ -155,8 +168,8 @@ This is ten of the 45 points.
 | Input path off to `VCM` switch on | 15 ps or more |
 | **Two paths conducting on one plate** | **seen (monitor value 1), so non-overlap fails** |
 
-So the circuit **does not meet** the DR-0002 strobe at every probed point, and
-it **does not meet** the non-overlap requirement.
+So that circuit **did not meet** the DR-0002 strobe at every probed point or
+the non-overlap requirement. The sections below give what changed.
 
 ## Sizing probes of the unboosted circuit: misses at 1.08 V
 
@@ -208,11 +221,30 @@ of the probe and `ref0`. Full-bench convergence still needs verification.
 
 ## Drive limits
 
-**None are established.** DR-0004's 580 ohm for source plus reference switch is
-neither confirmed nor revised, no `VCM` source limit is derived, and `VCM` must
-still be treated as ideal. Every probe used ideal sources. Reference-settling error against the shared 0.25 mV
-rms is not computed; DR-0003 has already given all of that allocation to
-mismatch, so any reference-settling error conflicts with it.
+**No passing source resistance is established**, so `VREFP`, `VREFN` and `VCM`
+must still be treated as ideal. Neither bench has reference decoupling.
+
+- **`ref400`** (400 ohm on each of `VREFP` and `VREFN`) fails: 111.9 LSB at
+  3.125 ns with 6 wrong signs, 84.3 LSB at 3.5 ns. It is the failing
+  source-resistance control; `ref1000` did not run. DR-0004's 580 ohm combined
+  source plus switch is therefore **not confirmed** for a resistive reference
+  without decoupling. This evidence gives no replacement figure and no split
+  between source and switch.
+- **`vcm50`** (50 ohm on `VCM`, ideal references) fails at both strobes: 4.15
+  and 0.381 LSB, 2 wrong signs, about 0.38 LSB in every trial. The overlap
+  monitor also reads 34 there, against 0 with an ideal `VCM`; whether that is
+  real conduction or `VCM` moving under the 0.25 V criterion has not been
+  located. **Non-overlap is shown only with ideal sources.**
+
+Reference charge is up to 2.63 pC per conversion from `VREFP` and 2.40 pC from
+`VREFN` (`ref0`). Booster loading of `VCM` is inside `vcm50` but not separated.
+
+Residual reference-settling error against the shared 0.25 mV rms: with ideal
+sources it is switch and decode settling, not source impedance, and is 0.022 mV
+rms at 3.5 ns and 0.590 mV rms at 3.125 ns. With 50 ohm on `VCM` it is 0.458 mV
+rms at 3.5 ns. DR-0003 has already given all 0.25 mV to mismatch, so any of
+these conflicts with it, and the 3.125 ns and `vcm50` figures exceed the whole
+allocation on their own.
 
 ## Alternatives not chosen
 
@@ -226,28 +258,57 @@ mismatch, so any reference-settling error conflicts with it.
 - **A boosted supply rail for the `VCM` drivers**: needs a pump or a second
   supply, and level shifters in the timing path. Not simulated.
 
+## The overlap, located
+
+The two-paths flag of the ten-point record had two causes in the decode and one
+in the dummy, none in the boost
+([record](../../sim/cdac-switching/records/20261230-overlap-located/record.md)):
+a stale decode in the first trial (`t01`, `VCM` with `VREF`, after code 1023,
+also with unboosted gates), a decode glitch in a later trial (`t07`), and the
+dummy's `VCM` switch turning on before its input path was off. The first of
+these is also the 1.0 LSB miss at `ss` -40 C 1.08 V: with the mask alone, the
+worst error at 3.125 ns over the ten points is 0.213 LSB with no wrong sign
+([record](../../sim/cdac-switching/records/20261230-first-trial-mask-subset/record.md)).
+The sections above on probes and ten-point benches describe the circuit
+**before** these changes.
+
+## The current circuit at ten points
+
+`slow`, `ref0`, `ref400` and `vcm50` ran at the same ten points
+([record](../../sim/cdac-switching/records/20261230-request-blocking-subset/record.md));
+`ref1000` did not launch.
+
+| `ref0` (ideal sources) | Value |
+|---|---|
+| Two paths conducting on one plate | **none** (monitor 0 at all 10 points) |
+| Parked outside the trials; trial gate glitch-free | all 10 points |
+| Clamp off to input switch off | 165 to 547 ps |
+| Input path off to `VCM` switch on | 46 ps or more |
+| Worst error at 3.5 ns | 0.026 LSB, 10 of 10 points within 0.1 LSB, no wrong sign |
+| Worst error at 3.125 ns | **3.942 LSB** (`ss` -40 C 1.08 V, trial 5 of code 341); **7 of 10** points within 0.1 LSB; 2.81 and 1.97 LSB at `ss` 1.08 V, 27 and 125 C; no wrong sign |
+| rms at 3.125 / 3.5 ns, all points | 0.590 / 0.022 mV |
+| rms at 3.125 / 3.5 ns, worst corner | 1.406 / 0.036 mV |
+
+**Blocking requests costs time at 1.08 V.** With the first-trial mask alone the
+worst 3.125 ns error was 0.213 LSB (9 of 10 points within 0.1 LSB), at the same
+trial and code, but plates still overlapped. The added gates sit in the path
+that releases an incoming switch. In trial 5 of code 341 element `t06` goes from
+`VREF` to `VCM`; that this handover is the slow one is an inference. So the
+circuit meets the 0.1 LSB band at the error-budget deadline at these points and
+**does not meet** it at the DR-0002 strobe. Upsizing the two new gates has not
+been tried.
+
 ## Open
 
-1. **Overlap.** The full `ref0` bench reports two paths conducting on one
-   bottom plate at `ff` 125 C 1.32 V, `ss` 125 C 1.08 and 1.32 V and `ss`
-   -40 C 1.08 and 1.32 V. Which paths, on which plate and for how long is
-   **not known**: the monitor keeps only the largest count. A local run of the
-   first two conversions at `ss` 125 C 1.08 V saw none, and the fleet launched
-   no diagnostic job. Nor is it known whether the unboosted circuit does the
-   same. The first suspect is the boosted `VCM` gate still on while a reference
-   switch turns on, since break-before-make senses the logic drive; that is
-   **not shown**.
-2. **The `ss` -40 C 1.08 V trial 1 miss at 3.125 ns** (1.0 LSB). The five-trial
-   probe does not show it, because it holds one input from t = 0 and follows
-   no other conversion.
-3. Run the settling grid: `slow`, `ref0`, `ref400`, `ref1000`, `vcm50` over 45
-   points. The fleet launched none of its jobs on 2026-12-29, in two attempts
-   (`records/20261229-grid-not-launched/`,
-   `records/20261229-boost-grid-not-launched/`). Only the ten points above have
-   settling figures against a slow run. `ref400`, `ref1000` and `vcm50` have
-   not run, so there is no drive limit and no failing control.
-4. Waveform checks of parked state, trial-gate glitches, the clock sequence
-   and non-overlap over the other 35 points.
+1. **The DR-0002 strobe at 1.08 V** (above). Either the handover gets faster or
+   a decision record changes the timing policy.
+2. **The settling grid**: the other 35 points, and `ref1000`. Earlier attempts
+   and most of 2026-12-30's were refused for fleet capacity. The waveform checks
+   (parked state, trial gate, clock sequence, non-overlap) and the device
+   voltages also cover ten points only.
+3. **Drive limits**: find a passing reference and `VCM` source arrangement,
+   probably with decoupling, and add it to the benches.
+4. **The `vcm50` overlap reading**: locate it with `overlap.py`'s monitors.
 5. Device voltages. The input booster's gate-to-bulk voltage reaches 2.13 V
    (DR-0004's open risk, now on the split switches). The boost added here takes
    the `VCM` switches and their boosters to 1.69 V at 1.32 V supply. Both
@@ -256,7 +317,9 @@ mismatch, so any reference-settling error conflicts with it.
    falling edge. `spec/error-budget.md` allows 0.5 ns of drive plus 3.0 ns of
    settling, 3.5 ns. Results are reported against both. Changing either needs a
    decision record.
-7. The probes and benches give `dac` bits no skew; real skew adds decode
+7. Trial-gate pulses are checked, but the element drives are not checked for
+   decode glitches that move charge without overlapping.
+8. The probes and benches give `dac` bits no skew; real skew adds decode
    glitches and settling time.
 
 ## Limits of the evidence
