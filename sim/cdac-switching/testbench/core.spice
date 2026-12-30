@@ -51,6 +51,10 @@ XMp y a vdd vdd sg13_lv_pmos w=32u l=0.13u ng=6
 XMn y a 0 0 sg13_lv_nmos w=2u l=0.13u ng=1
 XMp y a vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1
 .ends inv_x2
+.subckt inv_x3 a y vdd
+XMn y a 0 0 sg13_lv_nmos w=3u l=0.13u ng=1
+XMp y a vdd vdd sg13_lv_pmos w=6u l=0.13u ng=1
+.ends inv_x3
 .subckt inv_x4 a y vdd
 XMn y a 0 0 sg13_lv_nmos w=4u l=0.13u ng=1
 XMp y a vdd vdd sg13_lv_pmos w=8u l=0.13u ng=2
@@ -65,12 +69,18 @@ XMpa y a vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1
 XMnb s1 b 0 0 sg13_lv_nmos w=2u l=0.13u ng=1
 XMpb y b vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1
 .ends nand2_x1
-.subckt nand2_x2 a b y vdd
-XMna y a s1 0 sg13_lv_nmos w=4u l=0.13u ng=1
-XMpa y a vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1
-XMnb s1 b 0 0 sg13_lv_nmos w=4u l=0.13u ng=1
-XMpb y b vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1
-.ends nand2_x2
+.subckt nand2_x3 a b y vdd
+XMna y a s1 0 sg13_lv_nmos w=6u l=0.13u ng=1
+XMpa y a vdd vdd sg13_lv_pmos w=6u l=0.13u ng=1
+XMnb s1 b 0 0 sg13_lv_nmos w=6u l=0.13u ng=1
+XMpb y b vdd vdd sg13_lv_pmos w=6u l=0.13u ng=1
+.ends nand2_x3
+.subckt nand2_x4 a b y vdd
+XMna y a s1 0 sg13_lv_nmos w=8u l=0.13u ng=2
+XMpa y a vdd vdd sg13_lv_pmos w=8u l=0.13u ng=2
+XMnb s1 b 0 0 sg13_lv_nmos w=8u l=0.13u ng=2
+XMpb y b vdd vdd sg13_lv_pmos w=8u l=0.13u ng=2
+.ends nand2_x4
 .subckt nand3_x1 a b c y vdd
 XMna y a s1 0 sg13_lv_nmos w=3u l=0.13u ng=1
 XMpa y a vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1
@@ -79,6 +89,14 @@ XMpb y b vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1
 XMnc s2 c 0 0 sg13_lv_nmos w=3u l=0.13u ng=1
 XMpc y c vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1
 .ends nand3_x1
+.subckt nand3_x2 a b c y vdd
+XMna y a s1 0 sg13_lv_nmos w=6u l=0.13u ng=1
+XMpa y a vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1
+XMnb s1 b s2 0 sg13_lv_nmos w=6u l=0.13u ng=1
+XMpb y b vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1
+XMnc s2 c 0 0 sg13_lv_nmos w=6u l=0.13u ng=1
+XMpc y c vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1
+.ends nand3_x2
 .subckt nor2_x1 a b y vdd
 XMna y a 0 0 sg13_lv_nmos w=1u l=0.13u ng=1
 XMpa s1 a vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1
@@ -149,7 +167,7 @@ Xn28 n27 n28 vddr inv_x1
 Xn29 dac5 dac4 n29 vddr nor2_x1
 Xn30 n29 n30 vddr inv_x1
 Xn31 n30 n26 n31 vddr nor2_x1
-Xn32 n31 n32 vddr inv_x1
+Xn32 n31 n32 vddr inv_x3
 Xn33 dac6 n32 n33 vddr nor2_x1
 Xn34 n33 n34 vddr inv_x1
 Xn35 dac7 dac6 n35 vddr nor2_x1
@@ -176,15 +194,15 @@ Xn55 n52 n54 n55 vddr nand2_x1
 Xn56 n38 n45 n56 vddr nand2_x1
 Xn57 n38 n57 vddr inv_x1
 Xn58 n57 n40 n58 vddr nand2_x1
-Xn59 n56 n58 n59 vddr nand2_x1
+Xn59 n56 n58 n59 vddr nand2_x4
 Xn60 n34 n50 n60 vddr nand2_x1
 Xn61 n34 n61 vddr inv_x1
 Xn62 n61 n38 n62 vddr nand2_x1
-Xn63 n60 n62 n63 vddr nand2_x1
+Xn63 n60 n62 n63 vddr nand2_x4
 Xn64 n32 n55 n64 vddr nand2_x1
 Xn65 n32 n65 vddr inv_x1
 Xn66 n65 n34 n66 vddr nand2_x1
-Xn67 n64 n66 n67 vddr nand2_x1
+Xn67 n64 n66 n67 vddr nand2_x3
 Xn68 n67 n32 n68 vddr nor2_x1
 Xn69 n68 n69 vddr inv_x1
 Xn70 n63 n69 n70 vddr nor2_x1
@@ -265,23 +283,23 @@ Xn144 n143 n144 vddr inv_x1
 Xn145 trial n136 n145 vddr nand2_x1
 Xn146 n145 n146 vddr inv_x1
 Xn147 fb_lo_t01 fb_cm_t01 n147 vddr nor2_x1
-Xn148 n147 pre_lo_t01 pre_cm_t01 n148 vddr nand3_x1
+Xn148 pre_lo_t01 pre_cm_t01 n148 vddr nand2_x1
 Xn149 n148 n149 vddr inv_x1
-Xpre_hi_t01 n141 n149 pre_hi_t01 vddr nand2_x2
+Xpre_hi_t01 n141 n147 n149 pre_hi_t01 vddr nand3_x2
 Xen_hi_t01 pre_hi_t01 en_hi_t01 vddr inv_x8
 Xenb_hi_t01 en_hi_t01 enb_hi_t01 vddr inv_x4
 Xfb_hi_t01 enb_hi_t01 fb_hi_t01 vddr inv_x1
 Xn150 fb_hi_t01 fb_cm_t01 n150 vddr nor2_x1
-Xn151 n150 pre_hi_t01 pre_cm_t01 n151 vddr nand3_x1
+Xn151 pre_hi_t01 pre_cm_t01 n151 vddr nand2_x1
 Xn152 n151 n152 vddr inv_x1
-Xpre_lo_t01 n144 n152 pre_lo_t01 vddr nand2_x2
+Xpre_lo_t01 n144 n150 n152 pre_lo_t01 vddr nand3_x2
 Xen_lo_t01 pre_lo_t01 en_lo_t01 vddr inv_x8
 Xenb_lo_t01 en_lo_t01 enb_lo_t01 vddr inv_x4
 Xfb_lo_t01 enb_lo_t01 fb_lo_t01 vddr inv_x1
 Xn153 fb_hi_t01 fb_lo_t01 n153 vddr nor2_x1
-Xn154 n153 pre_hi_t01 pre_lo_t01 n154 vddr nand3_x1
+Xn154 pre_hi_t01 pre_lo_t01 n154 vddr nand2_x1
 Xn155 n154 n155 vddr inv_x1
-Xpre_cm_t01 n146 n155 pre_cm_t01 vddr nand2_x2
+Xpre_cm_t01 n146 n153 n155 pre_cm_t01 vddr nand3_x2
 Xen_cm_t01 pre_cm_t01 en_cm_t01 vddr inv_x8
 Xenb_cm_t01 en_cm_t01 enb_cm_t01 vddr inv_x4
 Xfb_cm_t01 enb_cm_t01 fb_cm_t01 vddr inv_x1
@@ -301,23 +319,23 @@ Xn166 n165 n166 vddr inv_x1
 Xn167 trial n158 n167 vddr nand2_x1
 Xn168 n167 n168 vddr inv_x1
 Xn169 fb_lo_t02 fb_cm_t02 n169 vddr nor2_x1
-Xn170 n169 pre_lo_t02 pre_cm_t02 n170 vddr nand3_x1
+Xn170 pre_lo_t02 pre_cm_t02 n170 vddr nand2_x1
 Xn171 n170 n171 vddr inv_x1
-Xpre_hi_t02 n163 n171 pre_hi_t02 vddr nand2_x2
+Xpre_hi_t02 n163 n169 n171 pre_hi_t02 vddr nand3_x2
 Xen_hi_t02 pre_hi_t02 en_hi_t02 vddr inv_x8
 Xenb_hi_t02 en_hi_t02 enb_hi_t02 vddr inv_x4
 Xfb_hi_t02 enb_hi_t02 fb_hi_t02 vddr inv_x1
 Xn172 fb_hi_t02 fb_cm_t02 n172 vddr nor2_x1
-Xn173 n172 pre_hi_t02 pre_cm_t02 n173 vddr nand3_x1
+Xn173 pre_hi_t02 pre_cm_t02 n173 vddr nand2_x1
 Xn174 n173 n174 vddr inv_x1
-Xpre_lo_t02 n166 n174 pre_lo_t02 vddr nand2_x2
+Xpre_lo_t02 n166 n172 n174 pre_lo_t02 vddr nand3_x2
 Xen_lo_t02 pre_lo_t02 en_lo_t02 vddr inv_x8
 Xenb_lo_t02 en_lo_t02 enb_lo_t02 vddr inv_x4
 Xfb_lo_t02 enb_lo_t02 fb_lo_t02 vddr inv_x1
 Xn175 fb_hi_t02 fb_lo_t02 n175 vddr nor2_x1
-Xn176 n175 pre_hi_t02 pre_lo_t02 n176 vddr nand3_x1
+Xn176 pre_hi_t02 pre_lo_t02 n176 vddr nand2_x1
 Xn177 n176 n177 vddr inv_x1
-Xpre_cm_t02 n168 n177 pre_cm_t02 vddr nand2_x2
+Xpre_cm_t02 n168 n175 n177 pre_cm_t02 vddr nand3_x2
 Xen_cm_t02 pre_cm_t02 en_cm_t02 vddr inv_x8
 Xenb_cm_t02 en_cm_t02 enb_cm_t02 vddr inv_x4
 Xfb_cm_t02 enb_cm_t02 fb_cm_t02 vddr inv_x1
@@ -337,23 +355,23 @@ Xn188 n187 n188 vddr inv_x1
 Xn189 trial n180 n189 vddr nand2_x1
 Xn190 n189 n190 vddr inv_x1
 Xn191 fb_lo_t03 fb_cm_t03 n191 vddr nor2_x1
-Xn192 n191 pre_lo_t03 pre_cm_t03 n192 vddr nand3_x1
+Xn192 pre_lo_t03 pre_cm_t03 n192 vddr nand2_x1
 Xn193 n192 n193 vddr inv_x1
-Xpre_hi_t03 n185 n193 pre_hi_t03 vddr nand2_x2
+Xpre_hi_t03 n185 n191 n193 pre_hi_t03 vddr nand3_x2
 Xen_hi_t03 pre_hi_t03 en_hi_t03 vddr inv_x8
 Xenb_hi_t03 en_hi_t03 enb_hi_t03 vddr inv_x4
 Xfb_hi_t03 enb_hi_t03 fb_hi_t03 vddr inv_x1
 Xn194 fb_hi_t03 fb_cm_t03 n194 vddr nor2_x1
-Xn195 n194 pre_hi_t03 pre_cm_t03 n195 vddr nand3_x1
+Xn195 pre_hi_t03 pre_cm_t03 n195 vddr nand2_x1
 Xn196 n195 n196 vddr inv_x1
-Xpre_lo_t03 n188 n196 pre_lo_t03 vddr nand2_x2
+Xpre_lo_t03 n188 n194 n196 pre_lo_t03 vddr nand3_x2
 Xen_lo_t03 pre_lo_t03 en_lo_t03 vddr inv_x8
 Xenb_lo_t03 en_lo_t03 enb_lo_t03 vddr inv_x4
 Xfb_lo_t03 enb_lo_t03 fb_lo_t03 vddr inv_x1
 Xn197 fb_hi_t03 fb_lo_t03 n197 vddr nor2_x1
-Xn198 n197 pre_hi_t03 pre_lo_t03 n198 vddr nand3_x1
+Xn198 pre_hi_t03 pre_lo_t03 n198 vddr nand2_x1
 Xn199 n198 n199 vddr inv_x1
-Xpre_cm_t03 n190 n199 pre_cm_t03 vddr nand2_x2
+Xpre_cm_t03 n190 n197 n199 pre_cm_t03 vddr nand3_x2
 Xen_cm_t03 pre_cm_t03 en_cm_t03 vddr inv_x8
 Xenb_cm_t03 en_cm_t03 enb_cm_t03 vddr inv_x4
 Xfb_cm_t03 enb_cm_t03 fb_cm_t03 vddr inv_x1
@@ -373,23 +391,23 @@ Xn210 n209 n210 vddr inv_x1
 Xn211 trial n202 n211 vddr nand2_x1
 Xn212 n211 n212 vddr inv_x1
 Xn213 fb_lo_t04 fb_cm_t04 n213 vddr nor2_x1
-Xn214 n213 pre_lo_t04 pre_cm_t04 n214 vddr nand3_x1
+Xn214 pre_lo_t04 pre_cm_t04 n214 vddr nand2_x1
 Xn215 n214 n215 vddr inv_x1
-Xpre_hi_t04 n207 n215 pre_hi_t04 vddr nand2_x2
+Xpre_hi_t04 n207 n213 n215 pre_hi_t04 vddr nand3_x2
 Xen_hi_t04 pre_hi_t04 en_hi_t04 vddr inv_x8
 Xenb_hi_t04 en_hi_t04 enb_hi_t04 vddr inv_x4
 Xfb_hi_t04 enb_hi_t04 fb_hi_t04 vddr inv_x1
 Xn216 fb_hi_t04 fb_cm_t04 n216 vddr nor2_x1
-Xn217 n216 pre_hi_t04 pre_cm_t04 n217 vddr nand3_x1
+Xn217 pre_hi_t04 pre_cm_t04 n217 vddr nand2_x1
 Xn218 n217 n218 vddr inv_x1
-Xpre_lo_t04 n210 n218 pre_lo_t04 vddr nand2_x2
+Xpre_lo_t04 n210 n216 n218 pre_lo_t04 vddr nand3_x2
 Xen_lo_t04 pre_lo_t04 en_lo_t04 vddr inv_x8
 Xenb_lo_t04 en_lo_t04 enb_lo_t04 vddr inv_x4
 Xfb_lo_t04 enb_lo_t04 fb_lo_t04 vddr inv_x1
 Xn219 fb_hi_t04 fb_lo_t04 n219 vddr nor2_x1
-Xn220 n219 pre_hi_t04 pre_lo_t04 n220 vddr nand3_x1
+Xn220 pre_hi_t04 pre_lo_t04 n220 vddr nand2_x1
 Xn221 n220 n221 vddr inv_x1
-Xpre_cm_t04 n212 n221 pre_cm_t04 vddr nand2_x2
+Xpre_cm_t04 n212 n219 n221 pre_cm_t04 vddr nand3_x2
 Xen_cm_t04 pre_cm_t04 en_cm_t04 vddr inv_x8
 Xenb_cm_t04 en_cm_t04 enb_cm_t04 vddr inv_x4
 Xfb_cm_t04 enb_cm_t04 fb_cm_t04 vddr inv_x1
@@ -409,23 +427,23 @@ Xn232 n231 n232 vddr inv_x1
 Xn233 trial n224 n233 vddr nand2_x1
 Xn234 n233 n234 vddr inv_x1
 Xn235 fb_lo_t05 fb_cm_t05 n235 vddr nor2_x1
-Xn236 n235 pre_lo_t05 pre_cm_t05 n236 vddr nand3_x1
+Xn236 pre_lo_t05 pre_cm_t05 n236 vddr nand2_x1
 Xn237 n236 n237 vddr inv_x1
-Xpre_hi_t05 n229 n237 pre_hi_t05 vddr nand2_x2
+Xpre_hi_t05 n229 n235 n237 pre_hi_t05 vddr nand3_x2
 Xen_hi_t05 pre_hi_t05 en_hi_t05 vddr inv_x8
 Xenb_hi_t05 en_hi_t05 enb_hi_t05 vddr inv_x4
 Xfb_hi_t05 enb_hi_t05 fb_hi_t05 vddr inv_x1
 Xn238 fb_hi_t05 fb_cm_t05 n238 vddr nor2_x1
-Xn239 n238 pre_hi_t05 pre_cm_t05 n239 vddr nand3_x1
+Xn239 pre_hi_t05 pre_cm_t05 n239 vddr nand2_x1
 Xn240 n239 n240 vddr inv_x1
-Xpre_lo_t05 n232 n240 pre_lo_t05 vddr nand2_x2
+Xpre_lo_t05 n232 n238 n240 pre_lo_t05 vddr nand3_x2
 Xen_lo_t05 pre_lo_t05 en_lo_t05 vddr inv_x8
 Xenb_lo_t05 en_lo_t05 enb_lo_t05 vddr inv_x4
 Xfb_lo_t05 enb_lo_t05 fb_lo_t05 vddr inv_x1
 Xn241 fb_hi_t05 fb_lo_t05 n241 vddr nor2_x1
-Xn242 n241 pre_hi_t05 pre_lo_t05 n242 vddr nand3_x1
+Xn242 pre_hi_t05 pre_lo_t05 n242 vddr nand2_x1
 Xn243 n242 n243 vddr inv_x1
-Xpre_cm_t05 n234 n243 pre_cm_t05 vddr nand2_x2
+Xpre_cm_t05 n234 n241 n243 pre_cm_t05 vddr nand3_x2
 Xen_cm_t05 pre_cm_t05 en_cm_t05 vddr inv_x8
 Xenb_cm_t05 en_cm_t05 enb_cm_t05 vddr inv_x4
 Xfb_cm_t05 enb_cm_t05 fb_cm_t05 vddr inv_x1
@@ -445,23 +463,23 @@ Xn254 n253 n254 vddr inv_x1
 Xn255 trial n246 n255 vddr nand2_x1
 Xn256 n255 n256 vddr inv_x1
 Xn257 fb_lo_t06 fb_cm_t06 n257 vddr nor2_x1
-Xn258 n257 pre_lo_t06 pre_cm_t06 n258 vddr nand3_x1
+Xn258 pre_lo_t06 pre_cm_t06 n258 vddr nand2_x1
 Xn259 n258 n259 vddr inv_x1
-Xpre_hi_t06 n251 n259 pre_hi_t06 vddr nand2_x2
+Xpre_hi_t06 n251 n257 n259 pre_hi_t06 vddr nand3_x2
 Xen_hi_t06 pre_hi_t06 en_hi_t06 vddr inv_x8
 Xenb_hi_t06 en_hi_t06 enb_hi_t06 vddr inv_x4
 Xfb_hi_t06 enb_hi_t06 fb_hi_t06 vddr inv_x1
 Xn260 fb_hi_t06 fb_cm_t06 n260 vddr nor2_x1
-Xn261 n260 pre_hi_t06 pre_cm_t06 n261 vddr nand3_x1
+Xn261 pre_hi_t06 pre_cm_t06 n261 vddr nand2_x1
 Xn262 n261 n262 vddr inv_x1
-Xpre_lo_t06 n254 n262 pre_lo_t06 vddr nand2_x2
+Xpre_lo_t06 n254 n260 n262 pre_lo_t06 vddr nand3_x2
 Xen_lo_t06 pre_lo_t06 en_lo_t06 vddr inv_x8
 Xenb_lo_t06 en_lo_t06 enb_lo_t06 vddr inv_x4
 Xfb_lo_t06 enb_lo_t06 fb_lo_t06 vddr inv_x1
 Xn263 fb_hi_t06 fb_lo_t06 n263 vddr nor2_x1
-Xn264 n263 pre_hi_t06 pre_lo_t06 n264 vddr nand3_x1
+Xn264 pre_hi_t06 pre_lo_t06 n264 vddr nand2_x1
 Xn265 n264 n265 vddr inv_x1
-Xpre_cm_t06 n256 n265 pre_cm_t06 vddr nand2_x2
+Xpre_cm_t06 n256 n263 n265 pre_cm_t06 vddr nand3_x2
 Xen_cm_t06 pre_cm_t06 en_cm_t06 vddr inv_x8
 Xenb_cm_t06 en_cm_t06 enb_cm_t06 vddr inv_x4
 Xfb_cm_t06 enb_cm_t06 fb_cm_t06 vddr inv_x1
@@ -481,23 +499,23 @@ Xn276 n275 n276 vddr inv_x1
 Xn277 trial n268 n277 vddr nand2_x1
 Xn278 n277 n278 vddr inv_x1
 Xn279 fb_lo_t07 fb_cm_t07 n279 vddr nor2_x1
-Xn280 n279 pre_lo_t07 pre_cm_t07 n280 vddr nand3_x1
+Xn280 pre_lo_t07 pre_cm_t07 n280 vddr nand2_x1
 Xn281 n280 n281 vddr inv_x1
-Xpre_hi_t07 n273 n281 pre_hi_t07 vddr nand2_x2
+Xpre_hi_t07 n273 n279 n281 pre_hi_t07 vddr nand3_x2
 Xen_hi_t07 pre_hi_t07 en_hi_t07 vddr inv_x8
 Xenb_hi_t07 en_hi_t07 enb_hi_t07 vddr inv_x4
 Xfb_hi_t07 enb_hi_t07 fb_hi_t07 vddr inv_x1
 Xn282 fb_hi_t07 fb_cm_t07 n282 vddr nor2_x1
-Xn283 n282 pre_hi_t07 pre_cm_t07 n283 vddr nand3_x1
+Xn283 pre_hi_t07 pre_cm_t07 n283 vddr nand2_x1
 Xn284 n283 n284 vddr inv_x1
-Xpre_lo_t07 n276 n284 pre_lo_t07 vddr nand2_x2
+Xpre_lo_t07 n276 n282 n284 pre_lo_t07 vddr nand3_x2
 Xen_lo_t07 pre_lo_t07 en_lo_t07 vddr inv_x8
 Xenb_lo_t07 en_lo_t07 enb_lo_t07 vddr inv_x4
 Xfb_lo_t07 enb_lo_t07 fb_lo_t07 vddr inv_x1
 Xn285 fb_hi_t07 fb_lo_t07 n285 vddr nor2_x1
-Xn286 n285 pre_hi_t07 pre_lo_t07 n286 vddr nand3_x1
+Xn286 pre_hi_t07 pre_lo_t07 n286 vddr nand2_x1
 Xn287 n286 n287 vddr inv_x1
-Xpre_cm_t07 n278 n287 pre_cm_t07 vddr nand2_x2
+Xpre_cm_t07 n278 n285 n287 pre_cm_t07 vddr nand3_x2
 Xen_cm_t07 pre_cm_t07 en_cm_t07 vddr inv_x8
 Xenb_cm_t07 en_cm_t07 enb_cm_t07 vddr inv_x4
 Xfb_cm_t07 enb_cm_t07 fb_cm_t07 vddr inv_x1
@@ -517,23 +535,23 @@ Xn298 n297 n298 vddr inv_x1
 Xn299 trial n290 n299 vddr nand2_x1
 Xn300 n299 n300 vddr inv_x1
 Xn301 fb_lo_t08 fb_cm_t08 n301 vddr nor2_x1
-Xn302 n301 pre_lo_t08 pre_cm_t08 n302 vddr nand3_x1
+Xn302 pre_lo_t08 pre_cm_t08 n302 vddr nand2_x1
 Xn303 n302 n303 vddr inv_x1
-Xpre_hi_t08 n295 n303 pre_hi_t08 vddr nand2_x2
+Xpre_hi_t08 n295 n301 n303 pre_hi_t08 vddr nand3_x2
 Xen_hi_t08 pre_hi_t08 en_hi_t08 vddr inv_x8
 Xenb_hi_t08 en_hi_t08 enb_hi_t08 vddr inv_x4
 Xfb_hi_t08 enb_hi_t08 fb_hi_t08 vddr inv_x1
 Xn304 fb_hi_t08 fb_cm_t08 n304 vddr nor2_x1
-Xn305 n304 pre_hi_t08 pre_cm_t08 n305 vddr nand3_x1
+Xn305 pre_hi_t08 pre_cm_t08 n305 vddr nand2_x1
 Xn306 n305 n306 vddr inv_x1
-Xpre_lo_t08 n298 n306 pre_lo_t08 vddr nand2_x2
+Xpre_lo_t08 n298 n304 n306 pre_lo_t08 vddr nand3_x2
 Xen_lo_t08 pre_lo_t08 en_lo_t08 vddr inv_x8
 Xenb_lo_t08 en_lo_t08 enb_lo_t08 vddr inv_x4
 Xfb_lo_t08 enb_lo_t08 fb_lo_t08 vddr inv_x1
 Xn307 fb_hi_t08 fb_lo_t08 n307 vddr nor2_x1
-Xn308 n307 pre_hi_t08 pre_lo_t08 n308 vddr nand3_x1
+Xn308 pre_hi_t08 pre_lo_t08 n308 vddr nand2_x1
 Xn309 n308 n309 vddr inv_x1
-Xpre_cm_t08 n300 n309 pre_cm_t08 vddr nand2_x2
+Xpre_cm_t08 n300 n307 n309 pre_cm_t08 vddr nand3_x2
 Xen_cm_t08 pre_cm_t08 en_cm_t08 vddr inv_x8
 Xenb_cm_t08 en_cm_t08 enb_cm_t08 vddr inv_x4
 Xfb_cm_t08 enb_cm_t08 fb_cm_t08 vddr inv_x1
@@ -553,23 +571,23 @@ Xn320 n319 n320 vddr inv_x1
 Xn321 trial n312 n321 vddr nand2_x1
 Xn322 n321 n322 vddr inv_x1
 Xn323 fb_lo_t09 fb_cm_t09 n323 vddr nor2_x1
-Xn324 n323 pre_lo_t09 pre_cm_t09 n324 vddr nand3_x1
+Xn324 pre_lo_t09 pre_cm_t09 n324 vddr nand2_x1
 Xn325 n324 n325 vddr inv_x1
-Xpre_hi_t09 n317 n325 pre_hi_t09 vddr nand2_x2
+Xpre_hi_t09 n317 n323 n325 pre_hi_t09 vddr nand3_x2
 Xen_hi_t09 pre_hi_t09 en_hi_t09 vddr inv_x8
 Xenb_hi_t09 en_hi_t09 enb_hi_t09 vddr inv_x4
 Xfb_hi_t09 enb_hi_t09 fb_hi_t09 vddr inv_x1
 Xn326 fb_hi_t09 fb_cm_t09 n326 vddr nor2_x1
-Xn327 n326 pre_hi_t09 pre_cm_t09 n327 vddr nand3_x1
+Xn327 pre_hi_t09 pre_cm_t09 n327 vddr nand2_x1
 Xn328 n327 n328 vddr inv_x1
-Xpre_lo_t09 n320 n328 pre_lo_t09 vddr nand2_x2
+Xpre_lo_t09 n320 n326 n328 pre_lo_t09 vddr nand3_x2
 Xen_lo_t09 pre_lo_t09 en_lo_t09 vddr inv_x8
 Xenb_lo_t09 en_lo_t09 enb_lo_t09 vddr inv_x4
 Xfb_lo_t09 enb_lo_t09 fb_lo_t09 vddr inv_x1
 Xn329 fb_hi_t09 fb_lo_t09 n329 vddr nor2_x1
-Xn330 n329 pre_hi_t09 pre_lo_t09 n330 vddr nand3_x1
+Xn330 pre_hi_t09 pre_lo_t09 n330 vddr nand2_x1
 Xn331 n330 n331 vddr inv_x1
-Xpre_cm_t09 n322 n331 pre_cm_t09 vddr nand2_x2
+Xpre_cm_t09 n322 n329 n331 pre_cm_t09 vddr nand3_x2
 Xen_cm_t09 pre_cm_t09 en_cm_t09 vddr inv_x8
 Xenb_cm_t09 en_cm_t09 enb_cm_t09 vddr inv_x4
 Xfb_cm_t09 enb_cm_t09 fb_cm_t09 vddr inv_x1
@@ -589,23 +607,23 @@ Xn342 n341 n342 vddr inv_x1
 Xn343 trial n334 n343 vddr nand2_x1
 Xn344 n343 n344 vddr inv_x1
 Xn345 fb_lo_t10 fb_cm_t10 n345 vddr nor2_x1
-Xn346 n345 pre_lo_t10 pre_cm_t10 n346 vddr nand3_x1
+Xn346 pre_lo_t10 pre_cm_t10 n346 vddr nand2_x1
 Xn347 n346 n347 vddr inv_x1
-Xpre_hi_t10 n339 n347 pre_hi_t10 vddr nand2_x2
+Xpre_hi_t10 n339 n345 n347 pre_hi_t10 vddr nand3_x2
 Xen_hi_t10 pre_hi_t10 en_hi_t10 vddr inv_x8
 Xenb_hi_t10 en_hi_t10 enb_hi_t10 vddr inv_x4
 Xfb_hi_t10 enb_hi_t10 fb_hi_t10 vddr inv_x1
 Xn348 fb_hi_t10 fb_cm_t10 n348 vddr nor2_x1
-Xn349 n348 pre_hi_t10 pre_cm_t10 n349 vddr nand3_x1
+Xn349 pre_hi_t10 pre_cm_t10 n349 vddr nand2_x1
 Xn350 n349 n350 vddr inv_x1
-Xpre_lo_t10 n342 n350 pre_lo_t10 vddr nand2_x2
+Xpre_lo_t10 n342 n348 n350 pre_lo_t10 vddr nand3_x2
 Xen_lo_t10 pre_lo_t10 en_lo_t10 vddr inv_x8
 Xenb_lo_t10 en_lo_t10 enb_lo_t10 vddr inv_x4
 Xfb_lo_t10 enb_lo_t10 fb_lo_t10 vddr inv_x1
 Xn351 fb_hi_t10 fb_lo_t10 n351 vddr nor2_x1
-Xn352 n351 pre_hi_t10 pre_lo_t10 n352 vddr nand3_x1
+Xn352 pre_hi_t10 pre_lo_t10 n352 vddr nand2_x1
 Xn353 n352 n353 vddr inv_x1
-Xpre_cm_t10 n344 n353 pre_cm_t10 vddr nand2_x2
+Xpre_cm_t10 n344 n351 n353 pre_cm_t10 vddr nand3_x2
 Xen_cm_t10 pre_cm_t10 en_cm_t10 vddr inv_x8
 Xenb_cm_t10 en_cm_t10 enb_cm_t10 vddr inv_x4
 Xfb_cm_t10 enb_cm_t10 fb_cm_t10 vddr inv_x1
@@ -625,23 +643,23 @@ Xn364 n363 n364 vddr inv_x1
 Xn365 trial n356 n365 vddr nand2_x1
 Xn366 n365 n366 vddr inv_x1
 Xn367 fb_lo_t11 fb_cm_t11 n367 vddr nor2_x1
-Xn368 n367 pre_lo_t11 pre_cm_t11 n368 vddr nand3_x1
+Xn368 pre_lo_t11 pre_cm_t11 n368 vddr nand2_x1
 Xn369 n368 n369 vddr inv_x1
-Xpre_hi_t11 n361 n369 pre_hi_t11 vddr nand2_x2
+Xpre_hi_t11 n361 n367 n369 pre_hi_t11 vddr nand3_x2
 Xen_hi_t11 pre_hi_t11 en_hi_t11 vddr inv_x8
 Xenb_hi_t11 en_hi_t11 enb_hi_t11 vddr inv_x4
 Xfb_hi_t11 enb_hi_t11 fb_hi_t11 vddr inv_x1
 Xn370 fb_hi_t11 fb_cm_t11 n370 vddr nor2_x1
-Xn371 n370 pre_hi_t11 pre_cm_t11 n371 vddr nand3_x1
+Xn371 pre_hi_t11 pre_cm_t11 n371 vddr nand2_x1
 Xn372 n371 n372 vddr inv_x1
-Xpre_lo_t11 n364 n372 pre_lo_t11 vddr nand2_x2
+Xpre_lo_t11 n364 n370 n372 pre_lo_t11 vddr nand3_x2
 Xen_lo_t11 pre_lo_t11 en_lo_t11 vddr inv_x8
 Xenb_lo_t11 en_lo_t11 enb_lo_t11 vddr inv_x4
 Xfb_lo_t11 enb_lo_t11 fb_lo_t11 vddr inv_x1
 Xn373 fb_hi_t11 fb_lo_t11 n373 vddr nor2_x1
-Xn374 n373 pre_hi_t11 pre_lo_t11 n374 vddr nand3_x1
+Xn374 pre_hi_t11 pre_lo_t11 n374 vddr nand2_x1
 Xn375 n374 n375 vddr inv_x1
-Xpre_cm_t11 n366 n375 pre_cm_t11 vddr nand2_x2
+Xpre_cm_t11 n366 n373 n375 pre_cm_t11 vddr nand3_x2
 Xen_cm_t11 pre_cm_t11 en_cm_t11 vddr inv_x8
 Xenb_cm_t11 en_cm_t11 enb_cm_t11 vddr inv_x4
 Xfb_cm_t11 enb_cm_t11 fb_cm_t11 vddr inv_x1
@@ -661,23 +679,23 @@ Xn386 n385 n386 vddr inv_x1
 Xn387 trial n378 n387 vddr nand2_x1
 Xn388 n387 n388 vddr inv_x1
 Xn389 fb_lo_t12 fb_cm_t12 n389 vddr nor2_x1
-Xn390 n389 pre_lo_t12 pre_cm_t12 n390 vddr nand3_x1
+Xn390 pre_lo_t12 pre_cm_t12 n390 vddr nand2_x1
 Xn391 n390 n391 vddr inv_x1
-Xpre_hi_t12 n383 n391 pre_hi_t12 vddr nand2_x2
+Xpre_hi_t12 n383 n389 n391 pre_hi_t12 vddr nand3_x2
 Xen_hi_t12 pre_hi_t12 en_hi_t12 vddr inv_x8
 Xenb_hi_t12 en_hi_t12 enb_hi_t12 vddr inv_x4
 Xfb_hi_t12 enb_hi_t12 fb_hi_t12 vddr inv_x1
 Xn392 fb_hi_t12 fb_cm_t12 n392 vddr nor2_x1
-Xn393 n392 pre_hi_t12 pre_cm_t12 n393 vddr nand3_x1
+Xn393 pre_hi_t12 pre_cm_t12 n393 vddr nand2_x1
 Xn394 n393 n394 vddr inv_x1
-Xpre_lo_t12 n386 n394 pre_lo_t12 vddr nand2_x2
+Xpre_lo_t12 n386 n392 n394 pre_lo_t12 vddr nand3_x2
 Xen_lo_t12 pre_lo_t12 en_lo_t12 vddr inv_x8
 Xenb_lo_t12 en_lo_t12 enb_lo_t12 vddr inv_x4
 Xfb_lo_t12 enb_lo_t12 fb_lo_t12 vddr inv_x1
 Xn395 fb_hi_t12 fb_lo_t12 n395 vddr nor2_x1
-Xn396 n395 pre_hi_t12 pre_lo_t12 n396 vddr nand3_x1
+Xn396 pre_hi_t12 pre_lo_t12 n396 vddr nand2_x1
 Xn397 n396 n397 vddr inv_x1
-Xpre_cm_t12 n388 n397 pre_cm_t12 vddr nand2_x2
+Xpre_cm_t12 n388 n395 n397 pre_cm_t12 vddr nand3_x2
 Xen_cm_t12 pre_cm_t12 en_cm_t12 vddr inv_x8
 Xenb_cm_t12 en_cm_t12 enb_cm_t12 vddr inv_x4
 Xfb_cm_t12 enb_cm_t12 fb_cm_t12 vddr inv_x1
@@ -697,23 +715,23 @@ Xn408 n407 n408 vddr inv_x1
 Xn409 trial n400 n409 vddr nand2_x1
 Xn410 n409 n410 vddr inv_x1
 Xn411 fb_lo_t13 fb_cm_t13 n411 vddr nor2_x1
-Xn412 n411 pre_lo_t13 pre_cm_t13 n412 vddr nand3_x1
+Xn412 pre_lo_t13 pre_cm_t13 n412 vddr nand2_x1
 Xn413 n412 n413 vddr inv_x1
-Xpre_hi_t13 n405 n413 pre_hi_t13 vddr nand2_x2
+Xpre_hi_t13 n405 n411 n413 pre_hi_t13 vddr nand3_x2
 Xen_hi_t13 pre_hi_t13 en_hi_t13 vddr inv_x8
 Xenb_hi_t13 en_hi_t13 enb_hi_t13 vddr inv_x4
 Xfb_hi_t13 enb_hi_t13 fb_hi_t13 vddr inv_x1
 Xn414 fb_hi_t13 fb_cm_t13 n414 vddr nor2_x1
-Xn415 n414 pre_hi_t13 pre_cm_t13 n415 vddr nand3_x1
+Xn415 pre_hi_t13 pre_cm_t13 n415 vddr nand2_x1
 Xn416 n415 n416 vddr inv_x1
-Xpre_lo_t13 n408 n416 pre_lo_t13 vddr nand2_x2
+Xpre_lo_t13 n408 n414 n416 pre_lo_t13 vddr nand3_x2
 Xen_lo_t13 pre_lo_t13 en_lo_t13 vddr inv_x8
 Xenb_lo_t13 en_lo_t13 enb_lo_t13 vddr inv_x4
 Xfb_lo_t13 enb_lo_t13 fb_lo_t13 vddr inv_x1
 Xn417 fb_hi_t13 fb_lo_t13 n417 vddr nor2_x1
-Xn418 n417 pre_hi_t13 pre_lo_t13 n418 vddr nand3_x1
+Xn418 pre_hi_t13 pre_lo_t13 n418 vddr nand2_x1
 Xn419 n418 n419 vddr inv_x1
-Xpre_cm_t13 n410 n419 pre_cm_t13 vddr nand2_x2
+Xpre_cm_t13 n410 n417 n419 pre_cm_t13 vddr nand3_x2
 Xen_cm_t13 pre_cm_t13 en_cm_t13 vddr inv_x8
 Xenb_cm_t13 en_cm_t13 enb_cm_t13 vddr inv_x4
 Xfb_cm_t13 enb_cm_t13 fb_cm_t13 vddr inv_x1
@@ -733,23 +751,23 @@ Xn430 n429 n430 vddr inv_x1
 Xn431 trial n422 n431 vddr nand2_x1
 Xn432 n431 n432 vddr inv_x1
 Xn433 fb_lo_t14 fb_cm_t14 n433 vddr nor2_x1
-Xn434 n433 pre_lo_t14 pre_cm_t14 n434 vddr nand3_x1
+Xn434 pre_lo_t14 pre_cm_t14 n434 vddr nand2_x1
 Xn435 n434 n435 vddr inv_x1
-Xpre_hi_t14 n427 n435 pre_hi_t14 vddr nand2_x2
+Xpre_hi_t14 n427 n433 n435 pre_hi_t14 vddr nand3_x2
 Xen_hi_t14 pre_hi_t14 en_hi_t14 vddr inv_x8
 Xenb_hi_t14 en_hi_t14 enb_hi_t14 vddr inv_x4
 Xfb_hi_t14 enb_hi_t14 fb_hi_t14 vddr inv_x1
 Xn436 fb_hi_t14 fb_cm_t14 n436 vddr nor2_x1
-Xn437 n436 pre_hi_t14 pre_cm_t14 n437 vddr nand3_x1
+Xn437 pre_hi_t14 pre_cm_t14 n437 vddr nand2_x1
 Xn438 n437 n438 vddr inv_x1
-Xpre_lo_t14 n430 n438 pre_lo_t14 vddr nand2_x2
+Xpre_lo_t14 n430 n436 n438 pre_lo_t14 vddr nand3_x2
 Xen_lo_t14 pre_lo_t14 en_lo_t14 vddr inv_x8
 Xenb_lo_t14 en_lo_t14 enb_lo_t14 vddr inv_x4
 Xfb_lo_t14 enb_lo_t14 fb_lo_t14 vddr inv_x1
 Xn439 fb_hi_t14 fb_lo_t14 n439 vddr nor2_x1
-Xn440 n439 pre_hi_t14 pre_lo_t14 n440 vddr nand3_x1
+Xn440 pre_hi_t14 pre_lo_t14 n440 vddr nand2_x1
 Xn441 n440 n441 vddr inv_x1
-Xpre_cm_t14 n432 n441 pre_cm_t14 vddr nand2_x2
+Xpre_cm_t14 n432 n439 n441 pre_cm_t14 vddr nand3_x2
 Xen_cm_t14 pre_cm_t14 en_cm_t14 vddr inv_x8
 Xenb_cm_t14 en_cm_t14 enb_cm_t14 vddr inv_x4
 Xfb_cm_t14 enb_cm_t14 fb_cm_t14 vddr inv_x1
@@ -769,23 +787,23 @@ Xn452 n451 n452 vddr inv_x1
 Xn453 trial n444 n453 vddr nand2_x1
 Xn454 n453 n454 vddr inv_x1
 Xn455 fb_lo_t15 fb_cm_t15 n455 vddr nor2_x1
-Xn456 n455 pre_lo_t15 pre_cm_t15 n456 vddr nand3_x1
+Xn456 pre_lo_t15 pre_cm_t15 n456 vddr nand2_x1
 Xn457 n456 n457 vddr inv_x1
-Xpre_hi_t15 n449 n457 pre_hi_t15 vddr nand2_x2
+Xpre_hi_t15 n449 n455 n457 pre_hi_t15 vddr nand3_x2
 Xen_hi_t15 pre_hi_t15 en_hi_t15 vddr inv_x8
 Xenb_hi_t15 en_hi_t15 enb_hi_t15 vddr inv_x4
 Xfb_hi_t15 enb_hi_t15 fb_hi_t15 vddr inv_x1
 Xn458 fb_hi_t15 fb_cm_t15 n458 vddr nor2_x1
-Xn459 n458 pre_hi_t15 pre_cm_t15 n459 vddr nand3_x1
+Xn459 pre_hi_t15 pre_cm_t15 n459 vddr nand2_x1
 Xn460 n459 n460 vddr inv_x1
-Xpre_lo_t15 n452 n460 pre_lo_t15 vddr nand2_x2
+Xpre_lo_t15 n452 n458 n460 pre_lo_t15 vddr nand3_x2
 Xen_lo_t15 pre_lo_t15 en_lo_t15 vddr inv_x8
 Xenb_lo_t15 en_lo_t15 enb_lo_t15 vddr inv_x4
 Xfb_lo_t15 enb_lo_t15 fb_lo_t15 vddr inv_x1
 Xn461 fb_hi_t15 fb_lo_t15 n461 vddr nor2_x1
-Xn462 n461 pre_hi_t15 pre_lo_t15 n462 vddr nand3_x1
+Xn462 pre_hi_t15 pre_lo_t15 n462 vddr nand2_x1
 Xn463 n462 n463 vddr inv_x1
-Xpre_cm_t15 n454 n463 pre_cm_t15 vddr nand2_x2
+Xpre_cm_t15 n454 n461 n463 pre_cm_t15 vddr nand3_x2
 Xen_cm_t15 pre_cm_t15 en_cm_t15 vddr inv_x8
 Xenb_cm_t15 en_cm_t15 enb_cm_t15 vddr inv_x4
 Xfb_cm_t15 enb_cm_t15 fb_cm_t15 vddr inv_x1
@@ -805,23 +823,23 @@ Xn474 n473 n474 vddr inv_x1
 Xn475 trial n466 n475 vddr nand2_x1
 Xn476 n475 n476 vddr inv_x1
 Xn477 fb_lo_b16 fb_cm_b16 n477 vddr nor2_x1
-Xn478 n477 pre_lo_b16 pre_cm_b16 n478 vddr nand3_x1
+Xn478 pre_lo_b16 pre_cm_b16 n478 vddr nand2_x1
 Xn479 n478 n479 vddr inv_x1
-Xpre_hi_b16 n471 n479 pre_hi_b16 vddr nand2_x1
+Xpre_hi_b16 n471 n477 n479 pre_hi_b16 vddr nand3_x2
 Xen_hi_b16 pre_hi_b16 en_hi_b16 vddr inv_x4
 Xenb_hi_b16 en_hi_b16 enb_hi_b16 vddr inv_x2
 Xfb_hi_b16 enb_hi_b16 fb_hi_b16 vddr inv_x1
 Xn480 fb_hi_b16 fb_cm_b16 n480 vddr nor2_x1
-Xn481 n480 pre_hi_b16 pre_cm_b16 n481 vddr nand3_x1
+Xn481 pre_hi_b16 pre_cm_b16 n481 vddr nand2_x1
 Xn482 n481 n482 vddr inv_x1
-Xpre_lo_b16 n474 n482 pre_lo_b16 vddr nand2_x1
+Xpre_lo_b16 n474 n480 n482 pre_lo_b16 vddr nand3_x2
 Xen_lo_b16 pre_lo_b16 en_lo_b16 vddr inv_x4
 Xenb_lo_b16 en_lo_b16 enb_lo_b16 vddr inv_x2
 Xfb_lo_b16 enb_lo_b16 fb_lo_b16 vddr inv_x1
 Xn483 fb_hi_b16 fb_lo_b16 n483 vddr nor2_x1
-Xn484 n483 pre_hi_b16 pre_lo_b16 n484 vddr nand3_x1
+Xn484 pre_hi_b16 pre_lo_b16 n484 vddr nand2_x1
 Xn485 n484 n485 vddr inv_x1
-Xpre_cm_b16 n476 n485 pre_cm_b16 vddr nand2_x1
+Xpre_cm_b16 n476 n483 n485 pre_cm_b16 vddr nand3_x1
 Xen_cm_b16 pre_cm_b16 en_cm_b16 vddr inv_x4
 Xenb_cm_b16 en_cm_b16 enb_cm_b16 vddr inv_x2
 Xfb_cm_b16 enb_cm_b16 fb_cm_b16 vddr inv_x1
@@ -841,23 +859,23 @@ Xn496 n495 n496 vddr inv_x1
 Xn497 trial n488 n497 vddr nand2_x1
 Xn498 n497 n498 vddr inv_x1
 Xn499 fb_lo_b8 fb_cm_b8 n499 vddr nor2_x1
-Xn500 n499 pre_lo_b8 pre_cm_b8 n500 vddr nand3_x1
+Xn500 pre_lo_b8 pre_cm_b8 n500 vddr nand2_x1
 Xn501 n500 n501 vddr inv_x1
-Xpre_hi_b8 n493 n501 pre_hi_b8 vddr nand2_x1
+Xpre_hi_b8 n493 n499 n501 pre_hi_b8 vddr nand3_x1
 Xen_hi_b8 pre_hi_b8 en_hi_b8 vddr inv_x2
 Xenb_hi_b8 en_hi_b8 enb_hi_b8 vddr inv_x1
 Xfb_hi_b8 enb_hi_b8 fb_hi_b8 vddr inv_x1
 Xn502 fb_hi_b8 fb_cm_b8 n502 vddr nor2_x1
-Xn503 n502 pre_hi_b8 pre_cm_b8 n503 vddr nand3_x1
+Xn503 pre_hi_b8 pre_cm_b8 n503 vddr nand2_x1
 Xn504 n503 n504 vddr inv_x1
-Xpre_lo_b8 n496 n504 pre_lo_b8 vddr nand2_x1
+Xpre_lo_b8 n496 n502 n504 pre_lo_b8 vddr nand3_x1
 Xen_lo_b8 pre_lo_b8 en_lo_b8 vddr inv_x2
 Xenb_lo_b8 en_lo_b8 enb_lo_b8 vddr inv_x1
 Xfb_lo_b8 enb_lo_b8 fb_lo_b8 vddr inv_x1
 Xn505 fb_hi_b8 fb_lo_b8 n505 vddr nor2_x1
-Xn506 n505 pre_hi_b8 pre_lo_b8 n506 vddr nand3_x1
+Xn506 pre_hi_b8 pre_lo_b8 n506 vddr nand2_x1
 Xn507 n506 n507 vddr inv_x1
-Xpre_cm_b8 n498 n507 pre_cm_b8 vddr nand2_x1
+Xpre_cm_b8 n498 n505 n507 pre_cm_b8 vddr nand3_x1
 Xen_cm_b8 pre_cm_b8 en_cm_b8 vddr inv_x2
 Xenb_cm_b8 en_cm_b8 enb_cm_b8 vddr inv_x1
 Xfb_cm_b8 enb_cm_b8 fb_cm_b8 vddr inv_x1
@@ -877,23 +895,23 @@ Xn518 n517 n518 vddr inv_x1
 Xn519 trial n510 n519 vddr nand2_x1
 Xn520 n519 n520 vddr inv_x1
 Xn521 fb_lo_b4 fb_cm_b4 n521 vddr nor2_x1
-Xn522 n521 pre_lo_b4 pre_cm_b4 n522 vddr nand3_x1
+Xn522 pre_lo_b4 pre_cm_b4 n522 vddr nand2_x1
 Xn523 n522 n523 vddr inv_x1
-Xpre_hi_b4 n515 n523 pre_hi_b4 vddr nand2_x1
+Xpre_hi_b4 n515 n521 n523 pre_hi_b4 vddr nand3_x1
 Xen_hi_b4 pre_hi_b4 en_hi_b4 vddr inv_x2
 Xenb_hi_b4 en_hi_b4 enb_hi_b4 vddr inv_x1
 Xfb_hi_b4 enb_hi_b4 fb_hi_b4 vddr inv_x1
 Xn524 fb_hi_b4 fb_cm_b4 n524 vddr nor2_x1
-Xn525 n524 pre_hi_b4 pre_cm_b4 n525 vddr nand3_x1
+Xn525 pre_hi_b4 pre_cm_b4 n525 vddr nand2_x1
 Xn526 n525 n526 vddr inv_x1
-Xpre_lo_b4 n518 n526 pre_lo_b4 vddr nand2_x1
+Xpre_lo_b4 n518 n524 n526 pre_lo_b4 vddr nand3_x1
 Xen_lo_b4 pre_lo_b4 en_lo_b4 vddr inv_x2
 Xenb_lo_b4 en_lo_b4 enb_lo_b4 vddr inv_x1
 Xfb_lo_b4 enb_lo_b4 fb_lo_b4 vddr inv_x1
 Xn527 fb_hi_b4 fb_lo_b4 n527 vddr nor2_x1
-Xn528 n527 pre_hi_b4 pre_lo_b4 n528 vddr nand3_x1
+Xn528 pre_hi_b4 pre_lo_b4 n528 vddr nand2_x1
 Xn529 n528 n529 vddr inv_x1
-Xpre_cm_b4 n520 n529 pre_cm_b4 vddr nand2_x1
+Xpre_cm_b4 n520 n527 n529 pre_cm_b4 vddr nand3_x1
 Xen_cm_b4 pre_cm_b4 en_cm_b4 vddr inv_x2
 Xenb_cm_b4 en_cm_b4 enb_cm_b4 vddr inv_x1
 Xfb_cm_b4 enb_cm_b4 fb_cm_b4 vddr inv_x1
@@ -913,23 +931,23 @@ Xn540 n539 n540 vddr inv_x1
 Xn541 trial n532 n541 vddr nand2_x1
 Xn542 n541 n542 vddr inv_x1
 Xn543 fb_lo_b2 fb_cm_b2 n543 vddr nor2_x1
-Xn544 n543 pre_lo_b2 pre_cm_b2 n544 vddr nand3_x1
+Xn544 pre_lo_b2 pre_cm_b2 n544 vddr nand2_x1
 Xn545 n544 n545 vddr inv_x1
-Xpre_hi_b2 n537 n545 pre_hi_b2 vddr nand2_x1
+Xpre_hi_b2 n537 n543 n545 pre_hi_b2 vddr nand3_x1
 Xen_hi_b2 pre_hi_b2 en_hi_b2 vddr inv_x2
 Xenb_hi_b2 en_hi_b2 enb_hi_b2 vddr inv_x1
 Xfb_hi_b2 enb_hi_b2 fb_hi_b2 vddr inv_x1
 Xn546 fb_hi_b2 fb_cm_b2 n546 vddr nor2_x1
-Xn547 n546 pre_hi_b2 pre_cm_b2 n547 vddr nand3_x1
+Xn547 pre_hi_b2 pre_cm_b2 n547 vddr nand2_x1
 Xn548 n547 n548 vddr inv_x1
-Xpre_lo_b2 n540 n548 pre_lo_b2 vddr nand2_x1
+Xpre_lo_b2 n540 n546 n548 pre_lo_b2 vddr nand3_x1
 Xen_lo_b2 pre_lo_b2 en_lo_b2 vddr inv_x2
 Xenb_lo_b2 en_lo_b2 enb_lo_b2 vddr inv_x1
 Xfb_lo_b2 enb_lo_b2 fb_lo_b2 vddr inv_x1
 Xn549 fb_hi_b2 fb_lo_b2 n549 vddr nor2_x1
-Xn550 n549 pre_hi_b2 pre_lo_b2 n550 vddr nand3_x1
+Xn550 pre_hi_b2 pre_lo_b2 n550 vddr nand2_x1
 Xn551 n550 n551 vddr inv_x1
-Xpre_cm_b2 n542 n551 pre_cm_b2 vddr nand2_x1
+Xpre_cm_b2 n542 n549 n551 pre_cm_b2 vddr nand3_x1
 Xen_cm_b2 pre_cm_b2 en_cm_b2 vddr inv_x2
 Xenb_cm_b2 en_cm_b2 enb_cm_b2 vddr inv_x1
 Xfb_cm_b2 enb_cm_b2 fb_cm_b2 vddr inv_x1
@@ -949,23 +967,23 @@ Xn562 n561 n562 vddr inv_x1
 Xn563 trial n554 n563 vddr nand2_x1
 Xn564 n563 n564 vddr inv_x1
 Xn565 fb_lo_b1 fb_cm_b1 n565 vddr nor2_x1
-Xn566 n565 pre_lo_b1 pre_cm_b1 n566 vddr nand3_x1
+Xn566 pre_lo_b1 pre_cm_b1 n566 vddr nand2_x1
 Xn567 n566 n567 vddr inv_x1
-Xpre_hi_b1 n559 n567 pre_hi_b1 vddr nand2_x1
+Xpre_hi_b1 n559 n565 n567 pre_hi_b1 vddr nand3_x1
 Xen_hi_b1 pre_hi_b1 en_hi_b1 vddr inv_x2
 Xenb_hi_b1 en_hi_b1 enb_hi_b1 vddr inv_x1
 Xfb_hi_b1 enb_hi_b1 fb_hi_b1 vddr inv_x1
 Xn568 fb_hi_b1 fb_cm_b1 n568 vddr nor2_x1
-Xn569 n568 pre_hi_b1 pre_cm_b1 n569 vddr nand3_x1
+Xn569 pre_hi_b1 pre_cm_b1 n569 vddr nand2_x1
 Xn570 n569 n570 vddr inv_x1
-Xpre_lo_b1 n562 n570 pre_lo_b1 vddr nand2_x1
+Xpre_lo_b1 n562 n568 n570 pre_lo_b1 vddr nand3_x1
 Xen_lo_b1 pre_lo_b1 en_lo_b1 vddr inv_x2
 Xenb_lo_b1 en_lo_b1 enb_lo_b1 vddr inv_x1
 Xfb_lo_b1 enb_lo_b1 fb_lo_b1 vddr inv_x1
 Xn571 fb_hi_b1 fb_lo_b1 n571 vddr nor2_x1
-Xn572 n571 pre_hi_b1 pre_lo_b1 n572 vddr nand3_x1
+Xn572 pre_hi_b1 pre_lo_b1 n572 vddr nand2_x1
 Xn573 n572 n573 vddr inv_x1
-Xpre_cm_b1 n564 n573 pre_cm_b1 vddr nand2_x1
+Xpre_cm_b1 n564 n571 n573 pre_cm_b1 vddr nand3_x1
 Xen_cm_b1 pre_cm_b1 en_cm_b1 vddr inv_x2
 Xenb_cm_b1 en_cm_b1 enb_cm_b1 vddr inv_x1
 Xfb_cm_b1 enb_cm_b1 fb_cm_b1 vddr inv_x1

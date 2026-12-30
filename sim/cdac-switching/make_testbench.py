@@ -70,6 +70,7 @@ BENCHES = {
     "ref400": (400, 0.001, 1),
     "ref1000": (1000, 0.001, 1),       # control: has to fail
     "vcm50": (0.001, 50, 1),
+    "drive": (10, 5, 1),               # candidate drive condition, no decoupling
 }
 
 

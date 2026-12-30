@@ -137,10 +137,11 @@ def build():
                 # A path is blocked while another is requested (`pre` low) or
                 # still on (`fb` high). Sensing `fb` alone lets a decode glitch
                 # turn the outgoing path back on before the incoming one shows.
+                # The request term is merged ahead of the gate, so that the
+                # release (`fb` falling, then `free`) is two gates from `pre`.
                 free = g.add(f"nor{len(others)}", [f"fb_{y}_{name}" for y in others])
-                ok = g.not_(g.add(f"nand{1 + len(others)}",
-                                  [free] + [f"pre_{y}_{name}" for y in others]))
-                g.add("nand2", [want[x], ok], pre, size=max(1, size // 2))
+                quiet = g.and_(*[f"pre_{y}_{name}" for y in others])
+                g.add("nand3", [want[x], free, quiet], pre, size=max(1, size // 2))
             else:
                 g.not_(want[x], pre)
             g.not_(pre, gate, size=2 * size)
@@ -150,7 +151,25 @@ def build():
                      [f"fb_{x}_{name}" for x in want])
         g.not_(g.add("nand2", ["park", free]), f"en_in_{name}", size=size)
         g.not_(f"en_in_{name}", f"enb_in_{name}", size=size)
+    size_for_fanout(g)
     return g
+
+
+FANOUT = 4                       # unit gate loads per unit of drive
+MAX_AUTO_SIZE = 8
+
+
+def size_for_fanout(logic):
+    """Upsize unit gates that drive many inputs (the count bits feed fifteen
+    element selects). Gates given a size keep it; logic is unchanged."""
+    load = {}
+    for i in range(len(logic.gates) - 1, -1, -1):
+        out, kind, inputs, size = logic.gates[i]
+        if size == 1 and (kind.startswith(("nand", "nor")) or kind == "inv"):
+            size = min(MAX_AUTO_SIZE, max(1, -(-load.get(out, 0) // FANOUT)))
+            logic.gates[i] = (out, kind, inputs, size)
+        for net in inputs:
+            load[net] = load.get(net, 0) + size
 
 
 INPUTS = ["clk", "rst_n", "sample_en"] + [f"dac{i}" for i in range(N)]

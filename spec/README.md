@@ -11,5 +11,5 @@ capacitor, the array and the matching requirement.
 the input switches and the input and reference drive limits.
 
 `decision-records/DR-0005-reference-switches-and-decode.md` (proposed, not ready
-for ratification: no PVT evidence) holds the reference switches, the decode and
+for ratification: device gate-to-bulk voltages over the assumed limit) holds the reference switches, the decode and
 the clock sequence.

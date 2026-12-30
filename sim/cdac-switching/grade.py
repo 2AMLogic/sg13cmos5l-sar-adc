@@ -194,7 +194,7 @@ def render(directory):
         env = report["environment"]
         remote = env.get("remote") or {}
         jobs = remote.get("job_id") or ", ".join(
-            str(s.get("job_id")) for s in remote.get("shards", []))
+            str(s.get("job_id")) for s in remote.get("fleet", remote.get("shards", [])))
         out(f"| {name} | {rref if rref >= 1 else 0} | {rcm if rcm >= 1 else 0} | "
             f"{len(good)} / {GRID} | {jobs} |")
     env = data["slow"][0]["environment"]
