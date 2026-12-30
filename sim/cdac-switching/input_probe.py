@@ -84,6 +84,8 @@ def recovered_corners(reports, identity, names, expected):
 def results(directory):
     print("# Isolated-well input sampling regression\n")
     for name in ("tone", "step"):
+        if name == "step":
+            print()
         with gzip.open(directory / f"{name}.report.json.gz", "rt") as handle:
             reports = [json.load(handle)]
         retry_path = directory / f"{name}.retries.json.gz"
@@ -132,7 +134,6 @@ def results(directory):
         for row, ok in zip(good, passing):
             if not ok:
                 print("- Outside allocation", *row)
-        print()
 
 
 

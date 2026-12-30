@@ -477,7 +477,7 @@ def main(argv):
         with open(directory / "record.md", "x") as handle:   # records are append-only
             handle.write(text)
     else:
-        print(text)
+        sys.stdout.write(text)
 
 
 if __name__ == "__main__":
