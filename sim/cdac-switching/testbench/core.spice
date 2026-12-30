@@ -853,147 +853,357 @@ Xc_p_t01 bp_p_t01 top_p cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=32
 XMin_p_t01 in_p g_p bp_p_t01 0 sg13_lv_nmos w=2.5u l=0.13u ng=1
 XMpkn_p_t01 in_p en_in_t01 bp_p_t01 0 sg13_lv_nmos w=0.25u l=0.13u ng=1
 XMpkp_p_t01 in_p enb_in_t01 bp_p_t01 vddr sg13_lv_pmos w=0.5u l=0.13u ng=1
-XMcm_p_t01 vcmn en_cm_t01 bp_p_t01 0 sg13_lv_nmos w=25u l=0.13u ng=5
+XMcm_p_t01 vcmn g_p_t01v bp_p_t01 0 sg13_lv_nmos w=12.5u l=0.13u ng=2
+XMn1_p_t01v n_p_t01v enb_cm_t01 0 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMp2_p_t01v p_p_t01v g_p_t01v vddr p_p_t01v sg13_lv_pmos w=5u l=0.13u ng=1
+XMp3_p_t01v g_p_t01v x_p_t01v p_p_t01v p_p_t01v sg13_lv_pmos w=5u l=0.13u ng=1
+XMn4_p_t01v n_p_t01v g_p_t01v vcmn 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMpx_p_t01v x_p_t01v en_cm_t01 vddr vddr sg13_lv_pmos w=1u l=0.13u ng=1
+XMn7_p_t01v x_p_t01v en_cm_t01 n_p_t01v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn8_p_t01v x_p_t01v g_p_t01v n_p_t01v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn6_p_t01v g_p_t01v vddr y_p_t01v 0 sg13_lv_nmos w=10u l=0.13u ng=2
+XMn5_p_t01v y_p_t01v enb_cm_t01 0 0 sg13_lv_nmos w=0.75u l=0.13u ng=1
+Xcb_p_t01v p_p_t01v n_p_t01v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=16
 XMrp_p_t01 vrefp enb_hi_t01 bp_p_t01 vddr sg13_lv_pmos w=18.75u l=0.13u ng=4
 XMrn_p_t01 vrefn en_lo_t01 bp_p_t01 0 sg13_lv_nmos w=7.5u l=0.13u ng=2
 Xc_p_t02 bp_p_t02 top_p cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=32
 XMin_p_t02 in_p g_p bp_p_t02 0 sg13_lv_nmos w=2.5u l=0.13u ng=1
 XMpkn_p_t02 in_p en_in_t02 bp_p_t02 0 sg13_lv_nmos w=0.25u l=0.13u ng=1
 XMpkp_p_t02 in_p enb_in_t02 bp_p_t02 vddr sg13_lv_pmos w=0.5u l=0.13u ng=1
-XMcm_p_t02 vcmn en_cm_t02 bp_p_t02 0 sg13_lv_nmos w=25u l=0.13u ng=5
+XMcm_p_t02 vcmn g_p_t02v bp_p_t02 0 sg13_lv_nmos w=12.5u l=0.13u ng=2
+XMn1_p_t02v n_p_t02v enb_cm_t02 0 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMp2_p_t02v p_p_t02v g_p_t02v vddr p_p_t02v sg13_lv_pmos w=5u l=0.13u ng=1
+XMp3_p_t02v g_p_t02v x_p_t02v p_p_t02v p_p_t02v sg13_lv_pmos w=5u l=0.13u ng=1
+XMn4_p_t02v n_p_t02v g_p_t02v vcmn 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMpx_p_t02v x_p_t02v en_cm_t02 vddr vddr sg13_lv_pmos w=1u l=0.13u ng=1
+XMn7_p_t02v x_p_t02v en_cm_t02 n_p_t02v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn8_p_t02v x_p_t02v g_p_t02v n_p_t02v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn6_p_t02v g_p_t02v vddr y_p_t02v 0 sg13_lv_nmos w=10u l=0.13u ng=2
+XMn5_p_t02v y_p_t02v enb_cm_t02 0 0 sg13_lv_nmos w=0.75u l=0.13u ng=1
+Xcb_p_t02v p_p_t02v n_p_t02v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=16
 XMrp_p_t02 vrefp enb_hi_t02 bp_p_t02 vddr sg13_lv_pmos w=18.75u l=0.13u ng=4
 XMrn_p_t02 vrefn en_lo_t02 bp_p_t02 0 sg13_lv_nmos w=7.5u l=0.13u ng=2
 Xc_p_t03 bp_p_t03 top_p cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=32
 XMin_p_t03 in_p g_p bp_p_t03 0 sg13_lv_nmos w=2.5u l=0.13u ng=1
 XMpkn_p_t03 in_p en_in_t03 bp_p_t03 0 sg13_lv_nmos w=0.25u l=0.13u ng=1
 XMpkp_p_t03 in_p enb_in_t03 bp_p_t03 vddr sg13_lv_pmos w=0.5u l=0.13u ng=1
-XMcm_p_t03 vcmn en_cm_t03 bp_p_t03 0 sg13_lv_nmos w=25u l=0.13u ng=5
+XMcm_p_t03 vcmn g_p_t03v bp_p_t03 0 sg13_lv_nmos w=12.5u l=0.13u ng=2
+XMn1_p_t03v n_p_t03v enb_cm_t03 0 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMp2_p_t03v p_p_t03v g_p_t03v vddr p_p_t03v sg13_lv_pmos w=5u l=0.13u ng=1
+XMp3_p_t03v g_p_t03v x_p_t03v p_p_t03v p_p_t03v sg13_lv_pmos w=5u l=0.13u ng=1
+XMn4_p_t03v n_p_t03v g_p_t03v vcmn 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMpx_p_t03v x_p_t03v en_cm_t03 vddr vddr sg13_lv_pmos w=1u l=0.13u ng=1
+XMn7_p_t03v x_p_t03v en_cm_t03 n_p_t03v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn8_p_t03v x_p_t03v g_p_t03v n_p_t03v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn6_p_t03v g_p_t03v vddr y_p_t03v 0 sg13_lv_nmos w=10u l=0.13u ng=2
+XMn5_p_t03v y_p_t03v enb_cm_t03 0 0 sg13_lv_nmos w=0.75u l=0.13u ng=1
+Xcb_p_t03v p_p_t03v n_p_t03v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=16
 XMrp_p_t03 vrefp enb_hi_t03 bp_p_t03 vddr sg13_lv_pmos w=18.75u l=0.13u ng=4
 XMrn_p_t03 vrefn en_lo_t03 bp_p_t03 0 sg13_lv_nmos w=7.5u l=0.13u ng=2
 Xc_p_t04 bp_p_t04 top_p cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=32
 XMin_p_t04 in_p g_p bp_p_t04 0 sg13_lv_nmos w=2.5u l=0.13u ng=1
 XMpkn_p_t04 in_p en_in_t04 bp_p_t04 0 sg13_lv_nmos w=0.25u l=0.13u ng=1
 XMpkp_p_t04 in_p enb_in_t04 bp_p_t04 vddr sg13_lv_pmos w=0.5u l=0.13u ng=1
-XMcm_p_t04 vcmn en_cm_t04 bp_p_t04 0 sg13_lv_nmos w=25u l=0.13u ng=5
+XMcm_p_t04 vcmn g_p_t04v bp_p_t04 0 sg13_lv_nmos w=12.5u l=0.13u ng=2
+XMn1_p_t04v n_p_t04v enb_cm_t04 0 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMp2_p_t04v p_p_t04v g_p_t04v vddr p_p_t04v sg13_lv_pmos w=5u l=0.13u ng=1
+XMp3_p_t04v g_p_t04v x_p_t04v p_p_t04v p_p_t04v sg13_lv_pmos w=5u l=0.13u ng=1
+XMn4_p_t04v n_p_t04v g_p_t04v vcmn 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMpx_p_t04v x_p_t04v en_cm_t04 vddr vddr sg13_lv_pmos w=1u l=0.13u ng=1
+XMn7_p_t04v x_p_t04v en_cm_t04 n_p_t04v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn8_p_t04v x_p_t04v g_p_t04v n_p_t04v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn6_p_t04v g_p_t04v vddr y_p_t04v 0 sg13_lv_nmos w=10u l=0.13u ng=2
+XMn5_p_t04v y_p_t04v enb_cm_t04 0 0 sg13_lv_nmos w=0.75u l=0.13u ng=1
+Xcb_p_t04v p_p_t04v n_p_t04v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=16
 XMrp_p_t04 vrefp enb_hi_t04 bp_p_t04 vddr sg13_lv_pmos w=18.75u l=0.13u ng=4
 XMrn_p_t04 vrefn en_lo_t04 bp_p_t04 0 sg13_lv_nmos w=7.5u l=0.13u ng=2
 Xc_p_t05 bp_p_t05 top_p cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=32
 XMin_p_t05 in_p g_p bp_p_t05 0 sg13_lv_nmos w=2.5u l=0.13u ng=1
 XMpkn_p_t05 in_p en_in_t05 bp_p_t05 0 sg13_lv_nmos w=0.25u l=0.13u ng=1
 XMpkp_p_t05 in_p enb_in_t05 bp_p_t05 vddr sg13_lv_pmos w=0.5u l=0.13u ng=1
-XMcm_p_t05 vcmn en_cm_t05 bp_p_t05 0 sg13_lv_nmos w=25u l=0.13u ng=5
+XMcm_p_t05 vcmn g_p_t05v bp_p_t05 0 sg13_lv_nmos w=12.5u l=0.13u ng=2
+XMn1_p_t05v n_p_t05v enb_cm_t05 0 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMp2_p_t05v p_p_t05v g_p_t05v vddr p_p_t05v sg13_lv_pmos w=5u l=0.13u ng=1
+XMp3_p_t05v g_p_t05v x_p_t05v p_p_t05v p_p_t05v sg13_lv_pmos w=5u l=0.13u ng=1
+XMn4_p_t05v n_p_t05v g_p_t05v vcmn 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMpx_p_t05v x_p_t05v en_cm_t05 vddr vddr sg13_lv_pmos w=1u l=0.13u ng=1
+XMn7_p_t05v x_p_t05v en_cm_t05 n_p_t05v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn8_p_t05v x_p_t05v g_p_t05v n_p_t05v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn6_p_t05v g_p_t05v vddr y_p_t05v 0 sg13_lv_nmos w=10u l=0.13u ng=2
+XMn5_p_t05v y_p_t05v enb_cm_t05 0 0 sg13_lv_nmos w=0.75u l=0.13u ng=1
+Xcb_p_t05v p_p_t05v n_p_t05v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=16
 XMrp_p_t05 vrefp enb_hi_t05 bp_p_t05 vddr sg13_lv_pmos w=18.75u l=0.13u ng=4
 XMrn_p_t05 vrefn en_lo_t05 bp_p_t05 0 sg13_lv_nmos w=7.5u l=0.13u ng=2
 Xc_p_t06 bp_p_t06 top_p cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=32
 XMin_p_t06 in_p g_p bp_p_t06 0 sg13_lv_nmos w=2.5u l=0.13u ng=1
 XMpkn_p_t06 in_p en_in_t06 bp_p_t06 0 sg13_lv_nmos w=0.25u l=0.13u ng=1
 XMpkp_p_t06 in_p enb_in_t06 bp_p_t06 vddr sg13_lv_pmos w=0.5u l=0.13u ng=1
-XMcm_p_t06 vcmn en_cm_t06 bp_p_t06 0 sg13_lv_nmos w=25u l=0.13u ng=5
+XMcm_p_t06 vcmn g_p_t06v bp_p_t06 0 sg13_lv_nmos w=12.5u l=0.13u ng=2
+XMn1_p_t06v n_p_t06v enb_cm_t06 0 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMp2_p_t06v p_p_t06v g_p_t06v vddr p_p_t06v sg13_lv_pmos w=5u l=0.13u ng=1
+XMp3_p_t06v g_p_t06v x_p_t06v p_p_t06v p_p_t06v sg13_lv_pmos w=5u l=0.13u ng=1
+XMn4_p_t06v n_p_t06v g_p_t06v vcmn 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMpx_p_t06v x_p_t06v en_cm_t06 vddr vddr sg13_lv_pmos w=1u l=0.13u ng=1
+XMn7_p_t06v x_p_t06v en_cm_t06 n_p_t06v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn8_p_t06v x_p_t06v g_p_t06v n_p_t06v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn6_p_t06v g_p_t06v vddr y_p_t06v 0 sg13_lv_nmos w=10u l=0.13u ng=2
+XMn5_p_t06v y_p_t06v enb_cm_t06 0 0 sg13_lv_nmos w=0.75u l=0.13u ng=1
+Xcb_p_t06v p_p_t06v n_p_t06v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=16
 XMrp_p_t06 vrefp enb_hi_t06 bp_p_t06 vddr sg13_lv_pmos w=18.75u l=0.13u ng=4
 XMrn_p_t06 vrefn en_lo_t06 bp_p_t06 0 sg13_lv_nmos w=7.5u l=0.13u ng=2
 Xc_p_t07 bp_p_t07 top_p cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=32
 XMin_p_t07 in_p g_p bp_p_t07 0 sg13_lv_nmos w=2.5u l=0.13u ng=1
 XMpkn_p_t07 in_p en_in_t07 bp_p_t07 0 sg13_lv_nmos w=0.25u l=0.13u ng=1
 XMpkp_p_t07 in_p enb_in_t07 bp_p_t07 vddr sg13_lv_pmos w=0.5u l=0.13u ng=1
-XMcm_p_t07 vcmn en_cm_t07 bp_p_t07 0 sg13_lv_nmos w=25u l=0.13u ng=5
+XMcm_p_t07 vcmn g_p_t07v bp_p_t07 0 sg13_lv_nmos w=12.5u l=0.13u ng=2
+XMn1_p_t07v n_p_t07v enb_cm_t07 0 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMp2_p_t07v p_p_t07v g_p_t07v vddr p_p_t07v sg13_lv_pmos w=5u l=0.13u ng=1
+XMp3_p_t07v g_p_t07v x_p_t07v p_p_t07v p_p_t07v sg13_lv_pmos w=5u l=0.13u ng=1
+XMn4_p_t07v n_p_t07v g_p_t07v vcmn 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMpx_p_t07v x_p_t07v en_cm_t07 vddr vddr sg13_lv_pmos w=1u l=0.13u ng=1
+XMn7_p_t07v x_p_t07v en_cm_t07 n_p_t07v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn8_p_t07v x_p_t07v g_p_t07v n_p_t07v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn6_p_t07v g_p_t07v vddr y_p_t07v 0 sg13_lv_nmos w=10u l=0.13u ng=2
+XMn5_p_t07v y_p_t07v enb_cm_t07 0 0 sg13_lv_nmos w=0.75u l=0.13u ng=1
+Xcb_p_t07v p_p_t07v n_p_t07v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=16
 XMrp_p_t07 vrefp enb_hi_t07 bp_p_t07 vddr sg13_lv_pmos w=18.75u l=0.13u ng=4
 XMrn_p_t07 vrefn en_lo_t07 bp_p_t07 0 sg13_lv_nmos w=7.5u l=0.13u ng=2
 Xc_p_t08 bp_p_t08 top_p cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=32
 XMin_p_t08 in_p g_p bp_p_t08 0 sg13_lv_nmos w=2.5u l=0.13u ng=1
 XMpkn_p_t08 in_p en_in_t08 bp_p_t08 0 sg13_lv_nmos w=0.25u l=0.13u ng=1
 XMpkp_p_t08 in_p enb_in_t08 bp_p_t08 vddr sg13_lv_pmos w=0.5u l=0.13u ng=1
-XMcm_p_t08 vcmn en_cm_t08 bp_p_t08 0 sg13_lv_nmos w=25u l=0.13u ng=5
+XMcm_p_t08 vcmn g_p_t08v bp_p_t08 0 sg13_lv_nmos w=12.5u l=0.13u ng=2
+XMn1_p_t08v n_p_t08v enb_cm_t08 0 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMp2_p_t08v p_p_t08v g_p_t08v vddr p_p_t08v sg13_lv_pmos w=5u l=0.13u ng=1
+XMp3_p_t08v g_p_t08v x_p_t08v p_p_t08v p_p_t08v sg13_lv_pmos w=5u l=0.13u ng=1
+XMn4_p_t08v n_p_t08v g_p_t08v vcmn 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMpx_p_t08v x_p_t08v en_cm_t08 vddr vddr sg13_lv_pmos w=1u l=0.13u ng=1
+XMn7_p_t08v x_p_t08v en_cm_t08 n_p_t08v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn8_p_t08v x_p_t08v g_p_t08v n_p_t08v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn6_p_t08v g_p_t08v vddr y_p_t08v 0 sg13_lv_nmos w=10u l=0.13u ng=2
+XMn5_p_t08v y_p_t08v enb_cm_t08 0 0 sg13_lv_nmos w=0.75u l=0.13u ng=1
+Xcb_p_t08v p_p_t08v n_p_t08v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=16
 XMrp_p_t08 vrefp enb_hi_t08 bp_p_t08 vddr sg13_lv_pmos w=18.75u l=0.13u ng=4
 XMrn_p_t08 vrefn en_lo_t08 bp_p_t08 0 sg13_lv_nmos w=7.5u l=0.13u ng=2
 Xc_p_t09 bp_p_t09 top_p cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=32
 XMin_p_t09 in_p g_p bp_p_t09 0 sg13_lv_nmos w=2.5u l=0.13u ng=1
 XMpkn_p_t09 in_p en_in_t09 bp_p_t09 0 sg13_lv_nmos w=0.25u l=0.13u ng=1
 XMpkp_p_t09 in_p enb_in_t09 bp_p_t09 vddr sg13_lv_pmos w=0.5u l=0.13u ng=1
-XMcm_p_t09 vcmn en_cm_t09 bp_p_t09 0 sg13_lv_nmos w=25u l=0.13u ng=5
+XMcm_p_t09 vcmn g_p_t09v bp_p_t09 0 sg13_lv_nmos w=12.5u l=0.13u ng=2
+XMn1_p_t09v n_p_t09v enb_cm_t09 0 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMp2_p_t09v p_p_t09v g_p_t09v vddr p_p_t09v sg13_lv_pmos w=5u l=0.13u ng=1
+XMp3_p_t09v g_p_t09v x_p_t09v p_p_t09v p_p_t09v sg13_lv_pmos w=5u l=0.13u ng=1
+XMn4_p_t09v n_p_t09v g_p_t09v vcmn 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMpx_p_t09v x_p_t09v en_cm_t09 vddr vddr sg13_lv_pmos w=1u l=0.13u ng=1
+XMn7_p_t09v x_p_t09v en_cm_t09 n_p_t09v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn8_p_t09v x_p_t09v g_p_t09v n_p_t09v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn6_p_t09v g_p_t09v vddr y_p_t09v 0 sg13_lv_nmos w=10u l=0.13u ng=2
+XMn5_p_t09v y_p_t09v enb_cm_t09 0 0 sg13_lv_nmos w=0.75u l=0.13u ng=1
+Xcb_p_t09v p_p_t09v n_p_t09v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=16
 XMrp_p_t09 vrefp enb_hi_t09 bp_p_t09 vddr sg13_lv_pmos w=18.75u l=0.13u ng=4
 XMrn_p_t09 vrefn en_lo_t09 bp_p_t09 0 sg13_lv_nmos w=7.5u l=0.13u ng=2
 Xc_p_t10 bp_p_t10 top_p cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=32
 XMin_p_t10 in_p g_p bp_p_t10 0 sg13_lv_nmos w=2.5u l=0.13u ng=1
 XMpkn_p_t10 in_p en_in_t10 bp_p_t10 0 sg13_lv_nmos w=0.25u l=0.13u ng=1
 XMpkp_p_t10 in_p enb_in_t10 bp_p_t10 vddr sg13_lv_pmos w=0.5u l=0.13u ng=1
-XMcm_p_t10 vcmn en_cm_t10 bp_p_t10 0 sg13_lv_nmos w=25u l=0.13u ng=5
+XMcm_p_t10 vcmn g_p_t10v bp_p_t10 0 sg13_lv_nmos w=12.5u l=0.13u ng=2
+XMn1_p_t10v n_p_t10v enb_cm_t10 0 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMp2_p_t10v p_p_t10v g_p_t10v vddr p_p_t10v sg13_lv_pmos w=5u l=0.13u ng=1
+XMp3_p_t10v g_p_t10v x_p_t10v p_p_t10v p_p_t10v sg13_lv_pmos w=5u l=0.13u ng=1
+XMn4_p_t10v n_p_t10v g_p_t10v vcmn 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMpx_p_t10v x_p_t10v en_cm_t10 vddr vddr sg13_lv_pmos w=1u l=0.13u ng=1
+XMn7_p_t10v x_p_t10v en_cm_t10 n_p_t10v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn8_p_t10v x_p_t10v g_p_t10v n_p_t10v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn6_p_t10v g_p_t10v vddr y_p_t10v 0 sg13_lv_nmos w=10u l=0.13u ng=2
+XMn5_p_t10v y_p_t10v enb_cm_t10 0 0 sg13_lv_nmos w=0.75u l=0.13u ng=1
+Xcb_p_t10v p_p_t10v n_p_t10v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=16
 XMrp_p_t10 vrefp enb_hi_t10 bp_p_t10 vddr sg13_lv_pmos w=18.75u l=0.13u ng=4
 XMrn_p_t10 vrefn en_lo_t10 bp_p_t10 0 sg13_lv_nmos w=7.5u l=0.13u ng=2
 Xc_p_t11 bp_p_t11 top_p cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=32
 XMin_p_t11 in_p g_p bp_p_t11 0 sg13_lv_nmos w=2.5u l=0.13u ng=1
 XMpkn_p_t11 in_p en_in_t11 bp_p_t11 0 sg13_lv_nmos w=0.25u l=0.13u ng=1
 XMpkp_p_t11 in_p enb_in_t11 bp_p_t11 vddr sg13_lv_pmos w=0.5u l=0.13u ng=1
-XMcm_p_t11 vcmn en_cm_t11 bp_p_t11 0 sg13_lv_nmos w=25u l=0.13u ng=5
+XMcm_p_t11 vcmn g_p_t11v bp_p_t11 0 sg13_lv_nmos w=12.5u l=0.13u ng=2
+XMn1_p_t11v n_p_t11v enb_cm_t11 0 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMp2_p_t11v p_p_t11v g_p_t11v vddr p_p_t11v sg13_lv_pmos w=5u l=0.13u ng=1
+XMp3_p_t11v g_p_t11v x_p_t11v p_p_t11v p_p_t11v sg13_lv_pmos w=5u l=0.13u ng=1
+XMn4_p_t11v n_p_t11v g_p_t11v vcmn 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMpx_p_t11v x_p_t11v en_cm_t11 vddr vddr sg13_lv_pmos w=1u l=0.13u ng=1
+XMn7_p_t11v x_p_t11v en_cm_t11 n_p_t11v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn8_p_t11v x_p_t11v g_p_t11v n_p_t11v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn6_p_t11v g_p_t11v vddr y_p_t11v 0 sg13_lv_nmos w=10u l=0.13u ng=2
+XMn5_p_t11v y_p_t11v enb_cm_t11 0 0 sg13_lv_nmos w=0.75u l=0.13u ng=1
+Xcb_p_t11v p_p_t11v n_p_t11v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=16
 XMrp_p_t11 vrefp enb_hi_t11 bp_p_t11 vddr sg13_lv_pmos w=18.75u l=0.13u ng=4
 XMrn_p_t11 vrefn en_lo_t11 bp_p_t11 0 sg13_lv_nmos w=7.5u l=0.13u ng=2
 Xc_p_t12 bp_p_t12 top_p cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=32
 XMin_p_t12 in_p g_p bp_p_t12 0 sg13_lv_nmos w=2.5u l=0.13u ng=1
 XMpkn_p_t12 in_p en_in_t12 bp_p_t12 0 sg13_lv_nmos w=0.25u l=0.13u ng=1
 XMpkp_p_t12 in_p enb_in_t12 bp_p_t12 vddr sg13_lv_pmos w=0.5u l=0.13u ng=1
-XMcm_p_t12 vcmn en_cm_t12 bp_p_t12 0 sg13_lv_nmos w=25u l=0.13u ng=5
+XMcm_p_t12 vcmn g_p_t12v bp_p_t12 0 sg13_lv_nmos w=12.5u l=0.13u ng=2
+XMn1_p_t12v n_p_t12v enb_cm_t12 0 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMp2_p_t12v p_p_t12v g_p_t12v vddr p_p_t12v sg13_lv_pmos w=5u l=0.13u ng=1
+XMp3_p_t12v g_p_t12v x_p_t12v p_p_t12v p_p_t12v sg13_lv_pmos w=5u l=0.13u ng=1
+XMn4_p_t12v n_p_t12v g_p_t12v vcmn 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMpx_p_t12v x_p_t12v en_cm_t12 vddr vddr sg13_lv_pmos w=1u l=0.13u ng=1
+XMn7_p_t12v x_p_t12v en_cm_t12 n_p_t12v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn8_p_t12v x_p_t12v g_p_t12v n_p_t12v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn6_p_t12v g_p_t12v vddr y_p_t12v 0 sg13_lv_nmos w=10u l=0.13u ng=2
+XMn5_p_t12v y_p_t12v enb_cm_t12 0 0 sg13_lv_nmos w=0.75u l=0.13u ng=1
+Xcb_p_t12v p_p_t12v n_p_t12v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=16
 XMrp_p_t12 vrefp enb_hi_t12 bp_p_t12 vddr sg13_lv_pmos w=18.75u l=0.13u ng=4
 XMrn_p_t12 vrefn en_lo_t12 bp_p_t12 0 sg13_lv_nmos w=7.5u l=0.13u ng=2
 Xc_p_t13 bp_p_t13 top_p cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=32
 XMin_p_t13 in_p g_p bp_p_t13 0 sg13_lv_nmos w=2.5u l=0.13u ng=1
 XMpkn_p_t13 in_p en_in_t13 bp_p_t13 0 sg13_lv_nmos w=0.25u l=0.13u ng=1
 XMpkp_p_t13 in_p enb_in_t13 bp_p_t13 vddr sg13_lv_pmos w=0.5u l=0.13u ng=1
-XMcm_p_t13 vcmn en_cm_t13 bp_p_t13 0 sg13_lv_nmos w=25u l=0.13u ng=5
+XMcm_p_t13 vcmn g_p_t13v bp_p_t13 0 sg13_lv_nmos w=12.5u l=0.13u ng=2
+XMn1_p_t13v n_p_t13v enb_cm_t13 0 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMp2_p_t13v p_p_t13v g_p_t13v vddr p_p_t13v sg13_lv_pmos w=5u l=0.13u ng=1
+XMp3_p_t13v g_p_t13v x_p_t13v p_p_t13v p_p_t13v sg13_lv_pmos w=5u l=0.13u ng=1
+XMn4_p_t13v n_p_t13v g_p_t13v vcmn 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMpx_p_t13v x_p_t13v en_cm_t13 vddr vddr sg13_lv_pmos w=1u l=0.13u ng=1
+XMn7_p_t13v x_p_t13v en_cm_t13 n_p_t13v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn8_p_t13v x_p_t13v g_p_t13v n_p_t13v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn6_p_t13v g_p_t13v vddr y_p_t13v 0 sg13_lv_nmos w=10u l=0.13u ng=2
+XMn5_p_t13v y_p_t13v enb_cm_t13 0 0 sg13_lv_nmos w=0.75u l=0.13u ng=1
+Xcb_p_t13v p_p_t13v n_p_t13v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=16
 XMrp_p_t13 vrefp enb_hi_t13 bp_p_t13 vddr sg13_lv_pmos w=18.75u l=0.13u ng=4
 XMrn_p_t13 vrefn en_lo_t13 bp_p_t13 0 sg13_lv_nmos w=7.5u l=0.13u ng=2
 Xc_p_t14 bp_p_t14 top_p cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=32
 XMin_p_t14 in_p g_p bp_p_t14 0 sg13_lv_nmos w=2.5u l=0.13u ng=1
 XMpkn_p_t14 in_p en_in_t14 bp_p_t14 0 sg13_lv_nmos w=0.25u l=0.13u ng=1
 XMpkp_p_t14 in_p enb_in_t14 bp_p_t14 vddr sg13_lv_pmos w=0.5u l=0.13u ng=1
-XMcm_p_t14 vcmn en_cm_t14 bp_p_t14 0 sg13_lv_nmos w=25u l=0.13u ng=5
+XMcm_p_t14 vcmn g_p_t14v bp_p_t14 0 sg13_lv_nmos w=12.5u l=0.13u ng=2
+XMn1_p_t14v n_p_t14v enb_cm_t14 0 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMp2_p_t14v p_p_t14v g_p_t14v vddr p_p_t14v sg13_lv_pmos w=5u l=0.13u ng=1
+XMp3_p_t14v g_p_t14v x_p_t14v p_p_t14v p_p_t14v sg13_lv_pmos w=5u l=0.13u ng=1
+XMn4_p_t14v n_p_t14v g_p_t14v vcmn 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMpx_p_t14v x_p_t14v en_cm_t14 vddr vddr sg13_lv_pmos w=1u l=0.13u ng=1
+XMn7_p_t14v x_p_t14v en_cm_t14 n_p_t14v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn8_p_t14v x_p_t14v g_p_t14v n_p_t14v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn6_p_t14v g_p_t14v vddr y_p_t14v 0 sg13_lv_nmos w=10u l=0.13u ng=2
+XMn5_p_t14v y_p_t14v enb_cm_t14 0 0 sg13_lv_nmos w=0.75u l=0.13u ng=1
+Xcb_p_t14v p_p_t14v n_p_t14v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=16
 XMrp_p_t14 vrefp enb_hi_t14 bp_p_t14 vddr sg13_lv_pmos w=18.75u l=0.13u ng=4
 XMrn_p_t14 vrefn en_lo_t14 bp_p_t14 0 sg13_lv_nmos w=7.5u l=0.13u ng=2
 Xc_p_t15 bp_p_t15 top_p cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=32
 XMin_p_t15 in_p g_p bp_p_t15 0 sg13_lv_nmos w=2.5u l=0.13u ng=1
 XMpkn_p_t15 in_p en_in_t15 bp_p_t15 0 sg13_lv_nmos w=0.25u l=0.13u ng=1
 XMpkp_p_t15 in_p enb_in_t15 bp_p_t15 vddr sg13_lv_pmos w=0.5u l=0.13u ng=1
-XMcm_p_t15 vcmn en_cm_t15 bp_p_t15 0 sg13_lv_nmos w=25u l=0.13u ng=5
+XMcm_p_t15 vcmn g_p_t15v bp_p_t15 0 sg13_lv_nmos w=12.5u l=0.13u ng=2
+XMn1_p_t15v n_p_t15v enb_cm_t15 0 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMp2_p_t15v p_p_t15v g_p_t15v vddr p_p_t15v sg13_lv_pmos w=5u l=0.13u ng=1
+XMp3_p_t15v g_p_t15v x_p_t15v p_p_t15v p_p_t15v sg13_lv_pmos w=5u l=0.13u ng=1
+XMn4_p_t15v n_p_t15v g_p_t15v vcmn 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMpx_p_t15v x_p_t15v en_cm_t15 vddr vddr sg13_lv_pmos w=1u l=0.13u ng=1
+XMn7_p_t15v x_p_t15v en_cm_t15 n_p_t15v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn8_p_t15v x_p_t15v g_p_t15v n_p_t15v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn6_p_t15v g_p_t15v vddr y_p_t15v 0 sg13_lv_nmos w=10u l=0.13u ng=2
+XMn5_p_t15v y_p_t15v enb_cm_t15 0 0 sg13_lv_nmos w=0.75u l=0.13u ng=1
+Xcb_p_t15v p_p_t15v n_p_t15v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=16
 XMrp_p_t15 vrefp enb_hi_t15 bp_p_t15 vddr sg13_lv_pmos w=18.75u l=0.13u ng=4
 XMrn_p_t15 vrefn en_lo_t15 bp_p_t15 0 sg13_lv_nmos w=7.5u l=0.13u ng=2
 Xc_p_b16 bp_p_b16 top_p cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=16
 XMin_p_b16 in_p g_p bp_p_b16 0 sg13_lv_nmos w=1.25u l=0.13u ng=1
 XMpkn_p_b16 in_p en_in_b16 bp_p_b16 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
 XMpkp_p_b16 in_p enb_in_b16 bp_p_b16 vddr sg13_lv_pmos w=0.25u l=0.13u ng=1
-XMcm_p_b16 vcmn en_cm_b16 bp_p_b16 0 sg13_lv_nmos w=12.5u l=0.13u ng=2
+XMcm_p_b16 vcmn g_p_b16v bp_p_b16 0 sg13_lv_nmos w=6.25u l=0.13u ng=1
+XMn1_p_b16v n_p_b16v enb_cm_b16 0 0 sg13_lv_nmos w=2.5u l=0.13u ng=1
+XMp2_p_b16v p_p_b16v g_p_b16v vddr p_p_b16v sg13_lv_pmos w=2.5u l=0.13u ng=1
+XMp3_p_b16v g_p_b16v x_p_b16v p_p_b16v p_p_b16v sg13_lv_pmos w=2.5u l=0.13u ng=1
+XMn4_p_b16v n_p_b16v g_p_b16v vcmn 0 sg13_lv_nmos w=2.5u l=0.13u ng=1
+XMpx_p_b16v x_p_b16v en_cm_b16 vddr vddr sg13_lv_pmos w=0.5u l=0.13u ng=1
+XMn7_p_b16v x_p_b16v en_cm_b16 n_p_b16v 0 sg13_lv_nmos w=0.5u l=0.13u ng=1
+XMn8_p_b16v x_p_b16v g_p_b16v n_p_b16v 0 sg13_lv_nmos w=0.5u l=0.13u ng=1
+XMn6_p_b16v g_p_b16v vddr y_p_b16v 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMn5_p_b16v y_p_b16v enb_cm_b16 0 0 sg13_lv_nmos w=0.375u l=0.13u ng=1
+Xcb_p_b16v p_p_b16v n_p_b16v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=8
 XMrp_p_b16 vrefp enb_hi_b16 bp_p_b16 vddr sg13_lv_pmos w=9.375u l=0.13u ng=2
 XMrn_p_b16 vrefn en_lo_b16 bp_p_b16 0 sg13_lv_nmos w=3.75u l=0.13u ng=1
 Xc_p_b8 bp_p_b8 top_p cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=8
 XMin_p_b8 in_p g_p bp_p_b8 0 sg13_lv_nmos w=0.625u l=0.13u ng=1
 XMpkn_p_b8 in_p en_in_b8 bp_p_b8 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
 XMpkp_p_b8 in_p enb_in_b8 bp_p_b8 vddr sg13_lv_pmos w=0.15u l=0.13u ng=1
-XMcm_p_b8 vcmn en_cm_b8 bp_p_b8 0 sg13_lv_nmos w=6.25u l=0.13u ng=1
+XMcm_p_b8 vcmn g_p_b8v bp_p_b8 0 sg13_lv_nmos w=3.125u l=0.13u ng=1
+XMn1_p_b8v n_p_b8v enb_cm_b8 0 0 sg13_lv_nmos w=1.25u l=0.13u ng=1
+XMp2_p_b8v p_p_b8v g_p_b8v vddr p_p_b8v sg13_lv_pmos w=1.25u l=0.13u ng=1
+XMp3_p_b8v g_p_b8v x_p_b8v p_p_b8v p_p_b8v sg13_lv_pmos w=1.25u l=0.13u ng=1
+XMn4_p_b8v n_p_b8v g_p_b8v vcmn 0 sg13_lv_nmos w=1.25u l=0.13u ng=1
+XMpx_p_b8v x_p_b8v en_cm_b8 vddr vddr sg13_lv_pmos w=0.25u l=0.13u ng=1
+XMn7_p_b8v x_p_b8v en_cm_b8 n_p_b8v 0 sg13_lv_nmos w=0.25u l=0.13u ng=1
+XMn8_p_b8v x_p_b8v g_p_b8v n_p_b8v 0 sg13_lv_nmos w=0.25u l=0.13u ng=1
+XMn6_p_b8v g_p_b8v vddr y_p_b8v 0 sg13_lv_nmos w=2.5u l=0.13u ng=1
+XMn5_p_b8v y_p_b8v enb_cm_b8 0 0 sg13_lv_nmos w=0.188u l=0.13u ng=1
+Xcb_p_b8v p_p_b8v n_p_b8v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=4
 XMrp_p_b8 vrefp enb_hi_b8 bp_p_b8 vddr sg13_lv_pmos w=4.688u l=0.13u ng=1
 XMrn_p_b8 vrefn en_lo_b8 bp_p_b8 0 sg13_lv_nmos w=1.875u l=0.13u ng=1
 Xc_p_b4 bp_p_b4 top_p cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=4
 XMin_p_b4 in_p g_p bp_p_b4 0 sg13_lv_nmos w=0.312u l=0.13u ng=1
 XMpkn_p_b4 in_p en_in_b4 bp_p_b4 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
 XMpkp_p_b4 in_p enb_in_b4 bp_p_b4 vddr sg13_lv_pmos w=0.15u l=0.13u ng=1
-XMcm_p_b4 vcmn en_cm_b4 bp_p_b4 0 sg13_lv_nmos w=3.125u l=0.13u ng=1
+XMcm_p_b4 vcmn g_p_b4v bp_p_b4 0 sg13_lv_nmos w=1.562u l=0.13u ng=1
+XMn1_p_b4v n_p_b4v enb_cm_b4 0 0 sg13_lv_nmos w=0.625u l=0.13u ng=1
+XMp2_p_b4v p_p_b4v g_p_b4v vddr p_p_b4v sg13_lv_pmos w=0.625u l=0.13u ng=1
+XMp3_p_b4v g_p_b4v x_p_b4v p_p_b4v p_p_b4v sg13_lv_pmos w=0.625u l=0.13u ng=1
+XMn4_p_b4v n_p_b4v g_p_b4v vcmn 0 sg13_lv_nmos w=0.625u l=0.13u ng=1
+XMpx_p_b4v x_p_b4v en_cm_b4 vddr vddr sg13_lv_pmos w=0.15u l=0.13u ng=1
+XMn7_p_b4v x_p_b4v en_cm_b4 n_p_b4v 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
+XMn8_p_b4v x_p_b4v g_p_b4v n_p_b4v 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
+XMn6_p_b4v g_p_b4v vddr y_p_b4v 0 sg13_lv_nmos w=1.25u l=0.13u ng=1
+XMn5_p_b4v y_p_b4v enb_cm_b4 0 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
+Xcb_p_b4v p_p_b4v n_p_b4v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=2
 XMrp_p_b4 vrefp enb_hi_b4 bp_p_b4 vddr sg13_lv_pmos w=2.344u l=0.13u ng=1
 XMrn_p_b4 vrefn en_lo_b4 bp_p_b4 0 sg13_lv_nmos w=0.938u l=0.13u ng=1
 Xc_p_b2 bp_p_b2 top_p cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=2
 XMin_p_b2 in_p g_p bp_p_b2 0 sg13_lv_nmos w=0.156u l=0.13u ng=1
 XMpkn_p_b2 in_p en_in_b2 bp_p_b2 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
 XMpkp_p_b2 in_p enb_in_b2 bp_p_b2 vddr sg13_lv_pmos w=0.15u l=0.13u ng=1
-XMcm_p_b2 vcmn en_cm_b2 bp_p_b2 0 sg13_lv_nmos w=1.562u l=0.13u ng=1
+XMcm_p_b2 vcmn g_p_b2v bp_p_b2 0 sg13_lv_nmos w=0.781u l=0.13u ng=1
+XMn1_p_b2v n_p_b2v enb_cm_b2 0 0 sg13_lv_nmos w=0.312u l=0.13u ng=1
+XMp2_p_b2v p_p_b2v g_p_b2v vddr p_p_b2v sg13_lv_pmos w=0.312u l=0.13u ng=1
+XMp3_p_b2v g_p_b2v x_p_b2v p_p_b2v p_p_b2v sg13_lv_pmos w=0.312u l=0.13u ng=1
+XMn4_p_b2v n_p_b2v g_p_b2v vcmn 0 sg13_lv_nmos w=0.312u l=0.13u ng=1
+XMpx_p_b2v x_p_b2v en_cm_b2 vddr vddr sg13_lv_pmos w=0.15u l=0.13u ng=1
+XMn7_p_b2v x_p_b2v en_cm_b2 n_p_b2v 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
+XMn8_p_b2v x_p_b2v g_p_b2v n_p_b2v 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
+XMn6_p_b2v g_p_b2v vddr y_p_b2v 0 sg13_lv_nmos w=0.625u l=0.13u ng=1
+XMn5_p_b2v y_p_b2v enb_cm_b2 0 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
+Xcb_p_b2v p_p_b2v n_p_b2v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=1
 XMrp_p_b2 vrefp enb_hi_b2 bp_p_b2 vddr sg13_lv_pmos w=1.172u l=0.13u ng=1
 XMrn_p_b2 vrefn en_lo_b2 bp_p_b2 0 sg13_lv_nmos w=0.469u l=0.13u ng=1
 Xc_p_b1 bp_p_b1 top_p cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=1
 XMin_p_b1 in_p g_p bp_p_b1 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
 XMpkn_p_b1 in_p en_in_b1 bp_p_b1 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
 XMpkp_p_b1 in_p enb_in_b1 bp_p_b1 vddr sg13_lv_pmos w=0.15u l=0.13u ng=1
-XMcm_p_b1 vcmn en_cm_b1 bp_p_b1 0 sg13_lv_nmos w=0.781u l=0.13u ng=1
+XMcm_p_b1 vcmn g_p_b1v bp_p_b1 0 sg13_lv_nmos w=0.391u l=0.13u ng=1
+XMn1_p_b1v n_p_b1v enb_cm_b1 0 0 sg13_lv_nmos w=0.156u l=0.13u ng=1
+XMp2_p_b1v p_p_b1v g_p_b1v vddr p_p_b1v sg13_lv_pmos w=0.156u l=0.13u ng=1
+XMp3_p_b1v g_p_b1v x_p_b1v p_p_b1v p_p_b1v sg13_lv_pmos w=0.156u l=0.13u ng=1
+XMn4_p_b1v n_p_b1v g_p_b1v vcmn 0 sg13_lv_nmos w=0.156u l=0.13u ng=1
+XMpx_p_b1v x_p_b1v en_cm_b1 vddr vddr sg13_lv_pmos w=0.15u l=0.13u ng=1
+XMn7_p_b1v x_p_b1v en_cm_b1 n_p_b1v 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
+XMn8_p_b1v x_p_b1v g_p_b1v n_p_b1v 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
+XMn6_p_b1v g_p_b1v vddr y_p_b1v 0 sg13_lv_nmos w=0.313u l=0.13u ng=1
+XMn5_p_b1v y_p_b1v enb_cm_b1 0 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
+Xcb_p_b1v p_p_b1v n_p_b1v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=1
 XMrp_p_b1 vrefp enb_hi_b1 bp_p_b1 vddr sg13_lv_pmos w=0.586u l=0.13u ng=1
 XMrn_p_b1 vrefn en_lo_b1 bp_p_b1 0 sg13_lv_nmos w=0.234u l=0.13u ng=1
 Xc_p_dum bp_p_dum top_p cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=1
 XMin_p_dum in_p g_p bp_p_dum 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
 XMpkn_p_dum in_p en_in_dum bp_p_dum 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
 XMpkp_p_dum in_p enb_in_dum bp_p_dum vddr sg13_lv_pmos w=0.15u l=0.13u ng=1
-XMcm_p_dum vcmn en_cm_dum bp_p_dum 0 sg13_lv_nmos w=0.781u l=0.13u ng=1
+XMcm_p_dum vcmn g_p_dumv bp_p_dum 0 sg13_lv_nmos w=0.391u l=0.13u ng=1
+XMn1_p_dumv n_p_dumv enb_cm_dum 0 0 sg13_lv_nmos w=0.156u l=0.13u ng=1
+XMp2_p_dumv p_p_dumv g_p_dumv vddr p_p_dumv sg13_lv_pmos w=0.156u l=0.13u ng=1
+XMp3_p_dumv g_p_dumv x_p_dumv p_p_dumv p_p_dumv sg13_lv_pmos w=0.156u l=0.13u ng=1
+XMn4_p_dumv n_p_dumv g_p_dumv vcmn 0 sg13_lv_nmos w=0.156u l=0.13u ng=1
+XMpx_p_dumv x_p_dumv en_cm_dum vddr vddr sg13_lv_pmos w=0.15u l=0.13u ng=1
+XMn7_p_dumv x_p_dumv en_cm_dum n_p_dumv 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
+XMn8_p_dumv x_p_dumv g_p_dumv n_p_dumv 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
+XMn6_p_dumv g_p_dumv vddr y_p_dumv 0 sg13_lv_nmos w=0.313u l=0.13u ng=1
+XMn5_p_dumv y_p_dumv enb_cm_dum 0 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
+Xcb_p_dumv p_p_dumv n_p_dumv cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=1
 XMn1_n n_n ckb 0 0 sg13_lv_nmos w=10u l=0.13u ng=2
 XMp2_n p_n g_n vddr p_n sg13_lv_pmos w=10u l=0.13u ng=2
 XMp3_n g_n x_n p_n p_n sg13_lv_pmos w=10u l=0.13u ng=2
@@ -1020,352 +1230,562 @@ Xc_n_t01 bp_n_t01 top_n cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=32
 XMin_n_t01 in_n g_n bp_n_t01 0 sg13_lv_nmos w=2.5u l=0.13u ng=1
 XMpkn_n_t01 in_n en_in_t01 bp_n_t01 0 sg13_lv_nmos w=0.25u l=0.13u ng=1
 XMpkp_n_t01 in_n enb_in_t01 bp_n_t01 vddr sg13_lv_pmos w=0.5u l=0.13u ng=1
-XMcm_n_t01 vcmn en_cm_t01 bp_n_t01 0 sg13_lv_nmos w=25u l=0.13u ng=5
+XMcm_n_t01 vcmn g_n_t01v bp_n_t01 0 sg13_lv_nmos w=12.5u l=0.13u ng=2
+XMn1_n_t01v n_n_t01v enb_cm_t01 0 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMp2_n_t01v p_n_t01v g_n_t01v vddr p_n_t01v sg13_lv_pmos w=5u l=0.13u ng=1
+XMp3_n_t01v g_n_t01v x_n_t01v p_n_t01v p_n_t01v sg13_lv_pmos w=5u l=0.13u ng=1
+XMn4_n_t01v n_n_t01v g_n_t01v vcmn 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMpx_n_t01v x_n_t01v en_cm_t01 vddr vddr sg13_lv_pmos w=1u l=0.13u ng=1
+XMn7_n_t01v x_n_t01v en_cm_t01 n_n_t01v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn8_n_t01v x_n_t01v g_n_t01v n_n_t01v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn6_n_t01v g_n_t01v vddr y_n_t01v 0 sg13_lv_nmos w=10u l=0.13u ng=2
+XMn5_n_t01v y_n_t01v enb_cm_t01 0 0 sg13_lv_nmos w=0.75u l=0.13u ng=1
+Xcb_n_t01v p_n_t01v n_n_t01v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=16
 XMrp_n_t01 vrefp enb_lo_t01 bp_n_t01 vddr sg13_lv_pmos w=18.75u l=0.13u ng=4
 XMrn_n_t01 vrefn en_hi_t01 bp_n_t01 0 sg13_lv_nmos w=7.5u l=0.13u ng=2
 Xc_n_t02 bp_n_t02 top_n cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=32
 XMin_n_t02 in_n g_n bp_n_t02 0 sg13_lv_nmos w=2.5u l=0.13u ng=1
 XMpkn_n_t02 in_n en_in_t02 bp_n_t02 0 sg13_lv_nmos w=0.25u l=0.13u ng=1
 XMpkp_n_t02 in_n enb_in_t02 bp_n_t02 vddr sg13_lv_pmos w=0.5u l=0.13u ng=1
-XMcm_n_t02 vcmn en_cm_t02 bp_n_t02 0 sg13_lv_nmos w=25u l=0.13u ng=5
+XMcm_n_t02 vcmn g_n_t02v bp_n_t02 0 sg13_lv_nmos w=12.5u l=0.13u ng=2
+XMn1_n_t02v n_n_t02v enb_cm_t02 0 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMp2_n_t02v p_n_t02v g_n_t02v vddr p_n_t02v sg13_lv_pmos w=5u l=0.13u ng=1
+XMp3_n_t02v g_n_t02v x_n_t02v p_n_t02v p_n_t02v sg13_lv_pmos w=5u l=0.13u ng=1
+XMn4_n_t02v n_n_t02v g_n_t02v vcmn 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMpx_n_t02v x_n_t02v en_cm_t02 vddr vddr sg13_lv_pmos w=1u l=0.13u ng=1
+XMn7_n_t02v x_n_t02v en_cm_t02 n_n_t02v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn8_n_t02v x_n_t02v g_n_t02v n_n_t02v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn6_n_t02v g_n_t02v vddr y_n_t02v 0 sg13_lv_nmos w=10u l=0.13u ng=2
+XMn5_n_t02v y_n_t02v enb_cm_t02 0 0 sg13_lv_nmos w=0.75u l=0.13u ng=1
+Xcb_n_t02v p_n_t02v n_n_t02v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=16
 XMrp_n_t02 vrefp enb_lo_t02 bp_n_t02 vddr sg13_lv_pmos w=18.75u l=0.13u ng=4
 XMrn_n_t02 vrefn en_hi_t02 bp_n_t02 0 sg13_lv_nmos w=7.5u l=0.13u ng=2
 Xc_n_t03 bp_n_t03 top_n cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=32
 XMin_n_t03 in_n g_n bp_n_t03 0 sg13_lv_nmos w=2.5u l=0.13u ng=1
 XMpkn_n_t03 in_n en_in_t03 bp_n_t03 0 sg13_lv_nmos w=0.25u l=0.13u ng=1
 XMpkp_n_t03 in_n enb_in_t03 bp_n_t03 vddr sg13_lv_pmos w=0.5u l=0.13u ng=1
-XMcm_n_t03 vcmn en_cm_t03 bp_n_t03 0 sg13_lv_nmos w=25u l=0.13u ng=5
+XMcm_n_t03 vcmn g_n_t03v bp_n_t03 0 sg13_lv_nmos w=12.5u l=0.13u ng=2
+XMn1_n_t03v n_n_t03v enb_cm_t03 0 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMp2_n_t03v p_n_t03v g_n_t03v vddr p_n_t03v sg13_lv_pmos w=5u l=0.13u ng=1
+XMp3_n_t03v g_n_t03v x_n_t03v p_n_t03v p_n_t03v sg13_lv_pmos w=5u l=0.13u ng=1
+XMn4_n_t03v n_n_t03v g_n_t03v vcmn 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMpx_n_t03v x_n_t03v en_cm_t03 vddr vddr sg13_lv_pmos w=1u l=0.13u ng=1
+XMn7_n_t03v x_n_t03v en_cm_t03 n_n_t03v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn8_n_t03v x_n_t03v g_n_t03v n_n_t03v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn6_n_t03v g_n_t03v vddr y_n_t03v 0 sg13_lv_nmos w=10u l=0.13u ng=2
+XMn5_n_t03v y_n_t03v enb_cm_t03 0 0 sg13_lv_nmos w=0.75u l=0.13u ng=1
+Xcb_n_t03v p_n_t03v n_n_t03v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=16
 XMrp_n_t03 vrefp enb_lo_t03 bp_n_t03 vddr sg13_lv_pmos w=18.75u l=0.13u ng=4
 XMrn_n_t03 vrefn en_hi_t03 bp_n_t03 0 sg13_lv_nmos w=7.5u l=0.13u ng=2
 Xc_n_t04 bp_n_t04 top_n cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=32
 XMin_n_t04 in_n g_n bp_n_t04 0 sg13_lv_nmos w=2.5u l=0.13u ng=1
 XMpkn_n_t04 in_n en_in_t04 bp_n_t04 0 sg13_lv_nmos w=0.25u l=0.13u ng=1
 XMpkp_n_t04 in_n enb_in_t04 bp_n_t04 vddr sg13_lv_pmos w=0.5u l=0.13u ng=1
-XMcm_n_t04 vcmn en_cm_t04 bp_n_t04 0 sg13_lv_nmos w=25u l=0.13u ng=5
+XMcm_n_t04 vcmn g_n_t04v bp_n_t04 0 sg13_lv_nmos w=12.5u l=0.13u ng=2
+XMn1_n_t04v n_n_t04v enb_cm_t04 0 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMp2_n_t04v p_n_t04v g_n_t04v vddr p_n_t04v sg13_lv_pmos w=5u l=0.13u ng=1
+XMp3_n_t04v g_n_t04v x_n_t04v p_n_t04v p_n_t04v sg13_lv_pmos w=5u l=0.13u ng=1
+XMn4_n_t04v n_n_t04v g_n_t04v vcmn 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMpx_n_t04v x_n_t04v en_cm_t04 vddr vddr sg13_lv_pmos w=1u l=0.13u ng=1
+XMn7_n_t04v x_n_t04v en_cm_t04 n_n_t04v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn8_n_t04v x_n_t04v g_n_t04v n_n_t04v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn6_n_t04v g_n_t04v vddr y_n_t04v 0 sg13_lv_nmos w=10u l=0.13u ng=2
+XMn5_n_t04v y_n_t04v enb_cm_t04 0 0 sg13_lv_nmos w=0.75u l=0.13u ng=1
+Xcb_n_t04v p_n_t04v n_n_t04v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=16
 XMrp_n_t04 vrefp enb_lo_t04 bp_n_t04 vddr sg13_lv_pmos w=18.75u l=0.13u ng=4
 XMrn_n_t04 vrefn en_hi_t04 bp_n_t04 0 sg13_lv_nmos w=7.5u l=0.13u ng=2
 Xc_n_t05 bp_n_t05 top_n cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=32
 XMin_n_t05 in_n g_n bp_n_t05 0 sg13_lv_nmos w=2.5u l=0.13u ng=1
 XMpkn_n_t05 in_n en_in_t05 bp_n_t05 0 sg13_lv_nmos w=0.25u l=0.13u ng=1
 XMpkp_n_t05 in_n enb_in_t05 bp_n_t05 vddr sg13_lv_pmos w=0.5u l=0.13u ng=1
-XMcm_n_t05 vcmn en_cm_t05 bp_n_t05 0 sg13_lv_nmos w=25u l=0.13u ng=5
+XMcm_n_t05 vcmn g_n_t05v bp_n_t05 0 sg13_lv_nmos w=12.5u l=0.13u ng=2
+XMn1_n_t05v n_n_t05v enb_cm_t05 0 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMp2_n_t05v p_n_t05v g_n_t05v vddr p_n_t05v sg13_lv_pmos w=5u l=0.13u ng=1
+XMp3_n_t05v g_n_t05v x_n_t05v p_n_t05v p_n_t05v sg13_lv_pmos w=5u l=0.13u ng=1
+XMn4_n_t05v n_n_t05v g_n_t05v vcmn 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMpx_n_t05v x_n_t05v en_cm_t05 vddr vddr sg13_lv_pmos w=1u l=0.13u ng=1
+XMn7_n_t05v x_n_t05v en_cm_t05 n_n_t05v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn8_n_t05v x_n_t05v g_n_t05v n_n_t05v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn6_n_t05v g_n_t05v vddr y_n_t05v 0 sg13_lv_nmos w=10u l=0.13u ng=2
+XMn5_n_t05v y_n_t05v enb_cm_t05 0 0 sg13_lv_nmos w=0.75u l=0.13u ng=1
+Xcb_n_t05v p_n_t05v n_n_t05v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=16
 XMrp_n_t05 vrefp enb_lo_t05 bp_n_t05 vddr sg13_lv_pmos w=18.75u l=0.13u ng=4
 XMrn_n_t05 vrefn en_hi_t05 bp_n_t05 0 sg13_lv_nmos w=7.5u l=0.13u ng=2
 Xc_n_t06 bp_n_t06 top_n cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=32
 XMin_n_t06 in_n g_n bp_n_t06 0 sg13_lv_nmos w=2.5u l=0.13u ng=1
 XMpkn_n_t06 in_n en_in_t06 bp_n_t06 0 sg13_lv_nmos w=0.25u l=0.13u ng=1
 XMpkp_n_t06 in_n enb_in_t06 bp_n_t06 vddr sg13_lv_pmos w=0.5u l=0.13u ng=1
-XMcm_n_t06 vcmn en_cm_t06 bp_n_t06 0 sg13_lv_nmos w=25u l=0.13u ng=5
+XMcm_n_t06 vcmn g_n_t06v bp_n_t06 0 sg13_lv_nmos w=12.5u l=0.13u ng=2
+XMn1_n_t06v n_n_t06v enb_cm_t06 0 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMp2_n_t06v p_n_t06v g_n_t06v vddr p_n_t06v sg13_lv_pmos w=5u l=0.13u ng=1
+XMp3_n_t06v g_n_t06v x_n_t06v p_n_t06v p_n_t06v sg13_lv_pmos w=5u l=0.13u ng=1
+XMn4_n_t06v n_n_t06v g_n_t06v vcmn 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMpx_n_t06v x_n_t06v en_cm_t06 vddr vddr sg13_lv_pmos w=1u l=0.13u ng=1
+XMn7_n_t06v x_n_t06v en_cm_t06 n_n_t06v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn8_n_t06v x_n_t06v g_n_t06v n_n_t06v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn6_n_t06v g_n_t06v vddr y_n_t06v 0 sg13_lv_nmos w=10u l=0.13u ng=2
+XMn5_n_t06v y_n_t06v enb_cm_t06 0 0 sg13_lv_nmos w=0.75u l=0.13u ng=1
+Xcb_n_t06v p_n_t06v n_n_t06v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=16
 XMrp_n_t06 vrefp enb_lo_t06 bp_n_t06 vddr sg13_lv_pmos w=18.75u l=0.13u ng=4
 XMrn_n_t06 vrefn en_hi_t06 bp_n_t06 0 sg13_lv_nmos w=7.5u l=0.13u ng=2
 Xc_n_t07 bp_n_t07 top_n cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=32
 XMin_n_t07 in_n g_n bp_n_t07 0 sg13_lv_nmos w=2.5u l=0.13u ng=1
 XMpkn_n_t07 in_n en_in_t07 bp_n_t07 0 sg13_lv_nmos w=0.25u l=0.13u ng=1
 XMpkp_n_t07 in_n enb_in_t07 bp_n_t07 vddr sg13_lv_pmos w=0.5u l=0.13u ng=1
-XMcm_n_t07 vcmn en_cm_t07 bp_n_t07 0 sg13_lv_nmos w=25u l=0.13u ng=5
+XMcm_n_t07 vcmn g_n_t07v bp_n_t07 0 sg13_lv_nmos w=12.5u l=0.13u ng=2
+XMn1_n_t07v n_n_t07v enb_cm_t07 0 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMp2_n_t07v p_n_t07v g_n_t07v vddr p_n_t07v sg13_lv_pmos w=5u l=0.13u ng=1
+XMp3_n_t07v g_n_t07v x_n_t07v p_n_t07v p_n_t07v sg13_lv_pmos w=5u l=0.13u ng=1
+XMn4_n_t07v n_n_t07v g_n_t07v vcmn 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMpx_n_t07v x_n_t07v en_cm_t07 vddr vddr sg13_lv_pmos w=1u l=0.13u ng=1
+XMn7_n_t07v x_n_t07v en_cm_t07 n_n_t07v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn8_n_t07v x_n_t07v g_n_t07v n_n_t07v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn6_n_t07v g_n_t07v vddr y_n_t07v 0 sg13_lv_nmos w=10u l=0.13u ng=2
+XMn5_n_t07v y_n_t07v enb_cm_t07 0 0 sg13_lv_nmos w=0.75u l=0.13u ng=1
+Xcb_n_t07v p_n_t07v n_n_t07v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=16
 XMrp_n_t07 vrefp enb_lo_t07 bp_n_t07 vddr sg13_lv_pmos w=18.75u l=0.13u ng=4
 XMrn_n_t07 vrefn en_hi_t07 bp_n_t07 0 sg13_lv_nmos w=7.5u l=0.13u ng=2
 Xc_n_t08 bp_n_t08 top_n cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=32
 XMin_n_t08 in_n g_n bp_n_t08 0 sg13_lv_nmos w=2.5u l=0.13u ng=1
 XMpkn_n_t08 in_n en_in_t08 bp_n_t08 0 sg13_lv_nmos w=0.25u l=0.13u ng=1
 XMpkp_n_t08 in_n enb_in_t08 bp_n_t08 vddr sg13_lv_pmos w=0.5u l=0.13u ng=1
-XMcm_n_t08 vcmn en_cm_t08 bp_n_t08 0 sg13_lv_nmos w=25u l=0.13u ng=5
+XMcm_n_t08 vcmn g_n_t08v bp_n_t08 0 sg13_lv_nmos w=12.5u l=0.13u ng=2
+XMn1_n_t08v n_n_t08v enb_cm_t08 0 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMp2_n_t08v p_n_t08v g_n_t08v vddr p_n_t08v sg13_lv_pmos w=5u l=0.13u ng=1
+XMp3_n_t08v g_n_t08v x_n_t08v p_n_t08v p_n_t08v sg13_lv_pmos w=5u l=0.13u ng=1
+XMn4_n_t08v n_n_t08v g_n_t08v vcmn 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMpx_n_t08v x_n_t08v en_cm_t08 vddr vddr sg13_lv_pmos w=1u l=0.13u ng=1
+XMn7_n_t08v x_n_t08v en_cm_t08 n_n_t08v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn8_n_t08v x_n_t08v g_n_t08v n_n_t08v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn6_n_t08v g_n_t08v vddr y_n_t08v 0 sg13_lv_nmos w=10u l=0.13u ng=2
+XMn5_n_t08v y_n_t08v enb_cm_t08 0 0 sg13_lv_nmos w=0.75u l=0.13u ng=1
+Xcb_n_t08v p_n_t08v n_n_t08v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=16
 XMrp_n_t08 vrefp enb_lo_t08 bp_n_t08 vddr sg13_lv_pmos w=18.75u l=0.13u ng=4
 XMrn_n_t08 vrefn en_hi_t08 bp_n_t08 0 sg13_lv_nmos w=7.5u l=0.13u ng=2
 Xc_n_t09 bp_n_t09 top_n cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=32
 XMin_n_t09 in_n g_n bp_n_t09 0 sg13_lv_nmos w=2.5u l=0.13u ng=1
 XMpkn_n_t09 in_n en_in_t09 bp_n_t09 0 sg13_lv_nmos w=0.25u l=0.13u ng=1
 XMpkp_n_t09 in_n enb_in_t09 bp_n_t09 vddr sg13_lv_pmos w=0.5u l=0.13u ng=1
-XMcm_n_t09 vcmn en_cm_t09 bp_n_t09 0 sg13_lv_nmos w=25u l=0.13u ng=5
+XMcm_n_t09 vcmn g_n_t09v bp_n_t09 0 sg13_lv_nmos w=12.5u l=0.13u ng=2
+XMn1_n_t09v n_n_t09v enb_cm_t09 0 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMp2_n_t09v p_n_t09v g_n_t09v vddr p_n_t09v sg13_lv_pmos w=5u l=0.13u ng=1
+XMp3_n_t09v g_n_t09v x_n_t09v p_n_t09v p_n_t09v sg13_lv_pmos w=5u l=0.13u ng=1
+XMn4_n_t09v n_n_t09v g_n_t09v vcmn 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMpx_n_t09v x_n_t09v en_cm_t09 vddr vddr sg13_lv_pmos w=1u l=0.13u ng=1
+XMn7_n_t09v x_n_t09v en_cm_t09 n_n_t09v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn8_n_t09v x_n_t09v g_n_t09v n_n_t09v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn6_n_t09v g_n_t09v vddr y_n_t09v 0 sg13_lv_nmos w=10u l=0.13u ng=2
+XMn5_n_t09v y_n_t09v enb_cm_t09 0 0 sg13_lv_nmos w=0.75u l=0.13u ng=1
+Xcb_n_t09v p_n_t09v n_n_t09v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=16
 XMrp_n_t09 vrefp enb_lo_t09 bp_n_t09 vddr sg13_lv_pmos w=18.75u l=0.13u ng=4
 XMrn_n_t09 vrefn en_hi_t09 bp_n_t09 0 sg13_lv_nmos w=7.5u l=0.13u ng=2
 Xc_n_t10 bp_n_t10 top_n cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=32
 XMin_n_t10 in_n g_n bp_n_t10 0 sg13_lv_nmos w=2.5u l=0.13u ng=1
 XMpkn_n_t10 in_n en_in_t10 bp_n_t10 0 sg13_lv_nmos w=0.25u l=0.13u ng=1
 XMpkp_n_t10 in_n enb_in_t10 bp_n_t10 vddr sg13_lv_pmos w=0.5u l=0.13u ng=1
-XMcm_n_t10 vcmn en_cm_t10 bp_n_t10 0 sg13_lv_nmos w=25u l=0.13u ng=5
+XMcm_n_t10 vcmn g_n_t10v bp_n_t10 0 sg13_lv_nmos w=12.5u l=0.13u ng=2
+XMn1_n_t10v n_n_t10v enb_cm_t10 0 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMp2_n_t10v p_n_t10v g_n_t10v vddr p_n_t10v sg13_lv_pmos w=5u l=0.13u ng=1
+XMp3_n_t10v g_n_t10v x_n_t10v p_n_t10v p_n_t10v sg13_lv_pmos w=5u l=0.13u ng=1
+XMn4_n_t10v n_n_t10v g_n_t10v vcmn 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMpx_n_t10v x_n_t10v en_cm_t10 vddr vddr sg13_lv_pmos w=1u l=0.13u ng=1
+XMn7_n_t10v x_n_t10v en_cm_t10 n_n_t10v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn8_n_t10v x_n_t10v g_n_t10v n_n_t10v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn6_n_t10v g_n_t10v vddr y_n_t10v 0 sg13_lv_nmos w=10u l=0.13u ng=2
+XMn5_n_t10v y_n_t10v enb_cm_t10 0 0 sg13_lv_nmos w=0.75u l=0.13u ng=1
+Xcb_n_t10v p_n_t10v n_n_t10v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=16
 XMrp_n_t10 vrefp enb_lo_t10 bp_n_t10 vddr sg13_lv_pmos w=18.75u l=0.13u ng=4
 XMrn_n_t10 vrefn en_hi_t10 bp_n_t10 0 sg13_lv_nmos w=7.5u l=0.13u ng=2
 Xc_n_t11 bp_n_t11 top_n cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=32
 XMin_n_t11 in_n g_n bp_n_t11 0 sg13_lv_nmos w=2.5u l=0.13u ng=1
 XMpkn_n_t11 in_n en_in_t11 bp_n_t11 0 sg13_lv_nmos w=0.25u l=0.13u ng=1
 XMpkp_n_t11 in_n enb_in_t11 bp_n_t11 vddr sg13_lv_pmos w=0.5u l=0.13u ng=1
-XMcm_n_t11 vcmn en_cm_t11 bp_n_t11 0 sg13_lv_nmos w=25u l=0.13u ng=5
+XMcm_n_t11 vcmn g_n_t11v bp_n_t11 0 sg13_lv_nmos w=12.5u l=0.13u ng=2
+XMn1_n_t11v n_n_t11v enb_cm_t11 0 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMp2_n_t11v p_n_t11v g_n_t11v vddr p_n_t11v sg13_lv_pmos w=5u l=0.13u ng=1
+XMp3_n_t11v g_n_t11v x_n_t11v p_n_t11v p_n_t11v sg13_lv_pmos w=5u l=0.13u ng=1
+XMn4_n_t11v n_n_t11v g_n_t11v vcmn 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMpx_n_t11v x_n_t11v en_cm_t11 vddr vddr sg13_lv_pmos w=1u l=0.13u ng=1
+XMn7_n_t11v x_n_t11v en_cm_t11 n_n_t11v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn8_n_t11v x_n_t11v g_n_t11v n_n_t11v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn6_n_t11v g_n_t11v vddr y_n_t11v 0 sg13_lv_nmos w=10u l=0.13u ng=2
+XMn5_n_t11v y_n_t11v enb_cm_t11 0 0 sg13_lv_nmos w=0.75u l=0.13u ng=1
+Xcb_n_t11v p_n_t11v n_n_t11v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=16
 XMrp_n_t11 vrefp enb_lo_t11 bp_n_t11 vddr sg13_lv_pmos w=18.75u l=0.13u ng=4
 XMrn_n_t11 vrefn en_hi_t11 bp_n_t11 0 sg13_lv_nmos w=7.5u l=0.13u ng=2
 Xc_n_t12 bp_n_t12 top_n cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=32
 XMin_n_t12 in_n g_n bp_n_t12 0 sg13_lv_nmos w=2.5u l=0.13u ng=1
 XMpkn_n_t12 in_n en_in_t12 bp_n_t12 0 sg13_lv_nmos w=0.25u l=0.13u ng=1
 XMpkp_n_t12 in_n enb_in_t12 bp_n_t12 vddr sg13_lv_pmos w=0.5u l=0.13u ng=1
-XMcm_n_t12 vcmn en_cm_t12 bp_n_t12 0 sg13_lv_nmos w=25u l=0.13u ng=5
+XMcm_n_t12 vcmn g_n_t12v bp_n_t12 0 sg13_lv_nmos w=12.5u l=0.13u ng=2
+XMn1_n_t12v n_n_t12v enb_cm_t12 0 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMp2_n_t12v p_n_t12v g_n_t12v vddr p_n_t12v sg13_lv_pmos w=5u l=0.13u ng=1
+XMp3_n_t12v g_n_t12v x_n_t12v p_n_t12v p_n_t12v sg13_lv_pmos w=5u l=0.13u ng=1
+XMn4_n_t12v n_n_t12v g_n_t12v vcmn 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMpx_n_t12v x_n_t12v en_cm_t12 vddr vddr sg13_lv_pmos w=1u l=0.13u ng=1
+XMn7_n_t12v x_n_t12v en_cm_t12 n_n_t12v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn8_n_t12v x_n_t12v g_n_t12v n_n_t12v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn6_n_t12v g_n_t12v vddr y_n_t12v 0 sg13_lv_nmos w=10u l=0.13u ng=2
+XMn5_n_t12v y_n_t12v enb_cm_t12 0 0 sg13_lv_nmos w=0.75u l=0.13u ng=1
+Xcb_n_t12v p_n_t12v n_n_t12v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=16
 XMrp_n_t12 vrefp enb_lo_t12 bp_n_t12 vddr sg13_lv_pmos w=18.75u l=0.13u ng=4
 XMrn_n_t12 vrefn en_hi_t12 bp_n_t12 0 sg13_lv_nmos w=7.5u l=0.13u ng=2
 Xc_n_t13 bp_n_t13 top_n cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=32
 XMin_n_t13 in_n g_n bp_n_t13 0 sg13_lv_nmos w=2.5u l=0.13u ng=1
 XMpkn_n_t13 in_n en_in_t13 bp_n_t13 0 sg13_lv_nmos w=0.25u l=0.13u ng=1
 XMpkp_n_t13 in_n enb_in_t13 bp_n_t13 vddr sg13_lv_pmos w=0.5u l=0.13u ng=1
-XMcm_n_t13 vcmn en_cm_t13 bp_n_t13 0 sg13_lv_nmos w=25u l=0.13u ng=5
+XMcm_n_t13 vcmn g_n_t13v bp_n_t13 0 sg13_lv_nmos w=12.5u l=0.13u ng=2
+XMn1_n_t13v n_n_t13v enb_cm_t13 0 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMp2_n_t13v p_n_t13v g_n_t13v vddr p_n_t13v sg13_lv_pmos w=5u l=0.13u ng=1
+XMp3_n_t13v g_n_t13v x_n_t13v p_n_t13v p_n_t13v sg13_lv_pmos w=5u l=0.13u ng=1
+XMn4_n_t13v n_n_t13v g_n_t13v vcmn 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMpx_n_t13v x_n_t13v en_cm_t13 vddr vddr sg13_lv_pmos w=1u l=0.13u ng=1
+XMn7_n_t13v x_n_t13v en_cm_t13 n_n_t13v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn8_n_t13v x_n_t13v g_n_t13v n_n_t13v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn6_n_t13v g_n_t13v vddr y_n_t13v 0 sg13_lv_nmos w=10u l=0.13u ng=2
+XMn5_n_t13v y_n_t13v enb_cm_t13 0 0 sg13_lv_nmos w=0.75u l=0.13u ng=1
+Xcb_n_t13v p_n_t13v n_n_t13v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=16
 XMrp_n_t13 vrefp enb_lo_t13 bp_n_t13 vddr sg13_lv_pmos w=18.75u l=0.13u ng=4
 XMrn_n_t13 vrefn en_hi_t13 bp_n_t13 0 sg13_lv_nmos w=7.5u l=0.13u ng=2
 Xc_n_t14 bp_n_t14 top_n cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=32
 XMin_n_t14 in_n g_n bp_n_t14 0 sg13_lv_nmos w=2.5u l=0.13u ng=1
 XMpkn_n_t14 in_n en_in_t14 bp_n_t14 0 sg13_lv_nmos w=0.25u l=0.13u ng=1
 XMpkp_n_t14 in_n enb_in_t14 bp_n_t14 vddr sg13_lv_pmos w=0.5u l=0.13u ng=1
-XMcm_n_t14 vcmn en_cm_t14 bp_n_t14 0 sg13_lv_nmos w=25u l=0.13u ng=5
+XMcm_n_t14 vcmn g_n_t14v bp_n_t14 0 sg13_lv_nmos w=12.5u l=0.13u ng=2
+XMn1_n_t14v n_n_t14v enb_cm_t14 0 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMp2_n_t14v p_n_t14v g_n_t14v vddr p_n_t14v sg13_lv_pmos w=5u l=0.13u ng=1
+XMp3_n_t14v g_n_t14v x_n_t14v p_n_t14v p_n_t14v sg13_lv_pmos w=5u l=0.13u ng=1
+XMn4_n_t14v n_n_t14v g_n_t14v vcmn 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMpx_n_t14v x_n_t14v en_cm_t14 vddr vddr sg13_lv_pmos w=1u l=0.13u ng=1
+XMn7_n_t14v x_n_t14v en_cm_t14 n_n_t14v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn8_n_t14v x_n_t14v g_n_t14v n_n_t14v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn6_n_t14v g_n_t14v vddr y_n_t14v 0 sg13_lv_nmos w=10u l=0.13u ng=2
+XMn5_n_t14v y_n_t14v enb_cm_t14 0 0 sg13_lv_nmos w=0.75u l=0.13u ng=1
+Xcb_n_t14v p_n_t14v n_n_t14v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=16
 XMrp_n_t14 vrefp enb_lo_t14 bp_n_t14 vddr sg13_lv_pmos w=18.75u l=0.13u ng=4
 XMrn_n_t14 vrefn en_hi_t14 bp_n_t14 0 sg13_lv_nmos w=7.5u l=0.13u ng=2
 Xc_n_t15 bp_n_t15 top_n cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=32
 XMin_n_t15 in_n g_n bp_n_t15 0 sg13_lv_nmos w=2.5u l=0.13u ng=1
 XMpkn_n_t15 in_n en_in_t15 bp_n_t15 0 sg13_lv_nmos w=0.25u l=0.13u ng=1
 XMpkp_n_t15 in_n enb_in_t15 bp_n_t15 vddr sg13_lv_pmos w=0.5u l=0.13u ng=1
-XMcm_n_t15 vcmn en_cm_t15 bp_n_t15 0 sg13_lv_nmos w=25u l=0.13u ng=5
+XMcm_n_t15 vcmn g_n_t15v bp_n_t15 0 sg13_lv_nmos w=12.5u l=0.13u ng=2
+XMn1_n_t15v n_n_t15v enb_cm_t15 0 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMp2_n_t15v p_n_t15v g_n_t15v vddr p_n_t15v sg13_lv_pmos w=5u l=0.13u ng=1
+XMp3_n_t15v g_n_t15v x_n_t15v p_n_t15v p_n_t15v sg13_lv_pmos w=5u l=0.13u ng=1
+XMn4_n_t15v n_n_t15v g_n_t15v vcmn 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMpx_n_t15v x_n_t15v en_cm_t15 vddr vddr sg13_lv_pmos w=1u l=0.13u ng=1
+XMn7_n_t15v x_n_t15v en_cm_t15 n_n_t15v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn8_n_t15v x_n_t15v g_n_t15v n_n_t15v 0 sg13_lv_nmos w=1u l=0.13u ng=1
+XMn6_n_t15v g_n_t15v vddr y_n_t15v 0 sg13_lv_nmos w=10u l=0.13u ng=2
+XMn5_n_t15v y_n_t15v enb_cm_t15 0 0 sg13_lv_nmos w=0.75u l=0.13u ng=1
+Xcb_n_t15v p_n_t15v n_n_t15v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=16
 XMrp_n_t15 vrefp enb_lo_t15 bp_n_t15 vddr sg13_lv_pmos w=18.75u l=0.13u ng=4
 XMrn_n_t15 vrefn en_hi_t15 bp_n_t15 0 sg13_lv_nmos w=7.5u l=0.13u ng=2
 Xc_n_b16 bp_n_b16 top_n cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=16
 XMin_n_b16 in_n g_n bp_n_b16 0 sg13_lv_nmos w=1.25u l=0.13u ng=1
 XMpkn_n_b16 in_n en_in_b16 bp_n_b16 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
 XMpkp_n_b16 in_n enb_in_b16 bp_n_b16 vddr sg13_lv_pmos w=0.25u l=0.13u ng=1
-XMcm_n_b16 vcmn en_cm_b16 bp_n_b16 0 sg13_lv_nmos w=12.5u l=0.13u ng=2
+XMcm_n_b16 vcmn g_n_b16v bp_n_b16 0 sg13_lv_nmos w=6.25u l=0.13u ng=1
+XMn1_n_b16v n_n_b16v enb_cm_b16 0 0 sg13_lv_nmos w=2.5u l=0.13u ng=1
+XMp2_n_b16v p_n_b16v g_n_b16v vddr p_n_b16v sg13_lv_pmos w=2.5u l=0.13u ng=1
+XMp3_n_b16v g_n_b16v x_n_b16v p_n_b16v p_n_b16v sg13_lv_pmos w=2.5u l=0.13u ng=1
+XMn4_n_b16v n_n_b16v g_n_b16v vcmn 0 sg13_lv_nmos w=2.5u l=0.13u ng=1
+XMpx_n_b16v x_n_b16v en_cm_b16 vddr vddr sg13_lv_pmos w=0.5u l=0.13u ng=1
+XMn7_n_b16v x_n_b16v en_cm_b16 n_n_b16v 0 sg13_lv_nmos w=0.5u l=0.13u ng=1
+XMn8_n_b16v x_n_b16v g_n_b16v n_n_b16v 0 sg13_lv_nmos w=0.5u l=0.13u ng=1
+XMn6_n_b16v g_n_b16v vddr y_n_b16v 0 sg13_lv_nmos w=5u l=0.13u ng=1
+XMn5_n_b16v y_n_b16v enb_cm_b16 0 0 sg13_lv_nmos w=0.375u l=0.13u ng=1
+Xcb_n_b16v p_n_b16v n_n_b16v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=8
 XMrp_n_b16 vrefp enb_lo_b16 bp_n_b16 vddr sg13_lv_pmos w=9.375u l=0.13u ng=2
 XMrn_n_b16 vrefn en_hi_b16 bp_n_b16 0 sg13_lv_nmos w=3.75u l=0.13u ng=1
 Xc_n_b8 bp_n_b8 top_n cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=8
 XMin_n_b8 in_n g_n bp_n_b8 0 sg13_lv_nmos w=0.625u l=0.13u ng=1
 XMpkn_n_b8 in_n en_in_b8 bp_n_b8 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
 XMpkp_n_b8 in_n enb_in_b8 bp_n_b8 vddr sg13_lv_pmos w=0.15u l=0.13u ng=1
-XMcm_n_b8 vcmn en_cm_b8 bp_n_b8 0 sg13_lv_nmos w=6.25u l=0.13u ng=1
+XMcm_n_b8 vcmn g_n_b8v bp_n_b8 0 sg13_lv_nmos w=3.125u l=0.13u ng=1
+XMn1_n_b8v n_n_b8v enb_cm_b8 0 0 sg13_lv_nmos w=1.25u l=0.13u ng=1
+XMp2_n_b8v p_n_b8v g_n_b8v vddr p_n_b8v sg13_lv_pmos w=1.25u l=0.13u ng=1
+XMp3_n_b8v g_n_b8v x_n_b8v p_n_b8v p_n_b8v sg13_lv_pmos w=1.25u l=0.13u ng=1
+XMn4_n_b8v n_n_b8v g_n_b8v vcmn 0 sg13_lv_nmos w=1.25u l=0.13u ng=1
+XMpx_n_b8v x_n_b8v en_cm_b8 vddr vddr sg13_lv_pmos w=0.25u l=0.13u ng=1
+XMn7_n_b8v x_n_b8v en_cm_b8 n_n_b8v 0 sg13_lv_nmos w=0.25u l=0.13u ng=1
+XMn8_n_b8v x_n_b8v g_n_b8v n_n_b8v 0 sg13_lv_nmos w=0.25u l=0.13u ng=1
+XMn6_n_b8v g_n_b8v vddr y_n_b8v 0 sg13_lv_nmos w=2.5u l=0.13u ng=1
+XMn5_n_b8v y_n_b8v enb_cm_b8 0 0 sg13_lv_nmos w=0.188u l=0.13u ng=1
+Xcb_n_b8v p_n_b8v n_n_b8v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=4
 XMrp_n_b8 vrefp enb_lo_b8 bp_n_b8 vddr sg13_lv_pmos w=4.688u l=0.13u ng=1
 XMrn_n_b8 vrefn en_hi_b8 bp_n_b8 0 sg13_lv_nmos w=1.875u l=0.13u ng=1
 Xc_n_b4 bp_n_b4 top_n cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=4
 XMin_n_b4 in_n g_n bp_n_b4 0 sg13_lv_nmos w=0.312u l=0.13u ng=1
 XMpkn_n_b4 in_n en_in_b4 bp_n_b4 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
 XMpkp_n_b4 in_n enb_in_b4 bp_n_b4 vddr sg13_lv_pmos w=0.15u l=0.13u ng=1
-XMcm_n_b4 vcmn en_cm_b4 bp_n_b4 0 sg13_lv_nmos w=3.125u l=0.13u ng=1
+XMcm_n_b4 vcmn g_n_b4v bp_n_b4 0 sg13_lv_nmos w=1.562u l=0.13u ng=1
+XMn1_n_b4v n_n_b4v enb_cm_b4 0 0 sg13_lv_nmos w=0.625u l=0.13u ng=1
+XMp2_n_b4v p_n_b4v g_n_b4v vddr p_n_b4v sg13_lv_pmos w=0.625u l=0.13u ng=1
+XMp3_n_b4v g_n_b4v x_n_b4v p_n_b4v p_n_b4v sg13_lv_pmos w=0.625u l=0.13u ng=1
+XMn4_n_b4v n_n_b4v g_n_b4v vcmn 0 sg13_lv_nmos w=0.625u l=0.13u ng=1
+XMpx_n_b4v x_n_b4v en_cm_b4 vddr vddr sg13_lv_pmos w=0.15u l=0.13u ng=1
+XMn7_n_b4v x_n_b4v en_cm_b4 n_n_b4v 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
+XMn8_n_b4v x_n_b4v g_n_b4v n_n_b4v 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
+XMn6_n_b4v g_n_b4v vddr y_n_b4v 0 sg13_lv_nmos w=1.25u l=0.13u ng=1
+XMn5_n_b4v y_n_b4v enb_cm_b4 0 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
+Xcb_n_b4v p_n_b4v n_n_b4v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=2
 XMrp_n_b4 vrefp enb_lo_b4 bp_n_b4 vddr sg13_lv_pmos w=2.344u l=0.13u ng=1
 XMrn_n_b4 vrefn en_hi_b4 bp_n_b4 0 sg13_lv_nmos w=0.938u l=0.13u ng=1
 Xc_n_b2 bp_n_b2 top_n cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=2
 XMin_n_b2 in_n g_n bp_n_b2 0 sg13_lv_nmos w=0.156u l=0.13u ng=1
 XMpkn_n_b2 in_n en_in_b2 bp_n_b2 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
 XMpkp_n_b2 in_n enb_in_b2 bp_n_b2 vddr sg13_lv_pmos w=0.15u l=0.13u ng=1
-XMcm_n_b2 vcmn en_cm_b2 bp_n_b2 0 sg13_lv_nmos w=1.562u l=0.13u ng=1
+XMcm_n_b2 vcmn g_n_b2v bp_n_b2 0 sg13_lv_nmos w=0.781u l=0.13u ng=1
+XMn1_n_b2v n_n_b2v enb_cm_b2 0 0 sg13_lv_nmos w=0.312u l=0.13u ng=1
+XMp2_n_b2v p_n_b2v g_n_b2v vddr p_n_b2v sg13_lv_pmos w=0.312u l=0.13u ng=1
+XMp3_n_b2v g_n_b2v x_n_b2v p_n_b2v p_n_b2v sg13_lv_pmos w=0.312u l=0.13u ng=1
+XMn4_n_b2v n_n_b2v g_n_b2v vcmn 0 sg13_lv_nmos w=0.312u l=0.13u ng=1
+XMpx_n_b2v x_n_b2v en_cm_b2 vddr vddr sg13_lv_pmos w=0.15u l=0.13u ng=1
+XMn7_n_b2v x_n_b2v en_cm_b2 n_n_b2v 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
+XMn8_n_b2v x_n_b2v g_n_b2v n_n_b2v 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
+XMn6_n_b2v g_n_b2v vddr y_n_b2v 0 sg13_lv_nmos w=0.625u l=0.13u ng=1
+XMn5_n_b2v y_n_b2v enb_cm_b2 0 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
+Xcb_n_b2v p_n_b2v n_n_b2v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=1
 XMrp_n_b2 vrefp enb_lo_b2 bp_n_b2 vddr sg13_lv_pmos w=1.172u l=0.13u ng=1
 XMrn_n_b2 vrefn en_hi_b2 bp_n_b2 0 sg13_lv_nmos w=0.469u l=0.13u ng=1
 Xc_n_b1 bp_n_b1 top_n cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=1
 XMin_n_b1 in_n g_n bp_n_b1 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
 XMpkn_n_b1 in_n en_in_b1 bp_n_b1 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
 XMpkp_n_b1 in_n enb_in_b1 bp_n_b1 vddr sg13_lv_pmos w=0.15u l=0.13u ng=1
-XMcm_n_b1 vcmn en_cm_b1 bp_n_b1 0 sg13_lv_nmos w=0.781u l=0.13u ng=1
+XMcm_n_b1 vcmn g_n_b1v bp_n_b1 0 sg13_lv_nmos w=0.391u l=0.13u ng=1
+XMn1_n_b1v n_n_b1v enb_cm_b1 0 0 sg13_lv_nmos w=0.156u l=0.13u ng=1
+XMp2_n_b1v p_n_b1v g_n_b1v vddr p_n_b1v sg13_lv_pmos w=0.156u l=0.13u ng=1
+XMp3_n_b1v g_n_b1v x_n_b1v p_n_b1v p_n_b1v sg13_lv_pmos w=0.156u l=0.13u ng=1
+XMn4_n_b1v n_n_b1v g_n_b1v vcmn 0 sg13_lv_nmos w=0.156u l=0.13u ng=1
+XMpx_n_b1v x_n_b1v en_cm_b1 vddr vddr sg13_lv_pmos w=0.15u l=0.13u ng=1
+XMn7_n_b1v x_n_b1v en_cm_b1 n_n_b1v 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
+XMn8_n_b1v x_n_b1v g_n_b1v n_n_b1v 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
+XMn6_n_b1v g_n_b1v vddr y_n_b1v 0 sg13_lv_nmos w=0.313u l=0.13u ng=1
+XMn5_n_b1v y_n_b1v enb_cm_b1 0 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
+Xcb_n_b1v p_n_b1v n_n_b1v cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=1
 XMrp_n_b1 vrefp enb_lo_b1 bp_n_b1 vddr sg13_lv_pmos w=0.586u l=0.13u ng=1
 XMrn_n_b1 vrefn en_hi_b1 bp_n_b1 0 sg13_lv_nmos w=0.234u l=0.13u ng=1
 Xc_n_dum bp_n_dum top_n cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=1
 XMin_n_dum in_n g_n bp_n_dum 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
 XMpkn_n_dum in_n en_in_dum bp_n_dum 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
 XMpkp_n_dum in_n enb_in_dum bp_n_dum vddr sg13_lv_pmos w=0.15u l=0.13u ng=1
-XMcm_n_dum vcmn en_cm_dum bp_n_dum 0 sg13_lv_nmos w=0.781u l=0.13u ng=1
+XMcm_n_dum vcmn g_n_dumv bp_n_dum 0 sg13_lv_nmos w=0.391u l=0.13u ng=1
+XMn1_n_dumv n_n_dumv enb_cm_dum 0 0 sg13_lv_nmos w=0.156u l=0.13u ng=1
+XMp2_n_dumv p_n_dumv g_n_dumv vddr p_n_dumv sg13_lv_pmos w=0.156u l=0.13u ng=1
+XMp3_n_dumv g_n_dumv x_n_dumv p_n_dumv p_n_dumv sg13_lv_pmos w=0.156u l=0.13u ng=1
+XMn4_n_dumv n_n_dumv g_n_dumv vcmn 0 sg13_lv_nmos w=0.156u l=0.13u ng=1
+XMpx_n_dumv x_n_dumv en_cm_dum vddr vddr sg13_lv_pmos w=0.15u l=0.13u ng=1
+XMn7_n_dumv x_n_dumv en_cm_dum n_n_dumv 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
+XMn8_n_dumv x_n_dumv g_n_dumv n_n_dumv 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
+XMn6_n_dumv g_n_dumv vddr y_n_dumv 0 sg13_lv_nmos w=0.313u l=0.13u ng=1
+XMn5_n_dumv y_n_dumv enb_cm_dum 0 0 sg13_lv_nmos w=0.15u l=0.13u ng=1
+Xcb_n_dumv p_n_dumv n_n_dumv cap_cmomi w=3.56u l=4.2u mmin=1 mmax=4 feed=double m=1
 Bon_in_p_t01 on_in_p_t01 0 V=min(1,u(v(g_p)-v(in_p)-0.25)+u(v(g_p)-v(bp_p_t01)-0.25)+u(v(en_in_t01)-v(in_p)-0.25)+u(v(en_in_t01)-v(bp_p_t01)-0.25)+u(v(in_p)-v(enb_in_t01)-0.25)+u(v(bp_p_t01)-v(enb_in_t01)-0.25))
-Bon_cm_p_t01 on_cm_p_t01 0 V=min(1,u(v(en_cm_t01)-v(vcmn)-0.25)+u(v(en_cm_t01)-v(bp_p_t01)-0.25))
+Bon_cm_p_t01 on_cm_p_t01 0 V=min(1,u(v(g_p_t01v)-v(vcmn)-0.25)+u(v(g_p_t01v)-v(bp_p_t01)-0.25))
 Bon_rp_p_t01 on_rp_p_t01 0 V=min(1,u(v(vrefp)-v(enb_hi_t01)-0.25)+u(v(bp_p_t01)-v(enb_hi_t01)-0.25))
 Bon_rn_p_t01 on_rn_p_t01 0 V=min(1,u(v(en_lo_t01)-v(vrefn)-0.25)+u(v(en_lo_t01)-v(bp_p_t01)-0.25))
 Bcnt_p_t01 cnt_p_t01 0 V=v(on_in_p_t01)+v(on_cm_p_t01)+v(on_rp_p_t01)+v(on_rn_p_t01)
 Bon_in_p_t02 on_in_p_t02 0 V=min(1,u(v(g_p)-v(in_p)-0.25)+u(v(g_p)-v(bp_p_t02)-0.25)+u(v(en_in_t02)-v(in_p)-0.25)+u(v(en_in_t02)-v(bp_p_t02)-0.25)+u(v(in_p)-v(enb_in_t02)-0.25)+u(v(bp_p_t02)-v(enb_in_t02)-0.25))
-Bon_cm_p_t02 on_cm_p_t02 0 V=min(1,u(v(en_cm_t02)-v(vcmn)-0.25)+u(v(en_cm_t02)-v(bp_p_t02)-0.25))
+Bon_cm_p_t02 on_cm_p_t02 0 V=min(1,u(v(g_p_t02v)-v(vcmn)-0.25)+u(v(g_p_t02v)-v(bp_p_t02)-0.25))
 Bon_rp_p_t02 on_rp_p_t02 0 V=min(1,u(v(vrefp)-v(enb_hi_t02)-0.25)+u(v(bp_p_t02)-v(enb_hi_t02)-0.25))
 Bon_rn_p_t02 on_rn_p_t02 0 V=min(1,u(v(en_lo_t02)-v(vrefn)-0.25)+u(v(en_lo_t02)-v(bp_p_t02)-0.25))
 Bcnt_p_t02 cnt_p_t02 0 V=v(on_in_p_t02)+v(on_cm_p_t02)+v(on_rp_p_t02)+v(on_rn_p_t02)
 Bon_in_p_t03 on_in_p_t03 0 V=min(1,u(v(g_p)-v(in_p)-0.25)+u(v(g_p)-v(bp_p_t03)-0.25)+u(v(en_in_t03)-v(in_p)-0.25)+u(v(en_in_t03)-v(bp_p_t03)-0.25)+u(v(in_p)-v(enb_in_t03)-0.25)+u(v(bp_p_t03)-v(enb_in_t03)-0.25))
-Bon_cm_p_t03 on_cm_p_t03 0 V=min(1,u(v(en_cm_t03)-v(vcmn)-0.25)+u(v(en_cm_t03)-v(bp_p_t03)-0.25))
+Bon_cm_p_t03 on_cm_p_t03 0 V=min(1,u(v(g_p_t03v)-v(vcmn)-0.25)+u(v(g_p_t03v)-v(bp_p_t03)-0.25))
 Bon_rp_p_t03 on_rp_p_t03 0 V=min(1,u(v(vrefp)-v(enb_hi_t03)-0.25)+u(v(bp_p_t03)-v(enb_hi_t03)-0.25))
 Bon_rn_p_t03 on_rn_p_t03 0 V=min(1,u(v(en_lo_t03)-v(vrefn)-0.25)+u(v(en_lo_t03)-v(bp_p_t03)-0.25))
 Bcnt_p_t03 cnt_p_t03 0 V=v(on_in_p_t03)+v(on_cm_p_t03)+v(on_rp_p_t03)+v(on_rn_p_t03)
 Bon_in_p_t04 on_in_p_t04 0 V=min(1,u(v(g_p)-v(in_p)-0.25)+u(v(g_p)-v(bp_p_t04)-0.25)+u(v(en_in_t04)-v(in_p)-0.25)+u(v(en_in_t04)-v(bp_p_t04)-0.25)+u(v(in_p)-v(enb_in_t04)-0.25)+u(v(bp_p_t04)-v(enb_in_t04)-0.25))
-Bon_cm_p_t04 on_cm_p_t04 0 V=min(1,u(v(en_cm_t04)-v(vcmn)-0.25)+u(v(en_cm_t04)-v(bp_p_t04)-0.25))
+Bon_cm_p_t04 on_cm_p_t04 0 V=min(1,u(v(g_p_t04v)-v(vcmn)-0.25)+u(v(g_p_t04v)-v(bp_p_t04)-0.25))
 Bon_rp_p_t04 on_rp_p_t04 0 V=min(1,u(v(vrefp)-v(enb_hi_t04)-0.25)+u(v(bp_p_t04)-v(enb_hi_t04)-0.25))
 Bon_rn_p_t04 on_rn_p_t04 0 V=min(1,u(v(en_lo_t04)-v(vrefn)-0.25)+u(v(en_lo_t04)-v(bp_p_t04)-0.25))
 Bcnt_p_t04 cnt_p_t04 0 V=v(on_in_p_t04)+v(on_cm_p_t04)+v(on_rp_p_t04)+v(on_rn_p_t04)
 Bon_in_p_t05 on_in_p_t05 0 V=min(1,u(v(g_p)-v(in_p)-0.25)+u(v(g_p)-v(bp_p_t05)-0.25)+u(v(en_in_t05)-v(in_p)-0.25)+u(v(en_in_t05)-v(bp_p_t05)-0.25)+u(v(in_p)-v(enb_in_t05)-0.25)+u(v(bp_p_t05)-v(enb_in_t05)-0.25))
-Bon_cm_p_t05 on_cm_p_t05 0 V=min(1,u(v(en_cm_t05)-v(vcmn)-0.25)+u(v(en_cm_t05)-v(bp_p_t05)-0.25))
+Bon_cm_p_t05 on_cm_p_t05 0 V=min(1,u(v(g_p_t05v)-v(vcmn)-0.25)+u(v(g_p_t05v)-v(bp_p_t05)-0.25))
 Bon_rp_p_t05 on_rp_p_t05 0 V=min(1,u(v(vrefp)-v(enb_hi_t05)-0.25)+u(v(bp_p_t05)-v(enb_hi_t05)-0.25))
 Bon_rn_p_t05 on_rn_p_t05 0 V=min(1,u(v(en_lo_t05)-v(vrefn)-0.25)+u(v(en_lo_t05)-v(bp_p_t05)-0.25))
 Bcnt_p_t05 cnt_p_t05 0 V=v(on_in_p_t05)+v(on_cm_p_t05)+v(on_rp_p_t05)+v(on_rn_p_t05)
 Bon_in_p_t06 on_in_p_t06 0 V=min(1,u(v(g_p)-v(in_p)-0.25)+u(v(g_p)-v(bp_p_t06)-0.25)+u(v(en_in_t06)-v(in_p)-0.25)+u(v(en_in_t06)-v(bp_p_t06)-0.25)+u(v(in_p)-v(enb_in_t06)-0.25)+u(v(bp_p_t06)-v(enb_in_t06)-0.25))
-Bon_cm_p_t06 on_cm_p_t06 0 V=min(1,u(v(en_cm_t06)-v(vcmn)-0.25)+u(v(en_cm_t06)-v(bp_p_t06)-0.25))
+Bon_cm_p_t06 on_cm_p_t06 0 V=min(1,u(v(g_p_t06v)-v(vcmn)-0.25)+u(v(g_p_t06v)-v(bp_p_t06)-0.25))
 Bon_rp_p_t06 on_rp_p_t06 0 V=min(1,u(v(vrefp)-v(enb_hi_t06)-0.25)+u(v(bp_p_t06)-v(enb_hi_t06)-0.25))
 Bon_rn_p_t06 on_rn_p_t06 0 V=min(1,u(v(en_lo_t06)-v(vrefn)-0.25)+u(v(en_lo_t06)-v(bp_p_t06)-0.25))
 Bcnt_p_t06 cnt_p_t06 0 V=v(on_in_p_t06)+v(on_cm_p_t06)+v(on_rp_p_t06)+v(on_rn_p_t06)
 Bon_in_p_t07 on_in_p_t07 0 V=min(1,u(v(g_p)-v(in_p)-0.25)+u(v(g_p)-v(bp_p_t07)-0.25)+u(v(en_in_t07)-v(in_p)-0.25)+u(v(en_in_t07)-v(bp_p_t07)-0.25)+u(v(in_p)-v(enb_in_t07)-0.25)+u(v(bp_p_t07)-v(enb_in_t07)-0.25))
-Bon_cm_p_t07 on_cm_p_t07 0 V=min(1,u(v(en_cm_t07)-v(vcmn)-0.25)+u(v(en_cm_t07)-v(bp_p_t07)-0.25))
+Bon_cm_p_t07 on_cm_p_t07 0 V=min(1,u(v(g_p_t07v)-v(vcmn)-0.25)+u(v(g_p_t07v)-v(bp_p_t07)-0.25))
 Bon_rp_p_t07 on_rp_p_t07 0 V=min(1,u(v(vrefp)-v(enb_hi_t07)-0.25)+u(v(bp_p_t07)-v(enb_hi_t07)-0.25))
 Bon_rn_p_t07 on_rn_p_t07 0 V=min(1,u(v(en_lo_t07)-v(vrefn)-0.25)+u(v(en_lo_t07)-v(bp_p_t07)-0.25))
 Bcnt_p_t07 cnt_p_t07 0 V=v(on_in_p_t07)+v(on_cm_p_t07)+v(on_rp_p_t07)+v(on_rn_p_t07)
 Bon_in_p_t08 on_in_p_t08 0 V=min(1,u(v(g_p)-v(in_p)-0.25)+u(v(g_p)-v(bp_p_t08)-0.25)+u(v(en_in_t08)-v(in_p)-0.25)+u(v(en_in_t08)-v(bp_p_t08)-0.25)+u(v(in_p)-v(enb_in_t08)-0.25)+u(v(bp_p_t08)-v(enb_in_t08)-0.25))
-Bon_cm_p_t08 on_cm_p_t08 0 V=min(1,u(v(en_cm_t08)-v(vcmn)-0.25)+u(v(en_cm_t08)-v(bp_p_t08)-0.25))
+Bon_cm_p_t08 on_cm_p_t08 0 V=min(1,u(v(g_p_t08v)-v(vcmn)-0.25)+u(v(g_p_t08v)-v(bp_p_t08)-0.25))
 Bon_rp_p_t08 on_rp_p_t08 0 V=min(1,u(v(vrefp)-v(enb_hi_t08)-0.25)+u(v(bp_p_t08)-v(enb_hi_t08)-0.25))
 Bon_rn_p_t08 on_rn_p_t08 0 V=min(1,u(v(en_lo_t08)-v(vrefn)-0.25)+u(v(en_lo_t08)-v(bp_p_t08)-0.25))
 Bcnt_p_t08 cnt_p_t08 0 V=v(on_in_p_t08)+v(on_cm_p_t08)+v(on_rp_p_t08)+v(on_rn_p_t08)
 Bon_in_p_t09 on_in_p_t09 0 V=min(1,u(v(g_p)-v(in_p)-0.25)+u(v(g_p)-v(bp_p_t09)-0.25)+u(v(en_in_t09)-v(in_p)-0.25)+u(v(en_in_t09)-v(bp_p_t09)-0.25)+u(v(in_p)-v(enb_in_t09)-0.25)+u(v(bp_p_t09)-v(enb_in_t09)-0.25))
-Bon_cm_p_t09 on_cm_p_t09 0 V=min(1,u(v(en_cm_t09)-v(vcmn)-0.25)+u(v(en_cm_t09)-v(bp_p_t09)-0.25))
+Bon_cm_p_t09 on_cm_p_t09 0 V=min(1,u(v(g_p_t09v)-v(vcmn)-0.25)+u(v(g_p_t09v)-v(bp_p_t09)-0.25))
 Bon_rp_p_t09 on_rp_p_t09 0 V=min(1,u(v(vrefp)-v(enb_hi_t09)-0.25)+u(v(bp_p_t09)-v(enb_hi_t09)-0.25))
 Bon_rn_p_t09 on_rn_p_t09 0 V=min(1,u(v(en_lo_t09)-v(vrefn)-0.25)+u(v(en_lo_t09)-v(bp_p_t09)-0.25))
 Bcnt_p_t09 cnt_p_t09 0 V=v(on_in_p_t09)+v(on_cm_p_t09)+v(on_rp_p_t09)+v(on_rn_p_t09)
 Bon_in_p_t10 on_in_p_t10 0 V=min(1,u(v(g_p)-v(in_p)-0.25)+u(v(g_p)-v(bp_p_t10)-0.25)+u(v(en_in_t10)-v(in_p)-0.25)+u(v(en_in_t10)-v(bp_p_t10)-0.25)+u(v(in_p)-v(enb_in_t10)-0.25)+u(v(bp_p_t10)-v(enb_in_t10)-0.25))
-Bon_cm_p_t10 on_cm_p_t10 0 V=min(1,u(v(en_cm_t10)-v(vcmn)-0.25)+u(v(en_cm_t10)-v(bp_p_t10)-0.25))
+Bon_cm_p_t10 on_cm_p_t10 0 V=min(1,u(v(g_p_t10v)-v(vcmn)-0.25)+u(v(g_p_t10v)-v(bp_p_t10)-0.25))
 Bon_rp_p_t10 on_rp_p_t10 0 V=min(1,u(v(vrefp)-v(enb_hi_t10)-0.25)+u(v(bp_p_t10)-v(enb_hi_t10)-0.25))
 Bon_rn_p_t10 on_rn_p_t10 0 V=min(1,u(v(en_lo_t10)-v(vrefn)-0.25)+u(v(en_lo_t10)-v(bp_p_t10)-0.25))
 Bcnt_p_t10 cnt_p_t10 0 V=v(on_in_p_t10)+v(on_cm_p_t10)+v(on_rp_p_t10)+v(on_rn_p_t10)
 Bon_in_p_t11 on_in_p_t11 0 V=min(1,u(v(g_p)-v(in_p)-0.25)+u(v(g_p)-v(bp_p_t11)-0.25)+u(v(en_in_t11)-v(in_p)-0.25)+u(v(en_in_t11)-v(bp_p_t11)-0.25)+u(v(in_p)-v(enb_in_t11)-0.25)+u(v(bp_p_t11)-v(enb_in_t11)-0.25))
-Bon_cm_p_t11 on_cm_p_t11 0 V=min(1,u(v(en_cm_t11)-v(vcmn)-0.25)+u(v(en_cm_t11)-v(bp_p_t11)-0.25))
+Bon_cm_p_t11 on_cm_p_t11 0 V=min(1,u(v(g_p_t11v)-v(vcmn)-0.25)+u(v(g_p_t11v)-v(bp_p_t11)-0.25))
 Bon_rp_p_t11 on_rp_p_t11 0 V=min(1,u(v(vrefp)-v(enb_hi_t11)-0.25)+u(v(bp_p_t11)-v(enb_hi_t11)-0.25))
 Bon_rn_p_t11 on_rn_p_t11 0 V=min(1,u(v(en_lo_t11)-v(vrefn)-0.25)+u(v(en_lo_t11)-v(bp_p_t11)-0.25))
 Bcnt_p_t11 cnt_p_t11 0 V=v(on_in_p_t11)+v(on_cm_p_t11)+v(on_rp_p_t11)+v(on_rn_p_t11)
 Bon_in_p_t12 on_in_p_t12 0 V=min(1,u(v(g_p)-v(in_p)-0.25)+u(v(g_p)-v(bp_p_t12)-0.25)+u(v(en_in_t12)-v(in_p)-0.25)+u(v(en_in_t12)-v(bp_p_t12)-0.25)+u(v(in_p)-v(enb_in_t12)-0.25)+u(v(bp_p_t12)-v(enb_in_t12)-0.25))
-Bon_cm_p_t12 on_cm_p_t12 0 V=min(1,u(v(en_cm_t12)-v(vcmn)-0.25)+u(v(en_cm_t12)-v(bp_p_t12)-0.25))
+Bon_cm_p_t12 on_cm_p_t12 0 V=min(1,u(v(g_p_t12v)-v(vcmn)-0.25)+u(v(g_p_t12v)-v(bp_p_t12)-0.25))
 Bon_rp_p_t12 on_rp_p_t12 0 V=min(1,u(v(vrefp)-v(enb_hi_t12)-0.25)+u(v(bp_p_t12)-v(enb_hi_t12)-0.25))
 Bon_rn_p_t12 on_rn_p_t12 0 V=min(1,u(v(en_lo_t12)-v(vrefn)-0.25)+u(v(en_lo_t12)-v(bp_p_t12)-0.25))
 Bcnt_p_t12 cnt_p_t12 0 V=v(on_in_p_t12)+v(on_cm_p_t12)+v(on_rp_p_t12)+v(on_rn_p_t12)
 Bon_in_p_t13 on_in_p_t13 0 V=min(1,u(v(g_p)-v(in_p)-0.25)+u(v(g_p)-v(bp_p_t13)-0.25)+u(v(en_in_t13)-v(in_p)-0.25)+u(v(en_in_t13)-v(bp_p_t13)-0.25)+u(v(in_p)-v(enb_in_t13)-0.25)+u(v(bp_p_t13)-v(enb_in_t13)-0.25))
-Bon_cm_p_t13 on_cm_p_t13 0 V=min(1,u(v(en_cm_t13)-v(vcmn)-0.25)+u(v(en_cm_t13)-v(bp_p_t13)-0.25))
+Bon_cm_p_t13 on_cm_p_t13 0 V=min(1,u(v(g_p_t13v)-v(vcmn)-0.25)+u(v(g_p_t13v)-v(bp_p_t13)-0.25))
 Bon_rp_p_t13 on_rp_p_t13 0 V=min(1,u(v(vrefp)-v(enb_hi_t13)-0.25)+u(v(bp_p_t13)-v(enb_hi_t13)-0.25))
 Bon_rn_p_t13 on_rn_p_t13 0 V=min(1,u(v(en_lo_t13)-v(vrefn)-0.25)+u(v(en_lo_t13)-v(bp_p_t13)-0.25))
 Bcnt_p_t13 cnt_p_t13 0 V=v(on_in_p_t13)+v(on_cm_p_t13)+v(on_rp_p_t13)+v(on_rn_p_t13)
 Bon_in_p_t14 on_in_p_t14 0 V=min(1,u(v(g_p)-v(in_p)-0.25)+u(v(g_p)-v(bp_p_t14)-0.25)+u(v(en_in_t14)-v(in_p)-0.25)+u(v(en_in_t14)-v(bp_p_t14)-0.25)+u(v(in_p)-v(enb_in_t14)-0.25)+u(v(bp_p_t14)-v(enb_in_t14)-0.25))
-Bon_cm_p_t14 on_cm_p_t14 0 V=min(1,u(v(en_cm_t14)-v(vcmn)-0.25)+u(v(en_cm_t14)-v(bp_p_t14)-0.25))
+Bon_cm_p_t14 on_cm_p_t14 0 V=min(1,u(v(g_p_t14v)-v(vcmn)-0.25)+u(v(g_p_t14v)-v(bp_p_t14)-0.25))
 Bon_rp_p_t14 on_rp_p_t14 0 V=min(1,u(v(vrefp)-v(enb_hi_t14)-0.25)+u(v(bp_p_t14)-v(enb_hi_t14)-0.25))
 Bon_rn_p_t14 on_rn_p_t14 0 V=min(1,u(v(en_lo_t14)-v(vrefn)-0.25)+u(v(en_lo_t14)-v(bp_p_t14)-0.25))
 Bcnt_p_t14 cnt_p_t14 0 V=v(on_in_p_t14)+v(on_cm_p_t14)+v(on_rp_p_t14)+v(on_rn_p_t14)
 Bon_in_p_t15 on_in_p_t15 0 V=min(1,u(v(g_p)-v(in_p)-0.25)+u(v(g_p)-v(bp_p_t15)-0.25)+u(v(en_in_t15)-v(in_p)-0.25)+u(v(en_in_t15)-v(bp_p_t15)-0.25)+u(v(in_p)-v(enb_in_t15)-0.25)+u(v(bp_p_t15)-v(enb_in_t15)-0.25))
-Bon_cm_p_t15 on_cm_p_t15 0 V=min(1,u(v(en_cm_t15)-v(vcmn)-0.25)+u(v(en_cm_t15)-v(bp_p_t15)-0.25))
+Bon_cm_p_t15 on_cm_p_t15 0 V=min(1,u(v(g_p_t15v)-v(vcmn)-0.25)+u(v(g_p_t15v)-v(bp_p_t15)-0.25))
 Bon_rp_p_t15 on_rp_p_t15 0 V=min(1,u(v(vrefp)-v(enb_hi_t15)-0.25)+u(v(bp_p_t15)-v(enb_hi_t15)-0.25))
 Bon_rn_p_t15 on_rn_p_t15 0 V=min(1,u(v(en_lo_t15)-v(vrefn)-0.25)+u(v(en_lo_t15)-v(bp_p_t15)-0.25))
 Bcnt_p_t15 cnt_p_t15 0 V=v(on_in_p_t15)+v(on_cm_p_t15)+v(on_rp_p_t15)+v(on_rn_p_t15)
 Bon_in_p_b16 on_in_p_b16 0 V=min(1,u(v(g_p)-v(in_p)-0.25)+u(v(g_p)-v(bp_p_b16)-0.25)+u(v(en_in_b16)-v(in_p)-0.25)+u(v(en_in_b16)-v(bp_p_b16)-0.25)+u(v(in_p)-v(enb_in_b16)-0.25)+u(v(bp_p_b16)-v(enb_in_b16)-0.25))
-Bon_cm_p_b16 on_cm_p_b16 0 V=min(1,u(v(en_cm_b16)-v(vcmn)-0.25)+u(v(en_cm_b16)-v(bp_p_b16)-0.25))
+Bon_cm_p_b16 on_cm_p_b16 0 V=min(1,u(v(g_p_b16v)-v(vcmn)-0.25)+u(v(g_p_b16v)-v(bp_p_b16)-0.25))
 Bon_rp_p_b16 on_rp_p_b16 0 V=min(1,u(v(vrefp)-v(enb_hi_b16)-0.25)+u(v(bp_p_b16)-v(enb_hi_b16)-0.25))
 Bon_rn_p_b16 on_rn_p_b16 0 V=min(1,u(v(en_lo_b16)-v(vrefn)-0.25)+u(v(en_lo_b16)-v(bp_p_b16)-0.25))
 Bcnt_p_b16 cnt_p_b16 0 V=v(on_in_p_b16)+v(on_cm_p_b16)+v(on_rp_p_b16)+v(on_rn_p_b16)
 Bon_in_p_b8 on_in_p_b8 0 V=min(1,u(v(g_p)-v(in_p)-0.25)+u(v(g_p)-v(bp_p_b8)-0.25)+u(v(en_in_b8)-v(in_p)-0.25)+u(v(en_in_b8)-v(bp_p_b8)-0.25)+u(v(in_p)-v(enb_in_b8)-0.25)+u(v(bp_p_b8)-v(enb_in_b8)-0.25))
-Bon_cm_p_b8 on_cm_p_b8 0 V=min(1,u(v(en_cm_b8)-v(vcmn)-0.25)+u(v(en_cm_b8)-v(bp_p_b8)-0.25))
+Bon_cm_p_b8 on_cm_p_b8 0 V=min(1,u(v(g_p_b8v)-v(vcmn)-0.25)+u(v(g_p_b8v)-v(bp_p_b8)-0.25))
 Bon_rp_p_b8 on_rp_p_b8 0 V=min(1,u(v(vrefp)-v(enb_hi_b8)-0.25)+u(v(bp_p_b8)-v(enb_hi_b8)-0.25))
 Bon_rn_p_b8 on_rn_p_b8 0 V=min(1,u(v(en_lo_b8)-v(vrefn)-0.25)+u(v(en_lo_b8)-v(bp_p_b8)-0.25))
 Bcnt_p_b8 cnt_p_b8 0 V=v(on_in_p_b8)+v(on_cm_p_b8)+v(on_rp_p_b8)+v(on_rn_p_b8)
 Bon_in_p_b4 on_in_p_b4 0 V=min(1,u(v(g_p)-v(in_p)-0.25)+u(v(g_p)-v(bp_p_b4)-0.25)+u(v(en_in_b4)-v(in_p)-0.25)+u(v(en_in_b4)-v(bp_p_b4)-0.25)+u(v(in_p)-v(enb_in_b4)-0.25)+u(v(bp_p_b4)-v(enb_in_b4)-0.25))
-Bon_cm_p_b4 on_cm_p_b4 0 V=min(1,u(v(en_cm_b4)-v(vcmn)-0.25)+u(v(en_cm_b4)-v(bp_p_b4)-0.25))
+Bon_cm_p_b4 on_cm_p_b4 0 V=min(1,u(v(g_p_b4v)-v(vcmn)-0.25)+u(v(g_p_b4v)-v(bp_p_b4)-0.25))
 Bon_rp_p_b4 on_rp_p_b4 0 V=min(1,u(v(vrefp)-v(enb_hi_b4)-0.25)+u(v(bp_p_b4)-v(enb_hi_b4)-0.25))
 Bon_rn_p_b4 on_rn_p_b4 0 V=min(1,u(v(en_lo_b4)-v(vrefn)-0.25)+u(v(en_lo_b4)-v(bp_p_b4)-0.25))
 Bcnt_p_b4 cnt_p_b4 0 V=v(on_in_p_b4)+v(on_cm_p_b4)+v(on_rp_p_b4)+v(on_rn_p_b4)
 Bon_in_p_b2 on_in_p_b2 0 V=min(1,u(v(g_p)-v(in_p)-0.25)+u(v(g_p)-v(bp_p_b2)-0.25)+u(v(en_in_b2)-v(in_p)-0.25)+u(v(en_in_b2)-v(bp_p_b2)-0.25)+u(v(in_p)-v(enb_in_b2)-0.25)+u(v(bp_p_b2)-v(enb_in_b2)-0.25))
-Bon_cm_p_b2 on_cm_p_b2 0 V=min(1,u(v(en_cm_b2)-v(vcmn)-0.25)+u(v(en_cm_b2)-v(bp_p_b2)-0.25))
+Bon_cm_p_b2 on_cm_p_b2 0 V=min(1,u(v(g_p_b2v)-v(vcmn)-0.25)+u(v(g_p_b2v)-v(bp_p_b2)-0.25))
 Bon_rp_p_b2 on_rp_p_b2 0 V=min(1,u(v(vrefp)-v(enb_hi_b2)-0.25)+u(v(bp_p_b2)-v(enb_hi_b2)-0.25))
 Bon_rn_p_b2 on_rn_p_b2 0 V=min(1,u(v(en_lo_b2)-v(vrefn)-0.25)+u(v(en_lo_b2)-v(bp_p_b2)-0.25))
 Bcnt_p_b2 cnt_p_b2 0 V=v(on_in_p_b2)+v(on_cm_p_b2)+v(on_rp_p_b2)+v(on_rn_p_b2)
 Bon_in_p_b1 on_in_p_b1 0 V=min(1,u(v(g_p)-v(in_p)-0.25)+u(v(g_p)-v(bp_p_b1)-0.25)+u(v(en_in_b1)-v(in_p)-0.25)+u(v(en_in_b1)-v(bp_p_b1)-0.25)+u(v(in_p)-v(enb_in_b1)-0.25)+u(v(bp_p_b1)-v(enb_in_b1)-0.25))
-Bon_cm_p_b1 on_cm_p_b1 0 V=min(1,u(v(en_cm_b1)-v(vcmn)-0.25)+u(v(en_cm_b1)-v(bp_p_b1)-0.25))
+Bon_cm_p_b1 on_cm_p_b1 0 V=min(1,u(v(g_p_b1v)-v(vcmn)-0.25)+u(v(g_p_b1v)-v(bp_p_b1)-0.25))
 Bon_rp_p_b1 on_rp_p_b1 0 V=min(1,u(v(vrefp)-v(enb_hi_b1)-0.25)+u(v(bp_p_b1)-v(enb_hi_b1)-0.25))
 Bon_rn_p_b1 on_rn_p_b1 0 V=min(1,u(v(en_lo_b1)-v(vrefn)-0.25)+u(v(en_lo_b1)-v(bp_p_b1)-0.25))
 Bcnt_p_b1 cnt_p_b1 0 V=v(on_in_p_b1)+v(on_cm_p_b1)+v(on_rp_p_b1)+v(on_rn_p_b1)
 Bon_in_p_dum on_in_p_dum 0 V=min(1,u(v(g_p)-v(in_p)-0.25)+u(v(g_p)-v(bp_p_dum)-0.25)+u(v(en_in_dum)-v(in_p)-0.25)+u(v(en_in_dum)-v(bp_p_dum)-0.25)+u(v(in_p)-v(enb_in_dum)-0.25)+u(v(bp_p_dum)-v(enb_in_dum)-0.25))
-Bon_cm_p_dum on_cm_p_dum 0 V=min(1,u(v(en_cm_dum)-v(vcmn)-0.25)+u(v(en_cm_dum)-v(bp_p_dum)-0.25))
+Bon_cm_p_dum on_cm_p_dum 0 V=min(1,u(v(g_p_dumv)-v(vcmn)-0.25)+u(v(g_p_dumv)-v(bp_p_dum)-0.25))
 Bcnt_p_dum cnt_p_dum 0 V=v(on_in_p_dum)+v(on_cm_p_dum)
 Bon_in_n_t01 on_in_n_t01 0 V=min(1,u(v(g_n)-v(in_n)-0.25)+u(v(g_n)-v(bp_n_t01)-0.25)+u(v(en_in_t01)-v(in_n)-0.25)+u(v(en_in_t01)-v(bp_n_t01)-0.25)+u(v(in_n)-v(enb_in_t01)-0.25)+u(v(bp_n_t01)-v(enb_in_t01)-0.25))
-Bon_cm_n_t01 on_cm_n_t01 0 V=min(1,u(v(en_cm_t01)-v(vcmn)-0.25)+u(v(en_cm_t01)-v(bp_n_t01)-0.25))
+Bon_cm_n_t01 on_cm_n_t01 0 V=min(1,u(v(g_n_t01v)-v(vcmn)-0.25)+u(v(g_n_t01v)-v(bp_n_t01)-0.25))
 Bon_rp_n_t01 on_rp_n_t01 0 V=min(1,u(v(vrefp)-v(enb_lo_t01)-0.25)+u(v(bp_n_t01)-v(enb_lo_t01)-0.25))
 Bon_rn_n_t01 on_rn_n_t01 0 V=min(1,u(v(en_hi_t01)-v(vrefn)-0.25)+u(v(en_hi_t01)-v(bp_n_t01)-0.25))
 Bcnt_n_t01 cnt_n_t01 0 V=v(on_in_n_t01)+v(on_cm_n_t01)+v(on_rp_n_t01)+v(on_rn_n_t01)
 Bon_in_n_t02 on_in_n_t02 0 V=min(1,u(v(g_n)-v(in_n)-0.25)+u(v(g_n)-v(bp_n_t02)-0.25)+u(v(en_in_t02)-v(in_n)-0.25)+u(v(en_in_t02)-v(bp_n_t02)-0.25)+u(v(in_n)-v(enb_in_t02)-0.25)+u(v(bp_n_t02)-v(enb_in_t02)-0.25))
-Bon_cm_n_t02 on_cm_n_t02 0 V=min(1,u(v(en_cm_t02)-v(vcmn)-0.25)+u(v(en_cm_t02)-v(bp_n_t02)-0.25))
+Bon_cm_n_t02 on_cm_n_t02 0 V=min(1,u(v(g_n_t02v)-v(vcmn)-0.25)+u(v(g_n_t02v)-v(bp_n_t02)-0.25))
 Bon_rp_n_t02 on_rp_n_t02 0 V=min(1,u(v(vrefp)-v(enb_lo_t02)-0.25)+u(v(bp_n_t02)-v(enb_lo_t02)-0.25))
 Bon_rn_n_t02 on_rn_n_t02 0 V=min(1,u(v(en_hi_t02)-v(vrefn)-0.25)+u(v(en_hi_t02)-v(bp_n_t02)-0.25))
 Bcnt_n_t02 cnt_n_t02 0 V=v(on_in_n_t02)+v(on_cm_n_t02)+v(on_rp_n_t02)+v(on_rn_n_t02)
 Bon_in_n_t03 on_in_n_t03 0 V=min(1,u(v(g_n)-v(in_n)-0.25)+u(v(g_n)-v(bp_n_t03)-0.25)+u(v(en_in_t03)-v(in_n)-0.25)+u(v(en_in_t03)-v(bp_n_t03)-0.25)+u(v(in_n)-v(enb_in_t03)-0.25)+u(v(bp_n_t03)-v(enb_in_t03)-0.25))
-Bon_cm_n_t03 on_cm_n_t03 0 V=min(1,u(v(en_cm_t03)-v(vcmn)-0.25)+u(v(en_cm_t03)-v(bp_n_t03)-0.25))
+Bon_cm_n_t03 on_cm_n_t03 0 V=min(1,u(v(g_n_t03v)-v(vcmn)-0.25)+u(v(g_n_t03v)-v(bp_n_t03)-0.25))
 Bon_rp_n_t03 on_rp_n_t03 0 V=min(1,u(v(vrefp)-v(enb_lo_t03)-0.25)+u(v(bp_n_t03)-v(enb_lo_t03)-0.25))
 Bon_rn_n_t03 on_rn_n_t03 0 V=min(1,u(v(en_hi_t03)-v(vrefn)-0.25)+u(v(en_hi_t03)-v(bp_n_t03)-0.25))
 Bcnt_n_t03 cnt_n_t03 0 V=v(on_in_n_t03)+v(on_cm_n_t03)+v(on_rp_n_t03)+v(on_rn_n_t03)
 Bon_in_n_t04 on_in_n_t04 0 V=min(1,u(v(g_n)-v(in_n)-0.25)+u(v(g_n)-v(bp_n_t04)-0.25)+u(v(en_in_t04)-v(in_n)-0.25)+u(v(en_in_t04)-v(bp_n_t04)-0.25)+u(v(in_n)-v(enb_in_t04)-0.25)+u(v(bp_n_t04)-v(enb_in_t04)-0.25))
-Bon_cm_n_t04 on_cm_n_t04 0 V=min(1,u(v(en_cm_t04)-v(vcmn)-0.25)+u(v(en_cm_t04)-v(bp_n_t04)-0.25))
+Bon_cm_n_t04 on_cm_n_t04 0 V=min(1,u(v(g_n_t04v)-v(vcmn)-0.25)+u(v(g_n_t04v)-v(bp_n_t04)-0.25))
 Bon_rp_n_t04 on_rp_n_t04 0 V=min(1,u(v(vrefp)-v(enb_lo_t04)-0.25)+u(v(bp_n_t04)-v(enb_lo_t04)-0.25))
 Bon_rn_n_t04 on_rn_n_t04 0 V=min(1,u(v(en_hi_t04)-v(vrefn)-0.25)+u(v(en_hi_t04)-v(bp_n_t04)-0.25))
 Bcnt_n_t04 cnt_n_t04 0 V=v(on_in_n_t04)+v(on_cm_n_t04)+v(on_rp_n_t04)+v(on_rn_n_t04)
 Bon_in_n_t05 on_in_n_t05 0 V=min(1,u(v(g_n)-v(in_n)-0.25)+u(v(g_n)-v(bp_n_t05)-0.25)+u(v(en_in_t05)-v(in_n)-0.25)+u(v(en_in_t05)-v(bp_n_t05)-0.25)+u(v(in_n)-v(enb_in_t05)-0.25)+u(v(bp_n_t05)-v(enb_in_t05)-0.25))
-Bon_cm_n_t05 on_cm_n_t05 0 V=min(1,u(v(en_cm_t05)-v(vcmn)-0.25)+u(v(en_cm_t05)-v(bp_n_t05)-0.25))
+Bon_cm_n_t05 on_cm_n_t05 0 V=min(1,u(v(g_n_t05v)-v(vcmn)-0.25)+u(v(g_n_t05v)-v(bp_n_t05)-0.25))
 Bon_rp_n_t05 on_rp_n_t05 0 V=min(1,u(v(vrefp)-v(enb_lo_t05)-0.25)+u(v(bp_n_t05)-v(enb_lo_t05)-0.25))
 Bon_rn_n_t05 on_rn_n_t05 0 V=min(1,u(v(en_hi_t05)-v(vrefn)-0.25)+u(v(en_hi_t05)-v(bp_n_t05)-0.25))
 Bcnt_n_t05 cnt_n_t05 0 V=v(on_in_n_t05)+v(on_cm_n_t05)+v(on_rp_n_t05)+v(on_rn_n_t05)
 Bon_in_n_t06 on_in_n_t06 0 V=min(1,u(v(g_n)-v(in_n)-0.25)+u(v(g_n)-v(bp_n_t06)-0.25)+u(v(en_in_t06)-v(in_n)-0.25)+u(v(en_in_t06)-v(bp_n_t06)-0.25)+u(v(in_n)-v(enb_in_t06)-0.25)+u(v(bp_n_t06)-v(enb_in_t06)-0.25))
-Bon_cm_n_t06 on_cm_n_t06 0 V=min(1,u(v(en_cm_t06)-v(vcmn)-0.25)+u(v(en_cm_t06)-v(bp_n_t06)-0.25))
+Bon_cm_n_t06 on_cm_n_t06 0 V=min(1,u(v(g_n_t06v)-v(vcmn)-0.25)+u(v(g_n_t06v)-v(bp_n_t06)-0.25))
 Bon_rp_n_t06 on_rp_n_t06 0 V=min(1,u(v(vrefp)-v(enb_lo_t06)-0.25)+u(v(bp_n_t06)-v(enb_lo_t06)-0.25))
 Bon_rn_n_t06 on_rn_n_t06 0 V=min(1,u(v(en_hi_t06)-v(vrefn)-0.25)+u(v(en_hi_t06)-v(bp_n_t06)-0.25))
 Bcnt_n_t06 cnt_n_t06 0 V=v(on_in_n_t06)+v(on_cm_n_t06)+v(on_rp_n_t06)+v(on_rn_n_t06)
 Bon_in_n_t07 on_in_n_t07 0 V=min(1,u(v(g_n)-v(in_n)-0.25)+u(v(g_n)-v(bp_n_t07)-0.25)+u(v(en_in_t07)-v(in_n)-0.25)+u(v(en_in_t07)-v(bp_n_t07)-0.25)+u(v(in_n)-v(enb_in_t07)-0.25)+u(v(bp_n_t07)-v(enb_in_t07)-0.25))
-Bon_cm_n_t07 on_cm_n_t07 0 V=min(1,u(v(en_cm_t07)-v(vcmn)-0.25)+u(v(en_cm_t07)-v(bp_n_t07)-0.25))
+Bon_cm_n_t07 on_cm_n_t07 0 V=min(1,u(v(g_n_t07v)-v(vcmn)-0.25)+u(v(g_n_t07v)-v(bp_n_t07)-0.25))
 Bon_rp_n_t07 on_rp_n_t07 0 V=min(1,u(v(vrefp)-v(enb_lo_t07)-0.25)+u(v(bp_n_t07)-v(enb_lo_t07)-0.25))
 Bon_rn_n_t07 on_rn_n_t07 0 V=min(1,u(v(en_hi_t07)-v(vrefn)-0.25)+u(v(en_hi_t07)-v(bp_n_t07)-0.25))
 Bcnt_n_t07 cnt_n_t07 0 V=v(on_in_n_t07)+v(on_cm_n_t07)+v(on_rp_n_t07)+v(on_rn_n_t07)
 Bon_in_n_t08 on_in_n_t08 0 V=min(1,u(v(g_n)-v(in_n)-0.25)+u(v(g_n)-v(bp_n_t08)-0.25)+u(v(en_in_t08)-v(in_n)-0.25)+u(v(en_in_t08)-v(bp_n_t08)-0.25)+u(v(in_n)-v(enb_in_t08)-0.25)+u(v(bp_n_t08)-v(enb_in_t08)-0.25))
-Bon_cm_n_t08 on_cm_n_t08 0 V=min(1,u(v(en_cm_t08)-v(vcmn)-0.25)+u(v(en_cm_t08)-v(bp_n_t08)-0.25))
+Bon_cm_n_t08 on_cm_n_t08 0 V=min(1,u(v(g_n_t08v)-v(vcmn)-0.25)+u(v(g_n_t08v)-v(bp_n_t08)-0.25))
 Bon_rp_n_t08 on_rp_n_t08 0 V=min(1,u(v(vrefp)-v(enb_lo_t08)-0.25)+u(v(bp_n_t08)-v(enb_lo_t08)-0.25))
 Bon_rn_n_t08 on_rn_n_t08 0 V=min(1,u(v(en_hi_t08)-v(vrefn)-0.25)+u(v(en_hi_t08)-v(bp_n_t08)-0.25))
 Bcnt_n_t08 cnt_n_t08 0 V=v(on_in_n_t08)+v(on_cm_n_t08)+v(on_rp_n_t08)+v(on_rn_n_t08)
 Bon_in_n_t09 on_in_n_t09 0 V=min(1,u(v(g_n)-v(in_n)-0.25)+u(v(g_n)-v(bp_n_t09)-0.25)+u(v(en_in_t09)-v(in_n)-0.25)+u(v(en_in_t09)-v(bp_n_t09)-0.25)+u(v(in_n)-v(enb_in_t09)-0.25)+u(v(bp_n_t09)-v(enb_in_t09)-0.25))
-Bon_cm_n_t09 on_cm_n_t09 0 V=min(1,u(v(en_cm_t09)-v(vcmn)-0.25)+u(v(en_cm_t09)-v(bp_n_t09)-0.25))
+Bon_cm_n_t09 on_cm_n_t09 0 V=min(1,u(v(g_n_t09v)-v(vcmn)-0.25)+u(v(g_n_t09v)-v(bp_n_t09)-0.25))
 Bon_rp_n_t09 on_rp_n_t09 0 V=min(1,u(v(vrefp)-v(enb_lo_t09)-0.25)+u(v(bp_n_t09)-v(enb_lo_t09)-0.25))
 Bon_rn_n_t09 on_rn_n_t09 0 V=min(1,u(v(en_hi_t09)-v(vrefn)-0.25)+u(v(en_hi_t09)-v(bp_n_t09)-0.25))
 Bcnt_n_t09 cnt_n_t09 0 V=v(on_in_n_t09)+v(on_cm_n_t09)+v(on_rp_n_t09)+v(on_rn_n_t09)
 Bon_in_n_t10 on_in_n_t10 0 V=min(1,u(v(g_n)-v(in_n)-0.25)+u(v(g_n)-v(bp_n_t10)-0.25)+u(v(en_in_t10)-v(in_n)-0.25)+u(v(en_in_t10)-v(bp_n_t10)-0.25)+u(v(in_n)-v(enb_in_t10)-0.25)+u(v(bp_n_t10)-v(enb_in_t10)-0.25))
-Bon_cm_n_t10 on_cm_n_t10 0 V=min(1,u(v(en_cm_t10)-v(vcmn)-0.25)+u(v(en_cm_t10)-v(bp_n_t10)-0.25))
+Bon_cm_n_t10 on_cm_n_t10 0 V=min(1,u(v(g_n_t10v)-v(vcmn)-0.25)+u(v(g_n_t10v)-v(bp_n_t10)-0.25))
 Bon_rp_n_t10 on_rp_n_t10 0 V=min(1,u(v(vrefp)-v(enb_lo_t10)-0.25)+u(v(bp_n_t10)-v(enb_lo_t10)-0.25))
 Bon_rn_n_t10 on_rn_n_t10 0 V=min(1,u(v(en_hi_t10)-v(vrefn)-0.25)+u(v(en_hi_t10)-v(bp_n_t10)-0.25))
 Bcnt_n_t10 cnt_n_t10 0 V=v(on_in_n_t10)+v(on_cm_n_t10)+v(on_rp_n_t10)+v(on_rn_n_t10)
 Bon_in_n_t11 on_in_n_t11 0 V=min(1,u(v(g_n)-v(in_n)-0.25)+u(v(g_n)-v(bp_n_t11)-0.25)+u(v(en_in_t11)-v(in_n)-0.25)+u(v(en_in_t11)-v(bp_n_t11)-0.25)+u(v(in_n)-v(enb_in_t11)-0.25)+u(v(bp_n_t11)-v(enb_in_t11)-0.25))
-Bon_cm_n_t11 on_cm_n_t11 0 V=min(1,u(v(en_cm_t11)-v(vcmn)-0.25)+u(v(en_cm_t11)-v(bp_n_t11)-0.25))
+Bon_cm_n_t11 on_cm_n_t11 0 V=min(1,u(v(g_n_t11v)-v(vcmn)-0.25)+u(v(g_n_t11v)-v(bp_n_t11)-0.25))
 Bon_rp_n_t11 on_rp_n_t11 0 V=min(1,u(v(vrefp)-v(enb_lo_t11)-0.25)+u(v(bp_n_t11)-v(enb_lo_t11)-0.25))
 Bon_rn_n_t11 on_rn_n_t11 0 V=min(1,u(v(en_hi_t11)-v(vrefn)-0.25)+u(v(en_hi_t11)-v(bp_n_t11)-0.25))
 Bcnt_n_t11 cnt_n_t11 0 V=v(on_in_n_t11)+v(on_cm_n_t11)+v(on_rp_n_t11)+v(on_rn_n_t11)
 Bon_in_n_t12 on_in_n_t12 0 V=min(1,u(v(g_n)-v(in_n)-0.25)+u(v(g_n)-v(bp_n_t12)-0.25)+u(v(en_in_t12)-v(in_n)-0.25)+u(v(en_in_t12)-v(bp_n_t12)-0.25)+u(v(in_n)-v(enb_in_t12)-0.25)+u(v(bp_n_t12)-v(enb_in_t12)-0.25))
-Bon_cm_n_t12 on_cm_n_t12 0 V=min(1,u(v(en_cm_t12)-v(vcmn)-0.25)+u(v(en_cm_t12)-v(bp_n_t12)-0.25))
+Bon_cm_n_t12 on_cm_n_t12 0 V=min(1,u(v(g_n_t12v)-v(vcmn)-0.25)+u(v(g_n_t12v)-v(bp_n_t12)-0.25))
 Bon_rp_n_t12 on_rp_n_t12 0 V=min(1,u(v(vrefp)-v(enb_lo_t12)-0.25)+u(v(bp_n_t12)-v(enb_lo_t12)-0.25))
 Bon_rn_n_t12 on_rn_n_t12 0 V=min(1,u(v(en_hi_t12)-v(vrefn)-0.25)+u(v(en_hi_t12)-v(bp_n_t12)-0.25))
 Bcnt_n_t12 cnt_n_t12 0 V=v(on_in_n_t12)+v(on_cm_n_t12)+v(on_rp_n_t12)+v(on_rn_n_t12)
 Bon_in_n_t13 on_in_n_t13 0 V=min(1,u(v(g_n)-v(in_n)-0.25)+u(v(g_n)-v(bp_n_t13)-0.25)+u(v(en_in_t13)-v(in_n)-0.25)+u(v(en_in_t13)-v(bp_n_t13)-0.25)+u(v(in_n)-v(enb_in_t13)-0.25)+u(v(bp_n_t13)-v(enb_in_t13)-0.25))
-Bon_cm_n_t13 on_cm_n_t13 0 V=min(1,u(v(en_cm_t13)-v(vcmn)-0.25)+u(v(en_cm_t13)-v(bp_n_t13)-0.25))
+Bon_cm_n_t13 on_cm_n_t13 0 V=min(1,u(v(g_n_t13v)-v(vcmn)-0.25)+u(v(g_n_t13v)-v(bp_n_t13)-0.25))
 Bon_rp_n_t13 on_rp_n_t13 0 V=min(1,u(v(vrefp)-v(enb_lo_t13)-0.25)+u(v(bp_n_t13)-v(enb_lo_t13)-0.25))
 Bon_rn_n_t13 on_rn_n_t13 0 V=min(1,u(v(en_hi_t13)-v(vrefn)-0.25)+u(v(en_hi_t13)-v(bp_n_t13)-0.25))
 Bcnt_n_t13 cnt_n_t13 0 V=v(on_in_n_t13)+v(on_cm_n_t13)+v(on_rp_n_t13)+v(on_rn_n_t13)
 Bon_in_n_t14 on_in_n_t14 0 V=min(1,u(v(g_n)-v(in_n)-0.25)+u(v(g_n)-v(bp_n_t14)-0.25)+u(v(en_in_t14)-v(in_n)-0.25)+u(v(en_in_t14)-v(bp_n_t14)-0.25)+u(v(in_n)-v(enb_in_t14)-0.25)+u(v(bp_n_t14)-v(enb_in_t14)-0.25))
-Bon_cm_n_t14 on_cm_n_t14 0 V=min(1,u(v(en_cm_t14)-v(vcmn)-0.25)+u(v(en_cm_t14)-v(bp_n_t14)-0.25))
+Bon_cm_n_t14 on_cm_n_t14 0 V=min(1,u(v(g_n_t14v)-v(vcmn)-0.25)+u(v(g_n_t14v)-v(bp_n_t14)-0.25))
 Bon_rp_n_t14 on_rp_n_t14 0 V=min(1,u(v(vrefp)-v(enb_lo_t14)-0.25)+u(v(bp_n_t14)-v(enb_lo_t14)-0.25))
 Bon_rn_n_t14 on_rn_n_t14 0 V=min(1,u(v(en_hi_t14)-v(vrefn)-0.25)+u(v(en_hi_t14)-v(bp_n_t14)-0.25))
 Bcnt_n_t14 cnt_n_t14 0 V=v(on_in_n_t14)+v(on_cm_n_t14)+v(on_rp_n_t14)+v(on_rn_n_t14)
 Bon_in_n_t15 on_in_n_t15 0 V=min(1,u(v(g_n)-v(in_n)-0.25)+u(v(g_n)-v(bp_n_t15)-0.25)+u(v(en_in_t15)-v(in_n)-0.25)+u(v(en_in_t15)-v(bp_n_t15)-0.25)+u(v(in_n)-v(enb_in_t15)-0.25)+u(v(bp_n_t15)-v(enb_in_t15)-0.25))
-Bon_cm_n_t15 on_cm_n_t15 0 V=min(1,u(v(en_cm_t15)-v(vcmn)-0.25)+u(v(en_cm_t15)-v(bp_n_t15)-0.25))
+Bon_cm_n_t15 on_cm_n_t15 0 V=min(1,u(v(g_n_t15v)-v(vcmn)-0.25)+u(v(g_n_t15v)-v(bp_n_t15)-0.25))
 Bon_rp_n_t15 on_rp_n_t15 0 V=min(1,u(v(vrefp)-v(enb_lo_t15)-0.25)+u(v(bp_n_t15)-v(enb_lo_t15)-0.25))
 Bon_rn_n_t15 on_rn_n_t15 0 V=min(1,u(v(en_hi_t15)-v(vrefn)-0.25)+u(v(en_hi_t15)-v(bp_n_t15)-0.25))
 Bcnt_n_t15 cnt_n_t15 0 V=v(on_in_n_t15)+v(on_cm_n_t15)+v(on_rp_n_t15)+v(on_rn_n_t15)
 Bon_in_n_b16 on_in_n_b16 0 V=min(1,u(v(g_n)-v(in_n)-0.25)+u(v(g_n)-v(bp_n_b16)-0.25)+u(v(en_in_b16)-v(in_n)-0.25)+u(v(en_in_b16)-v(bp_n_b16)-0.25)+u(v(in_n)-v(enb_in_b16)-0.25)+u(v(bp_n_b16)-v(enb_in_b16)-0.25))
-Bon_cm_n_b16 on_cm_n_b16 0 V=min(1,u(v(en_cm_b16)-v(vcmn)-0.25)+u(v(en_cm_b16)-v(bp_n_b16)-0.25))
+Bon_cm_n_b16 on_cm_n_b16 0 V=min(1,u(v(g_n_b16v)-v(vcmn)-0.25)+u(v(g_n_b16v)-v(bp_n_b16)-0.25))
 Bon_rp_n_b16 on_rp_n_b16 0 V=min(1,u(v(vrefp)-v(enb_lo_b16)-0.25)+u(v(bp_n_b16)-v(enb_lo_b16)-0.25))
 Bon_rn_n_b16 on_rn_n_b16 0 V=min(1,u(v(en_hi_b16)-v(vrefn)-0.25)+u(v(en_hi_b16)-v(bp_n_b16)-0.25))
 Bcnt_n_b16 cnt_n_b16 0 V=v(on_in_n_b16)+v(on_cm_n_b16)+v(on_rp_n_b16)+v(on_rn_n_b16)
 Bon_in_n_b8 on_in_n_b8 0 V=min(1,u(v(g_n)-v(in_n)-0.25)+u(v(g_n)-v(bp_n_b8)-0.25)+u(v(en_in_b8)-v(in_n)-0.25)+u(v(en_in_b8)-v(bp_n_b8)-0.25)+u(v(in_n)-v(enb_in_b8)-0.25)+u(v(bp_n_b8)-v(enb_in_b8)-0.25))
-Bon_cm_n_b8 on_cm_n_b8 0 V=min(1,u(v(en_cm_b8)-v(vcmn)-0.25)+u(v(en_cm_b8)-v(bp_n_b8)-0.25))
+Bon_cm_n_b8 on_cm_n_b8 0 V=min(1,u(v(g_n_b8v)-v(vcmn)-0.25)+u(v(g_n_b8v)-v(bp_n_b8)-0.25))
 Bon_rp_n_b8 on_rp_n_b8 0 V=min(1,u(v(vrefp)-v(enb_lo_b8)-0.25)+u(v(bp_n_b8)-v(enb_lo_b8)-0.25))
 Bon_rn_n_b8 on_rn_n_b8 0 V=min(1,u(v(en_hi_b8)-v(vrefn)-0.25)+u(v(en_hi_b8)-v(bp_n_b8)-0.25))
 Bcnt_n_b8 cnt_n_b8 0 V=v(on_in_n_b8)+v(on_cm_n_b8)+v(on_rp_n_b8)+v(on_rn_n_b8)
 Bon_in_n_b4 on_in_n_b4 0 V=min(1,u(v(g_n)-v(in_n)-0.25)+u(v(g_n)-v(bp_n_b4)-0.25)+u(v(en_in_b4)-v(in_n)-0.25)+u(v(en_in_b4)-v(bp_n_b4)-0.25)+u(v(in_n)-v(enb_in_b4)-0.25)+u(v(bp_n_b4)-v(enb_in_b4)-0.25))
-Bon_cm_n_b4 on_cm_n_b4 0 V=min(1,u(v(en_cm_b4)-v(vcmn)-0.25)+u(v(en_cm_b4)-v(bp_n_b4)-0.25))
+Bon_cm_n_b4 on_cm_n_b4 0 V=min(1,u(v(g_n_b4v)-v(vcmn)-0.25)+u(v(g_n_b4v)-v(bp_n_b4)-0.25))
 Bon_rp_n_b4 on_rp_n_b4 0 V=min(1,u(v(vrefp)-v(enb_lo_b4)-0.25)+u(v(bp_n_b4)-v(enb_lo_b4)-0.25))
 Bon_rn_n_b4 on_rn_n_b4 0 V=min(1,u(v(en_hi_b4)-v(vrefn)-0.25)+u(v(en_hi_b4)-v(bp_n_b4)-0.25))
 Bcnt_n_b4 cnt_n_b4 0 V=v(on_in_n_b4)+v(on_cm_n_b4)+v(on_rp_n_b4)+v(on_rn_n_b4)
 Bon_in_n_b2 on_in_n_b2 0 V=min(1,u(v(g_n)-v(in_n)-0.25)+u(v(g_n)-v(bp_n_b2)-0.25)+u(v(en_in_b2)-v(in_n)-0.25)+u(v(en_in_b2)-v(bp_n_b2)-0.25)+u(v(in_n)-v(enb_in_b2)-0.25)+u(v(bp_n_b2)-v(enb_in_b2)-0.25))
-Bon_cm_n_b2 on_cm_n_b2 0 V=min(1,u(v(en_cm_b2)-v(vcmn)-0.25)+u(v(en_cm_b2)-v(bp_n_b2)-0.25))
+Bon_cm_n_b2 on_cm_n_b2 0 V=min(1,u(v(g_n_b2v)-v(vcmn)-0.25)+u(v(g_n_b2v)-v(bp_n_b2)-0.25))
 Bon_rp_n_b2 on_rp_n_b2 0 V=min(1,u(v(vrefp)-v(enb_lo_b2)-0.25)+u(v(bp_n_b2)-v(enb_lo_b2)-0.25))
 Bon_rn_n_b2 on_rn_n_b2 0 V=min(1,u(v(en_hi_b2)-v(vrefn)-0.25)+u(v(en_hi_b2)-v(bp_n_b2)-0.25))
 Bcnt_n_b2 cnt_n_b2 0 V=v(on_in_n_b2)+v(on_cm_n_b2)+v(on_rp_n_b2)+v(on_rn_n_b2)
 Bon_in_n_b1 on_in_n_b1 0 V=min(1,u(v(g_n)-v(in_n)-0.25)+u(v(g_n)-v(bp_n_b1)-0.25)+u(v(en_in_b1)-v(in_n)-0.25)+u(v(en_in_b1)-v(bp_n_b1)-0.25)+u(v(in_n)-v(enb_in_b1)-0.25)+u(v(bp_n_b1)-v(enb_in_b1)-0.25))
-Bon_cm_n_b1 on_cm_n_b1 0 V=min(1,u(v(en_cm_b1)-v(vcmn)-0.25)+u(v(en_cm_b1)-v(bp_n_b1)-0.25))
+Bon_cm_n_b1 on_cm_n_b1 0 V=min(1,u(v(g_n_b1v)-v(vcmn)-0.25)+u(v(g_n_b1v)-v(bp_n_b1)-0.25))
 Bon_rp_n_b1 on_rp_n_b1 0 V=min(1,u(v(vrefp)-v(enb_lo_b1)-0.25)+u(v(bp_n_b1)-v(enb_lo_b1)-0.25))
 Bon_rn_n_b1 on_rn_n_b1 0 V=min(1,u(v(en_hi_b1)-v(vrefn)-0.25)+u(v(en_hi_b1)-v(bp_n_b1)-0.25))
 Bcnt_n_b1 cnt_n_b1 0 V=v(on_in_n_b1)+v(on_cm_n_b1)+v(on_rp_n_b1)+v(on_rn_n_b1)
 Bon_in_n_dum on_in_n_dum 0 V=min(1,u(v(g_n)-v(in_n)-0.25)+u(v(g_n)-v(bp_n_dum)-0.25)+u(v(en_in_dum)-v(in_n)-0.25)+u(v(en_in_dum)-v(bp_n_dum)-0.25)+u(v(in_n)-v(enb_in_dum)-0.25)+u(v(bp_n_dum)-v(enb_in_dum)-0.25))
-Bon_cm_n_dum on_cm_n_dum 0 V=min(1,u(v(en_cm_dum)-v(vcmn)-0.25)+u(v(en_cm_dum)-v(bp_n_dum)-0.25))
+Bon_cm_n_dum on_cm_n_dum 0 V=min(1,u(v(g_n_dumv)-v(vcmn)-0.25)+u(v(g_n_dumv)-v(bp_n_dum)-0.25))
 Bcnt_n_dum cnt_n_dum 0 V=v(on_in_n_dum)+v(on_cm_n_dum)
 Bovl ovl 0 V=u(v(cnt_p_t01)-1.5)+u(v(cnt_p_t02)-1.5)+u(v(cnt_p_t03)-1.5)+u(v(cnt_p_t04)-1.5)+u(v(cnt_p_t05)-1.5)+u(v(cnt_p_t06)-1.5)+u(v(cnt_p_t07)-1.5)+u(v(cnt_p_t08)-1.5)+u(v(cnt_p_t09)-1.5)+u(v(cnt_p_t10)-1.5)+u(v(cnt_p_t11)-1.5)+u(v(cnt_p_t12)-1.5)+u(v(cnt_p_t13)-1.5)+u(v(cnt_p_t14)-1.5)+u(v(cnt_p_t15)-1.5)+u(v(cnt_p_b16)-1.5)+u(v(cnt_p_b8)-1.5)+u(v(cnt_p_b4)-1.5)+u(v(cnt_p_b2)-1.5)+u(v(cnt_p_b1)-1.5)+u(v(cnt_p_dum)-1.5)+u(v(cnt_n_t01)-1.5)+u(v(cnt_n_t02)-1.5)+u(v(cnt_n_t03)-1.5)+u(v(cnt_n_t04)-1.5)+u(v(cnt_n_t05)-1.5)+u(v(cnt_n_t06)-1.5)+u(v(cnt_n_t07)-1.5)+u(v(cnt_n_t08)-1.5)+u(v(cnt_n_t09)-1.5)+u(v(cnt_n_t10)-1.5)+u(v(cnt_n_t11)-1.5)+u(v(cnt_n_t12)-1.5)+u(v(cnt_n_t13)-1.5)+u(v(cnt_n_t14)-1.5)+u(v(cnt_n_t15)-1.5)+u(v(cnt_n_b16)-1.5)+u(v(cnt_n_b8)-1.5)+u(v(cnt_n_b4)-1.5)+u(v(cnt_n_b2)-1.5)+u(v(cnt_n_b1)-1.5)+u(v(cnt_n_dum)-1.5)
 Bpark notpark 0 V=abs(v(cnt_p_t01)-v(on_in_p_t01))+1-v(on_in_p_t01)+abs(v(cnt_p_t02)-v(on_in_p_t02))+1-v(on_in_p_t02)+abs(v(cnt_p_t03)-v(on_in_p_t03))+1-v(on_in_p_t03)+abs(v(cnt_p_t04)-v(on_in_p_t04))+1-v(on_in_p_t04)+abs(v(cnt_p_t05)-v(on_in_p_t05))+1-v(on_in_p_t05)+abs(v(cnt_p_t06)-v(on_in_p_t06))+1-v(on_in_p_t06)+abs(v(cnt_p_t07)-v(on_in_p_t07))+1-v(on_in_p_t07)+abs(v(cnt_p_t08)-v(on_in_p_t08))+1-v(on_in_p_t08)+abs(v(cnt_p_t09)-v(on_in_p_t09))+1-v(on_in_p_t09)+abs(v(cnt_p_t10)-v(on_in_p_t10))+1-v(on_in_p_t10)+abs(v(cnt_p_t11)-v(on_in_p_t11))+1-v(on_in_p_t11)+abs(v(cnt_p_t12)-v(on_in_p_t12))+1-v(on_in_p_t12)+abs(v(cnt_p_t13)-v(on_in_p_t13))+1-v(on_in_p_t13)+abs(v(cnt_p_t14)-v(on_in_p_t14))+1-v(on_in_p_t14)+abs(v(cnt_p_t15)-v(on_in_p_t15))+1-v(on_in_p_t15)+abs(v(cnt_p_b16)-v(on_in_p_b16))+1-v(on_in_p_b16)+abs(v(cnt_p_b8)-v(on_in_p_b8))+1-v(on_in_p_b8)+abs(v(cnt_p_b4)-v(on_in_p_b4))+1-v(on_in_p_b4)+abs(v(cnt_p_b2)-v(on_in_p_b2))+1-v(on_in_p_b2)+abs(v(cnt_p_b1)-v(on_in_p_b1))+1-v(on_in_p_b1)+abs(v(cnt_p_dum)-v(on_in_p_dum))+1-v(on_in_p_dum)+abs(v(cnt_n_t01)-v(on_in_n_t01))+1-v(on_in_n_t01)+abs(v(cnt_n_t02)-v(on_in_n_t02))+1-v(on_in_n_t02)+abs(v(cnt_n_t03)-v(on_in_n_t03))+1-v(on_in_n_t03)+abs(v(cnt_n_t04)-v(on_in_n_t04))+1-v(on_in_n_t04)+abs(v(cnt_n_t05)-v(on_in_n_t05))+1-v(on_in_n_t05)+abs(v(cnt_n_t06)-v(on_in_n_t06))+1-v(on_in_n_t06)+abs(v(cnt_n_t07)-v(on_in_n_t07))+1-v(on_in_n_t07)+abs(v(cnt_n_t08)-v(on_in_n_t08))+1-v(on_in_n_t08)+abs(v(cnt_n_t09)-v(on_in_n_t09))+1-v(on_in_n_t09)+abs(v(cnt_n_t10)-v(on_in_n_t10))+1-v(on_in_n_t10)+abs(v(cnt_n_t11)-v(on_in_n_t11))+1-v(on_in_n_t11)+abs(v(cnt_n_t12)-v(on_in_n_t12))+1-v(on_in_n_t12)+abs(v(cnt_n_t13)-v(on_in_n_t13))+1-v(on_in_n_t13)+abs(v(cnt_n_t14)-v(on_in_n_t14))+1-v(on_in_n_t14)+abs(v(cnt_n_t15)-v(on_in_n_t15))+1-v(on_in_n_t15)+abs(v(cnt_n_b16)-v(on_in_n_b16))+1-v(on_in_n_b16)+abs(v(cnt_n_b8)-v(on_in_n_b8))+1-v(on_in_n_b8)+abs(v(cnt_n_b4)-v(on_in_n_b4))+1-v(on_in_n_b4)+abs(v(cnt_n_b2)-v(on_in_n_b2))+1-v(on_in_n_b2)+abs(v(cnt_n_b1)-v(on_in_n_b1))+1-v(on_in_n_b1)+abs(v(cnt_n_dum)-v(on_in_n_dum))+1-v(on_in_n_dum)

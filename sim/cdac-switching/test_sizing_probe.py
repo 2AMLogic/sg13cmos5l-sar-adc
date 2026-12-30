@@ -59,6 +59,29 @@ class Requests(unittest.TestCase):
                     self.assertEqual(with_shunt, (work / "v2" / "v2.spice").read_text())
 
 
+class Boost(unittest.TestCase):
+    def test_every_vcm_gate_is_boosted_and_monitored(self):
+        core = probe.mt.core()
+        for side in probe.mt.SIDES:
+            for element, units in probe.mt.L.ELEMENTS:
+                tag = f"{side}_{element}"
+                switch = next(line for line in core.splitlines() if line.startswith(f"XMcm_{tag} "))
+                self.assertEqual(switch.split()[1:4], ["vcmn", f"g_{tag}v", f"bp_{tag}"])
+                cap = next(line for line in core.splitlines() if line.startswith(f"Xcb_{tag}v "))
+                self.assertTrue(cap.endswith(f"m={max(1, units // 2)}"), cap)
+                monitor = next(line for line in core.splitlines() if line.startswith(f"Bon_cm_{tag} "))
+                self.assertIn(f"v(g_{tag}v)", monitor)
+        unboosted = probe.mt.core(boost=False)
+        self.assertNotIn("Xcb_p_t01v", unboosted)
+        self.assertIn("XMcm_p_t01 vcmn en_cm_t01 bp_p_t01 ", unboosted)
+
+    def test_subset_keeps_ten_points(self):
+        import subset
+        request = subset.request("ref0")
+        total = len(probe.mt.SS.MOS) * 3 * 3
+        self.assertEqual(total - len(request["exclude"]), len(subset.POINTS))
+
+
 class Report(unittest.TestCase):
     def test_errors_are_input_referred_and_failed_corners_are_not_graded(self):
         values = {event[0]: probe.FIRST_EDGE + 1e-9 for event in probe.EVENTS}
