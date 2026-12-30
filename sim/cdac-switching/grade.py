@@ -370,6 +370,25 @@ def render(directory):
         out(f"| {j + 1} | " + " | ".join(cells) + " |")
 
     out("")
+    out("### Regression trials across matched corners")
+    out("")
+    out("| Bench | Code | Trial | Strobe | Points | Worst error (LSB) | Corner | Wrong signs |")
+    out("|---|---:|---:|---|---:|---:|---|---:|")
+    for name in benches:
+        fast = data[name][1]
+        common = sorted(slow.keys() & fast.keys())
+        if not common:
+            continue
+        for code, trial in ((512, 1), (341, 5)):
+            conversion = mt.conversions().index(code, 1)
+            for strobe in mt.STROBE:
+                prefix = f"c{conversion}_t{trial - 1}_"
+                residuals = {c: abs(errors(fast[c], slow[c], strobe)[conversion, trial - 1]) for c in common}
+                value, corner = worst(residuals)
+                wrong = sum((fast[c][prefix + strobe] > 0) != (slow[c][prefix + "s"] > 0) for c in common)
+                out(f"| {name} | {code} | {trial} | {strobe} | {len(common)} | {value:.5f} | {corner} | {wrong} |")
+    out("")
+
     out("### ref0 by point (worst error in LSB, strobe `a` / `b`)")
     out("")
     out("| Point | gain | a | b |")
