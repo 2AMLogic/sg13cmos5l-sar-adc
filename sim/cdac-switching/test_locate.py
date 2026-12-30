@@ -12,9 +12,11 @@ from concurrent.futures import ThreadPoolExecutor
 from threading import Event
 from unittest.mock import patch
 
+import grade as gr
 import handover
 import locate
 import stress
+from test_grade import identified
 
 mt, L = locate.mt, locate.L
 VDD = 1.2
@@ -145,8 +147,9 @@ class FreshOutput(unittest.TestCase):
 class Overlap(unittest.TestCase):
     def test_reset_overlap_reports_absolute_time(self):
         w = {name: [0.0] for name in locate.vectors()}
-        w.update(time=[4e-9], on_in_p_b4=[1.0], on_cm_p_b4=[1.0], cnt_p_b4=[2.0])
-        point = {"bench": "ref0", "corner": "tt/1.200V/27C", "source": {}}
+        w = {name: [0.0, 0.0] for name in locate.vectors()}
+        w.update(time=[0.0, 4e-9], on_in_p_b4=[0., 1.], on_cm_p_b4=[0., 1.], cnt_p_b4=[0., 2.])
+        point = {"bench": "ref0", "corner": "tt/1.200V/27C", "source": {}, "end": 4e-9}
         with patch.object(locate, "load_run", return_value=(point, w)):
             report = locate.report(None)
         self.assertIn("before first edge, in+cm", report)
@@ -155,12 +158,13 @@ class Overlap(unittest.TestCase):
     def test_done_grade_uses_code_512_and_simultaneous_overdrives(self):
         edges = mt.netlist("vcm50")[1]
         done = [edges[c * mt.CYCLES + mt.CYCLES - 2] for c in range(4)]
-        times = [done[1] + 1e-9, done[2] + 1e-9, done[3] + 1e-9, done[3] + 2e-9]
+        times = [0.0, done[1] + 1e-9, done[2] + 1e-9, done[3] + 1e-9, done[3] + 2e-9, edges[-1]]
         w = {name: [0.0] * len(times) for name in locate.vectors()}
-        w.update(time=times, on_in_p_b4=[1., 1., 0., 0.], on_rn_p_b4=[1., 1., 0., 0.],
-                 on_in_p_t06=[0., 0., 1., 1.], on_cm_p_t06=[0., 0., 1., 1.],
-                 bp_p_t06=[0., 0., .207, .207], g_p_t06v=[0., 0., .472, .467],
-                 g_p=[0., 0., .871, 1.107], in_p=[0., 0., .3, .3], vcmn=[0., 0., .5, .5])
+        w.update(time=times, on_in_p_b4=[0., 1., 1., 0., 0., 0.], on_rn_p_b4=[0., 1., 1., 0., 0., 0.],
+                 on_in_p_t06=[0., 0., 0., 1., 1., 0.], on_cm_p_t06=[0., 0., 0., 1., 1., 0.],
+                 bp_p_t06=[0., 0., 0., .207, .207, 0.], g_p_t06v=[0., 0., 0., .472, .467, 0.],
+                 g_p=[0., 0., 0., .871, 1.107, 0.], in_p=[0., 0., 0., .3, .3, 0.],
+                 vcmn=[0., 0., 0., .5, .5, 0.])
         point = {"bench": "vcm50", "corner": "ff/1.320V/-40C", "source": {}}
         with patch.object(locate, "load_run", return_value=(point, w)):
             report = handover.grade(None)
@@ -169,6 +173,49 @@ class Overlap(unittest.TestCase):
         self.assertIn("| p_b4 | one sample, duration unresolved", report)
         self.assertIn("| +0.207 | in 0.664, cm 0.265 |", report)
         self.assertNotIn("code 1023", report)
+
+    def test_unsaved_done_window_is_incomplete_not_zero(self):
+        edges = mt.netlist("vcm50")[1]
+        times = [405e-9, 410e-9]                # saved from after both DONE clocks
+        self.assertGreater(times[0], edges[3 * mt.CYCLES + mt.CYCLES - 1])
+        w = {name: [0.0] * len(times) for name in locate.vectors()}
+        w["time"] = times
+        point = {"bench": "vcm50", "corner": "ff/1.320V/-40C", "source": {}, "end": times[-1]}
+        with patch.object(locate, "load_run", return_value=(point, w)):
+            report = handover.grade(None)
+            with self.assertRaisesRegex(ValueError, "needs the whole run"):
+                locate.report(None)
+        self.assertEqual(report.count("**Incomplete:**"), 2)
+        self.assertNotIn("plates flagged.", report)
+
+
+class SlowReference(unittest.TestCase):
+    def reference(self, status="pass", flip=False, value=None, bench="slow"):
+        gain = 0.9
+        values = {m["name"]: 1.0 for m in mt.measurements("slow")}
+        values.update({f"c{c}_t{j}_s": gain * (word - mt.conversions()[c] - 0.5) * gr.LSB
+                       for c in gr.CONVS
+                       for j, word in enumerate(mt.trial_words(mt.conversions()[c])[0])})
+        if flip:
+            values["c3_t9_s"] = -values["c3_t9_s"]
+        if value is not None:
+            values["c3_t4_s"] = value
+        corner = {"corner_id": "tt/1.200V/27C", "status": status,
+                  "measurements": [{"name": n, "value": v} for n, v in values.items()]}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "slow.report.json.gz"
+            with gzip.open(path, "wt") as stream:
+                json.dump({"corners": [corner], "environment": identified(bench)}, stream)
+            return locate.slow_reference(path, "tt/1.200V/27C")
+
+    def test_grid_checks_apply_to_the_probe_reference(self):
+        self.assertIn("c3_t4_s", self.reference())
+        for kwargs, why in (({"status": "error"}, "status error"),
+                            ({"value": float("nan")}, "not finite"),
+                            ({"flip": True}, "code 341 trial 10"),
+                            ({"bench": "ref0"}, "not made with the slow deck")):
+            with self.assertRaisesRegex(ValueError, why):
+                self.reference(**kwargs)
 
 
 class FanOut(unittest.TestCase):
@@ -206,12 +253,25 @@ class Stress(unittest.TestCase):
                     "temperature_c": 27, "supply_v": {"vdd": 1.2}}
             mislabeled = dict(case, corner_id="ff/1.320V/-40C")
             with gzip.open(directory / "drive.report.json.gz", "wt") as stream:
-                json.dump([{"corners": [case] * 23}, {"corners": [case] * 22 + [mislabeled]}], stream)
+                json.dump([{"corners": [case] * 23, "environment": identified("drive")},
+                           {"corners": [case] * 22 + [mislabeled],
+                            "environment": identified("drive")}], stream)
             graded = stress.grade(directory)
         self.assertIn("| drive | 0 / 45 | 0 / 45 |", graded)
         self.assertIn("drive tt/1.200V/27C: duplicate point (45 rows, all excluded)", graded)
         self.assertIn("drive ff/1.320V/-40C: unexpected corner", graded)
         self.assertIn("drive: 44 missing points", graded)
+
+    def test_exchanged_or_mixed_reports_are_refused(self):
+        for name, reports, why in (
+                ("drive", [identified("vcm50")], "not made with the drive deck"),
+                ("drive", [identified("drive"), identified("drive", "c1")], "different circuits")):
+            with tempfile.TemporaryDirectory() as tmp:
+                directory = pathlib.Path(tmp)
+                with gzip.open(directory / f"{name}.report.json.gz", "wt") as stream:
+                    json.dump([{"corners": [], "environment": e} for e in reports], stream)
+                with self.assertRaisesRegex(ValueError, why):
+                    stress.grade(directory)
 
     def test_crossings_from_the_next_conversion_do_not_fill_first_trial(self):
         windows = list(stress.first_trials("vcm50"))

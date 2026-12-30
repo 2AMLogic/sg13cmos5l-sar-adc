@@ -41,6 +41,12 @@ def grade(work):
     for conversion, code in enumerate(mt.conversions()[1:], 1):
         if code not in PROBED:
             continue
+        done = conversion * mt.CYCLES + mt.CYCLES - 2
+        if not locate.observed(w["time"], edges[done], edges[done + 1]):
+            text += ["", f"## Entry to DONE after code {code} (conversion {conversion})", "",
+                     (f"**Incomplete:** the saved waveform does not cover {edges[done] * 1e9:.2f} "
+                      f"to {edges[done + 1] * 1e9:.2f} ns. No plates counted.")]
+            continue
         events = list(done_events(w, edges, found, conversion))
         plates = {(side, plate) for side, plate, _, _, _ in events}
         text += ["", f"## Entry to DONE after code {code} (conversion {conversion})", "",

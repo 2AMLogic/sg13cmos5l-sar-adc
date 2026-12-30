@@ -12,6 +12,7 @@ levels is listed too, and no settling error is reported against it.
 """
 
 import gzip
+import hashlib
 import importlib.util
 import json
 import math
@@ -38,23 +39,47 @@ BASE_LSB, BASE_REL = 0.5, 0.01
 CONVS = range(1, len(mt.conversions()))
 
 
+def circuit_of(report, bench):
+    """Hash of the circuit a report's `bench` deck included. Raises unless the
+    report was made with that bench's own deck (source resistances and clock),
+    so a file name alone never assigns a source condition."""
+    closure = report.get("environment", {}).get("netlist_closure") or []
+    if len(closure) != 2:
+        raise ValueError(f"{bench}: report does not identify its deck and included circuit")
+    deck, circuit = (entry.get("sha256") for entry in closure)
+    if deck != hashlib.sha256(mt.netlist(bench)[0].encode()).hexdigest():
+        raise ValueError(f"{bench}: report was not made with the {bench} deck (sha256 {deck})")
+    if not circuit:
+        raise ValueError(f"{bench}: report does not identify its included circuit")
+    return circuit
+
+
 def load(directory, bench):
     with gzip.open(directory / f"{bench}.report.json.gz", "rt") as handle:
         report = json.load(handle)
+    circuit_of(report, bench)
     names = {m["name"] for m in mt.measurements(bench)}
     good, bad = {}, []
     for corner in report["corners"]:
-        values = {m["name"]: m["value"] for m in corner.get("measurements", [])
-                  if isinstance(m.get("value"), (int, float)) and math.isfinite(m["value"])}
-        missing = sorted(names - set(values))
-        if corner["status"] != "pass" or missing:
-            bad.append(f"{corner['corner_id']}: status {corner['status']}, {len(missing)} "
-                       f"measurements missing or not finite ({', '.join(missing[:4])})")
+        values, fault = corner_values(corner, names)
+        if fault:
+            bad.append(f"{corner['corner_id']}: {fault}")
         else:
             good[corner["corner_id"]] = values
     if len(report["corners"]) != GRID:
         bad.append(f"report holds {len(report['corners'])} corners, expected {GRID}")
     return report, good, bad
+
+
+def corner_values(corner, names):
+    """(finite measurements, why the corner is unusable or None)."""
+    values = {m["name"]: m["value"] for m in corner.get("measurements", [])
+              if isinstance(m.get("value"), (int, float)) and math.isfinite(m["value"])}
+    missing = sorted(names - set(values))
+    if corner["status"] != "pass" or missing:
+        return values, (f"status {corner['status']}, {len(missing)} measurements missing "
+                        f"or not finite ({', '.join(missing[:4])})")
+    return values, None
 
 
 def gain(slow):
@@ -170,6 +195,9 @@ def worst(rows, pick=max):
 def render(directory):
     data = {name: load(directory, name) for name in mt.BENCHES
             if name in ("slow", "ref0") or (directory / f"{name}.report.json.gz").exists()}
+    circuits = {name: circuit_of(report, name) for name, (report, _, _) in data.items()}
+    if len(set(circuits.values())) != 1:
+        raise ValueError(f"reports include different circuits: {circuits}")
     benches = [name for name in FAST if name in data]
     absent = [name for name in mt.BENCHES if name not in data]
     text = [f"# CDAC switching record {directory.name}", ""]

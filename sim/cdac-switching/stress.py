@@ -21,6 +21,7 @@ import sys
 from collections import defaultdict
 from itertools import product
 
+import grade as gr
 import make_testbench as mt
 
 L = mt.L
@@ -119,6 +120,7 @@ def grade(directory):
     pins = {f"{q}_{name}": (GROUPS[name.split("_")[0]], q, name)
             for name in devices() for q in mt.SS.TERMINALS}
     worst, gaps, runs, bad = {}, {}, [], []
+    circuits = {}
     for bench in BENCHES:
         expected = expected_points(mt.request(bench)["corners"])
         windows = list(first_trials(bench))
@@ -129,6 +131,12 @@ def grade(directory):
                 reports = json.load(handle)
             if isinstance(reports, dict):
                 reports = [reports]
+            for report in reports:
+                # every shard of every bench: its own deck, and one circuit
+                circuits.setdefault(gr.circuit_of(report, bench), bench)
+            if len(circuits) > 1:
+                raise ValueError("reports include different circuits: " + ", ".join(
+                    f"{sha} (first in {name})" for sha, name in circuits.items()))
             corners = [corner for report in reports for corner in report["corners"]]
         good_pins, good_gaps = 0, 0
         jobs = set()

@@ -27,6 +27,7 @@ import subprocess
 import sys
 from contextlib import contextmanager
 
+import grade
 import make_testbench as mt
 
 L = mt.L
@@ -161,6 +162,11 @@ def covered(time, t):
     """Raise unless the waveform reaches `t`."""
     if not len(time) or time[-1] < t - 1e-12:
         raise ValueError(f"waveform ends at {time[-1] if len(time) else 0:.9g} s, needs {t:.9g} s")
+
+
+def observed(time, start, end):
+    """True if the saved samples span `start` to `end`."""
+    return bool(len(time)) and time[0] <= start + 1e-12 and time[-1] >= end - 1e-12
 
 
 def read(path):
@@ -321,15 +327,32 @@ def peak_overlap(w, side, plate, pair, first, last):
     return index, [(path, overdrive(w, side, plate, path, index)) for path in (a, b)]
 
 
+def slow_reference(path, corner_id):
+    """The settled measurements at one corner, under the grid grader's checks."""
+    with gzip.open(path, "rt") as handle:
+        report = json.load(handle)
+    grade.circuit_of(report, "slow")
+    rows = [c for c in report["corners"] if c.get("corner_id") == corner_id]
+    if len(rows) != 1:
+        raise ValueError(f"slow reference holds {len(rows)} rows for {corner_id}, needs one")
+    names = {m["name"] for m in mt.measurements("slow")}
+    values, fault = grade.corner_values(rows[0], names)
+    fault = fault or grade.baseline_fault(values)
+    if fault:
+        raise ValueError(f"invalid slow reference at {corner_id}: {fault}")
+    return values
+
+
 def report(work, slow_path=None):
     point, w = load_run(work)
     bench = point["bench"]
+    # flags and pulse counts are claims about the whole run
+    if not observed(w["time"], 0.0, point["end"]):
+        raise ValueError(f"waveform starts at {w['time'][0]:.9g} s, needs the whole run")
     lines = [(f"bench {point['bench']}, {point['corner']}, source overrides {point.get('source') or 'none'}, "
               f"{len(w['time'])} time points")]
     if slow_path:
-        with gzip.open(slow_path, "rt") as handle:
-            corners = {c["corner_id"]: c for c in json.load(handle)["corners"]}
-        slow = {m["name"]: m["value"] for m in corners[point["corner"]]["measurements"]}
+        slow = slow_reference(slow_path, point["corner"])
         errs = errors(w, slow, bench)
         for k in mt.STROBE:
             c, j, _ = max((x for x in errs if x[2] == k), key=lambda x: abs(errs[x]))
