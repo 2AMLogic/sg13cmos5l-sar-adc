@@ -193,7 +193,7 @@ def steps(values):
     return " ".join(f"{t:.9g} {v:.9g}" for t, v in pts)
 
 
-def bench_settle(kind):
+def bench_settle(kind, *, front_end=side, cases=SETTLE_CASES):
     cycles, index = settle_cycles()
     lines = supplies() + clocks() + common()
     # The input for cycle k is already present; "previous" drives the reset
@@ -202,9 +202,9 @@ def bench_settle(kind):
         lines += [f"Vsrc{s} src{s} 0 pwl({steps([VCM + sign * c[0] / 2 for c in cycles])})",
                   f"Vprv{s} prv{s} 0 pwl({steps([VCM + sign * c[1] / 2 for c in cycles])})"]
     meas = []
-    for label, rs, units in SETTLE_CASES:
+    for label, rs, units in cases:
         for s in ("p", "n"):
-            lines += side(f"{label}{s}", kind, f"src{s}", rs, units, f"prv{s}")
+            lines += front_end(f"{label}{s}", kind, f"src{s}", rs, units, f"prv{s}")
         lines.append(f"Bd_{label} d_{label} 0 V=v(top_{label}p)-v(top_{label}n)")
         for name, (a, b) in index.items():
             for suffix, k in (("step", a), ("ref", b)):
@@ -219,14 +219,14 @@ def tone(k):
     return AMP_DIFF * math.sin(2 * math.pi * FIN * t)
 
 
-def bench_tone(kind, rs=RS, units=UNITS):
+def bench_tone(kind, rs=RS, units=UNITS, *, front_end=side):
     total = NSKIP + NREC
     lines = supplies() + clocks() + common()
     for s, sign in (("p", 1), ("n", -1)):
         prev = [VCM] + [VCM + sign * tone(k - 1) / 2 for k in range(1, total)]
         lines += [f"Vsrc{s} src{s} 0 sin({VCM} {sign * AMP_DIFF / 2:.9g} {FIN:.9g})",
                   f"Vprv{s} prv{s} 0 pwl({steps(prev)})"]
-        lines += side(s, kind, f"src{s}", rs, units, f"prv{s}")
+        lines += front_end(s, kind, f"src{s}", rs, units, f"prv{s}")
     lines.append("Bd d 0 V=v(top_p)-v(top_n)")
     meas = [meas_at(f"s{k:02d}", "d", (NSKIP + k) * T + T0 + TW + T_MEAS)
             for k in range(NREC)]

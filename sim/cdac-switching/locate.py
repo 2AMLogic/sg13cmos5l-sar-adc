@@ -84,7 +84,7 @@ def with_source(text, rref=None, rcm=None, cref=0.0, ccm=0.0):
     return "\n".join(lines)
 
 
-def deck(work, bench, mos, temp, vdd, *source):
+def deck(work, bench, mos, temp, vdd, *source, breakpoints=()):
     pdk = "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice"
     pdk = os.path.expandvars(pdk)
     text, _, end = mt.netlist(bench)
@@ -94,9 +94,14 @@ def deck(work, bench, mos, temp, vdd, *source):
     rest = rest.replace("Vdd vdd 0 dc 1.2", f"Vdd vdd 0 dc {vdd}")
     head = [f".lib {pdk}/models/cornerMOSlv.lib {mt.SS.MOS[mos]}",
             f".lib {pdk}/models/cornerCAP.lib cap_typ", f".temp {temp}", ".control"]
-    head += [f"pre_osdi {pdk}/osdi/{m}.osdi" for m in mt.SS.OSDI] + [".endc"]
+    head += [f"pre_osdi {pdk}/osdi/{m}.osdi" for m in mt.OSDI] + [".endc"]
     control = [".control", "set num_threads=1", "save " + " ".join(f"v({n})" for n in vectors()),
                f"tran 200p {end:.9g} 0 200p", "write waves.raw", ".endc", ".end"]
+    if breakpoints:
+        # An unloaded PWL branch asks the transient solver to visit the window
+        # boundaries. It has no electrical connection to the CDAC.
+        pts = [(0.0, 0.0)] + [(t, (i % 2) * 1e-6) for i, t in enumerate(breakpoints, 1)]
+        rest += f"Vrefine refine 0 pwl({mt.pwl(pts)})\nRrefine refine 0 1k\n"
     point = json.dumps({"bench": bench, "corner": f"{mos}/{float(vdd):.3f}V/{int(temp)}C",
                         "source": given, "end": end}) + "\n"
     work.mkdir(parents=True, exist_ok=True)
@@ -151,6 +156,7 @@ def load_run(work):
             if done != stamp(work):
                 raise SystemExit(f"waveform in {work} does not belong to its deck; run it again")
             point = json.loads((work / "point.json").read_text())
+            point["circuit_sha256"] = done["core.spice"]
             w = read(work / "waves.raw")
     except FileNotFoundError as error:
         raise SystemExit(f"no finished run in {work}: {error.filename} is missing")
@@ -262,8 +268,8 @@ def errors(w, slow, bench):
     return out
 
 
-def expected_pulses():
-    """{drive net: {edge index: rising edges}} the settled logic makes."""
+def expected_edges():
+    """Transitions of the settled element drives, keyed by clock-edge index."""
     logic = L.build()
     words, sample, held = [0], [0], 0
     for code in mt.conversions():
@@ -280,10 +286,15 @@ def expected_pulses():
         trial_q, armed_q = L.next_flags(logic, sample[k], words[k], trial_q, armed_q)
         values = L.evaluate(logic, sample[k + 1], words[k + 1], trial_q, armed_q)
         for n in nets:
-            if values[n] and not level[n]:
-                count[n][k] = 1
+            if values[n] != level[n]:
+                count[n][k] = "rise" if values[n] else "fall"
             level[n] = values[n]
     return count
+
+
+def expected_pulses():
+    return {net: {k: 1 for k, edge in rows.items() if edge == "rise"}
+            for net, rows in expected_edges().items()}
 
 
 def rising(wave, vdd, start):
@@ -327,14 +338,21 @@ def peak_overlap(w, side, plate, pair, first, last):
     return index, [(path, overdrive(w, side, plate, path, index)) for path in (a, b)]
 
 
-def slow_reference(path, corner_id):
+def slow_reference(path, corner_id, circuit=None):
     """The settled measurements at one corner, under the grid grader's checks."""
     with gzip.open(path, "rt") as handle:
-        report = json.load(handle)
-    grade.circuit_of(report, "slow")
-    rows = [c for c in report["corners"] if c.get("corner_id") == corner_id]
+        reports = json.load(handle)
+    if isinstance(reports, dict):
+        reports = [reports]
+    circuits = {grade.circuit_of(r, "slow") for r in reports}
+    if len(circuits) != 1 or (circuit is not None and circuit not in circuits):
+        raise ValueError("slow reference and waveform must use the same circuit")
+    rows = [c for r in reports for c in r["corners"] if c.get("corner_id") == corner_id]
     if len(rows) != 1:
         raise ValueError(f"slow reference holds {len(rows)} rows for {corner_id}, needs one")
+    expected = grade.expected_points(mt.request("slow")["corners"])
+    if expected.get(corner_id) != grade.pvt(rows[0]):
+        raise ValueError(f"invalid slow reference at {corner_id}: unexpected corner {grade.pvt(rows[0])}")
     names = {m["name"] for m in mt.measurements("slow")}
     values, fault = grade.corner_values(rows[0], names)
     fault = fault or grade.baseline_fault(values)
@@ -352,7 +370,7 @@ def report(work, slow_path=None):
     lines = [(f"bench {point['bench']}, {point['corner']}, source overrides {point.get('source') or 'none'}, "
               f"{len(w['time'])} time points")]
     if slow_path:
-        slow = slow_reference(slow_path, point["corner"])
+        slow = slow_reference(slow_path, point["corner"], point["circuit_sha256"])
         errs = errors(w, slow, bench)
         for k in mt.STROBE:
             c, j, _ = max((x for x in errs if x[2] == k), key=lambda x: abs(errs[x]))

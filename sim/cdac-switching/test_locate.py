@@ -172,6 +172,8 @@ class Overlap(unittest.TestCase):
         self.assertIn("code 341 (conversion 3)", report)
         self.assertIn("| p_b4 | one sample, duration unresolved", report)
         self.assertIn("| +0.207 | in 0.664, cm 0.265 |", report)
+        self.assertIn("| p_t06 | 1000.00 ps (2 samples)", report)
+        self.assertIn("cm 0.265 | 105250.00 |", report)
         self.assertNotIn("code 1023", report)
 
     def test_unsaved_done_window_is_incomplete_not_zero(self):
@@ -190,7 +192,7 @@ class Overlap(unittest.TestCase):
 
 
 class SlowReference(unittest.TestCase):
-    def reference(self, status="pass", flip=False, value=None, bench="slow"):
+    def reference(self, status="pass", flip=False, value=None, bench="slow", process="tt"):
         gain = 0.9
         values = {m["name"]: 1.0 for m in mt.measurements("slow")}
         values.update({f"c{c}_t{j}_s": gain * (word - mt.conversions()[c] - 0.5) * gr.LSB
@@ -200,7 +202,8 @@ class SlowReference(unittest.TestCase):
             values["c3_t9_s"] = -values["c3_t9_s"]
         if value is not None:
             values["c3_t4_s"] = value
-        corner = {"corner_id": "tt/1.200V/27C", "status": status,
+        corner = {"corner_id": "tt/1.200V/27C", "status": status, "process": process,
+                  "temperature_c": 27, "supply_v": {"vdd": 1.2},
                   "measurements": [{"name": n, "value": v} for n, v in values.items()]}
         with tempfile.TemporaryDirectory() as tmp:
             path = pathlib.Path(tmp) / "slow.report.json.gz"
@@ -213,6 +216,7 @@ class SlowReference(unittest.TestCase):
         for kwargs, why in (({"status": "error"}, "status error"),
                             ({"value": float("nan")}, "not finite"),
                             ({"flip": True}, "code 341 trial 10"),
+                            ({"process": "ff"}, "unexpected corner"),
                             ({"bench": "ref0"}, "not made with the slow deck")):
             with self.assertRaisesRegex(ValueError, why):
                 self.reference(**kwargs)

@@ -28,6 +28,9 @@ L = _load("cdac_switching_logic", HERE / "logic.py")
 # The boosters, unit capacitor and operating point are DR-0004's.
 SS = _load("sampling_switch_for_cdac", HERE.parent / "sampling-switch" / "make_testbench.py")
 
+# The corner library declares the RF NQS model even for the non-RF devices.
+OSDI = (*SS.OSDI, "psp103_nqs")
+
 # ---- switches: total width per side in um, split in proportion to units ------
 W_IN = SS.W_MAIN            # bootstrapped input NMOS (DR-0004, split per element)
 W_CM = 200                  # NMOS to VCM, gate bootstrapped (one booster per element)
@@ -70,7 +73,8 @@ BENCHES = {
     "ref400": (400, 0.001, 1),
     "ref1000": (1000, 0.001, 1),       # control: has to fail
     "vcm50": (0.001, 50, 1),
-    "drive": (10, 5, 1),               # candidate drive condition, no decoupling
+    "drive": (10, 5, 1),               # original joint source condition
+    "drive5": (5, 2.5, 1),             # stronger joint source condition
 }
 
 
@@ -176,22 +180,35 @@ def logic_netlist(short_delay):
 
 
 # ---- array, switches, boosters ----------------------------------------------
+def booster_pins(name, tag, i, o, c, cb):
+    pins = [x.format(t=tag, i=i, o=o, c=c, cb=cb) for x in SS.BOOT[name][:4]]
+    if tag in SIDES and name in ("n4", "n8"):
+        pins[3] = f"n_{tag}"  # shared isolated p-well of this input booster and its switches
+    return pins
+
+
 def booster(tag, i, o, c, cb, with_main, scale=1, cap_units=SS.CBOOT_UNITS):
     """DR-0004's booster; `scale` multiplies its device widths (floor W_MIN)."""
     lines = []
-    for name, (d, g, s, b, kind, w) in SS.BOOT.items():
+    for name, spec in SS.BOOT.items():
+        kind, w = spec[4:]
         if name == "ms" and not with_main:
             continue
-        d, g, s, b = (x.format(t=tag, i=i, o=o, c=c, cb=cb) for x in (d, g, s, b))
+        d, g, s, b = booster_pins(name, tag, i, o, c, cb)
         w = SS.W_TOP if name == "ms" else max(W_MIN, round(w * scale, 3))
         lines.append(mos(f"{name}_{tag}", d, g, s, b, kind, w))
     lines.append(f"Xcb_{tag} p_{tag} n_{tag} cap_cmomi {SS.UNIT} m={cap_units}")
+    # Ground-referenced capacitors on the precharged node attenuate its boost.
+    # Only the clamp and the two smallest VCM switches needed this load.
+    if tag.endswith(("c", "_b1v", "_dumv")):
+        fixed = 20 if tag.endswith("c") else 1
+        lines.append(f"Xballast_{tag} p_{tag} 0 cap_cmomi {SS.UNIT} m={fixed}")
     return lines
 
 
 def in_switch(s, name):
     """(d, g, s, b) of one element's share of the bootstrapped input switch."""
-    return f"in_{s}", f"g_{s}", f"bp_{s}_{name}", "0"
+    return f"in_{s}", f"g_{s}", f"bp_{s}_{name}", f"n_{s}"
 
 
 def clamp_switch(s):
@@ -461,7 +478,7 @@ def measurements(name):
             for dev, spec in SS.BOOT.items():
                 if dev == "ms" and not which:
                     continue
-                nodes = [x.format(t=t, i=i, o=o, c=c, cb=cb) for x in spec[:4]]
+                nodes = booster_pins(dev, t, i, o, c, cb)
                 for q in SS.TERMINALS:
                     meas.append({"name": f"{q}_{dev}{which}_{s}", "expr": terminal_max(nodes, q)})
     return meas
@@ -485,7 +502,7 @@ def corner_request(netlist, processes, temperatures, supplies, stop, measures):
             "timeout_s": 1800,
             "keep_artifacts": False,
             "osdi_preload": [f"$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/{m}.osdi"
-                             for m in SS.OSDI],
+                             for m in OSDI],
             "ngspice_init": ["set num_threads=1", "set numdgt=10", "set measureprec=10"],
         },
     }
