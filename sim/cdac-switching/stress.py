@@ -18,8 +18,6 @@ import math
 import pathlib
 import re
 import sys
-from collections import defaultdict
-from itertools import product
 
 import grade as gr
 import make_testbench as mt
@@ -53,6 +51,11 @@ def first_trials(bench):
 def measurements(bench):
     meas = [{"name": f"{q}_{name}", "expr": mt.terminal_max(pins, q)}
             for name, pins in devices().items() for q in mt.SS.TERMINALS]
+    return meas + gap_measurements(bench)
+
+
+def gap_measurements(bench):
+    meas = []
     for c, td, _ in first_trials(bench):
         for s in mt.SIDES:
             for el, _ in L.ELEMENTS:
@@ -71,34 +74,6 @@ def generate(directory):
         request = mt.request(bench)
         request["measurements"] = measurements(bench)
         (directory / f"{bench}.request.json").write_text(json.dumps(request, indent=1) + "\n")
-
-
-def expected_points(grid):
-    expected = product((p["name"] for p in grid["process"]),
-                       grid["supply_v"]["vdd"], grid["temperature_c"])
-    return {f"{p}/{v:.3f}V/{t}C": (p, v, t) for p, v, t in expected}
-
-
-def distinct_corners(corners, expected, bench, bad):
-    by_point = defaultdict(list)
-    for corner in corners:
-        name = corner.get("corner_id")
-        point = (corner.get("process"), (corner.get("supply_v") or {}).get("vdd"),
-                 corner.get("temperature_c"))
-        if name not in expected or point != expected[name]:
-            bad.append(f"{bench} {name}: unexpected corner {point}")
-            continue
-        by_point[name].append(corner)
-    missing = expected.keys() - by_point.keys()
-    if missing:
-        bad.append(f"{bench}: {len(missing)} missing points: " +
-                   ", ".join(name for name in expected if name in missing))
-    for name in expected:
-        rows = by_point.get(name, ())
-        if len(rows) > 1:
-            bad.append(f"{bench} {name}: duplicate point ({len(rows)} rows, all excluded)")
-        elif rows:
-            yield name, rows[0]
 
 
 def corner_gaps(values, windows):
@@ -122,7 +97,7 @@ def grade(directory):
     worst, gaps, runs, bad = {}, {}, [], []
     circuits = {}
     for bench in BENCHES:
-        expected = expected_points(mt.request(bench)["corners"])
+        expected = gr.expected_points(mt.request(bench)["corners"])
         windows = list(first_trials(bench))
         path = directory / f"{bench}.report.json.gz"
         corners = []
@@ -140,7 +115,7 @@ def grade(directory):
             corners = [corner for report in reports for corner in report["corners"]]
         good_pins, good_gaps = 0, 0
         jobs = set()
-        for where, corner in distinct_corners(corners, expected, bench, bad):
+        for where, corner in gr.distinct_corners(corners, expected, bench, bad):
             values = {m["name"]: m["value"] for m in corner.get("measurements", [])
                       if isinstance(m.get("value"), (int, float)) and math.isfinite(m["value"])}
             if corner["status"] != "pass":

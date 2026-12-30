@@ -38,9 +38,11 @@ def identified(bench, circuit="c0"):
 class FailedCorners(unittest.TestCase):
     def load(self, last_status="pass", last_value=1.0):
         names = [m["name"] for m in mt.measurements("ref0")]
-        corners = [{"corner_id": f"c{i}", "status": "pass",
+        points = grade.expected_points(mt.request("ref0")["corners"])
+        corners = [{"corner_id": name, "process": process, "supply_v": {"vdd": vdd},
+                    "temperature_c": temp, "status": "pass",
                     "measurements": [{"name": n, "value": 1.0} for n in names]}
-                   for i in range(grade.GRID)]
+                   for name, (process, vdd, temp) in points.items()]
         corners[-1]["status"] = last_status
         corners[-1]["measurements"][0]["value"] = last_value
         with tempfile.TemporaryDirectory() as tmp:
@@ -56,7 +58,7 @@ class FailedCorners(unittest.TestCase):
         for kwargs in ({"last_status": "error"}, {"last_value": float("nan")},
                        {"last_value": float("inf")}, {"last_value": None}):
             _, good, bad = self.load(**kwargs)
-            self.assertNotIn(f"c{grade.GRID - 1}", good, kwargs)
+            self.assertNotIn("sf/1.320V/125C", good, kwargs)
             self.assertEqual((len(good), len(bad)), (grade.GRID - 1, 1), kwargs)
 
 

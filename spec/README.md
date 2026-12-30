@@ -11,5 +11,6 @@ capacitor, the array and the matching requirement.
 the input switches and the input and reference drive limits.
 
 `decision-records/DR-0005-reference-switches-and-decode.md` holds the reference
-switches, decode and clock sequence. It remains proposed while gate-to-source
-and gate-to-bulk voltages exceed the assumed limits.
+switches, decode and clock sequence. The proposed switched-well design and its joint source conditions
+are under review. The record carries the direct-terminal and settling evidence alongside
+the open mismatch and settling allocation.

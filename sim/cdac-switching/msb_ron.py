@@ -28,7 +28,8 @@ PATHS = {"VCM": ("n", mt.W_CM, GATE_VCM, mt.VCM, "0"),
 def deck():
     pdk = pathlib.Path(os.environ["PDK_ROOT"]) / "ihp-sg13cmos5l/libs.tech/ngspice"
     lines = ["* msb_ron", f".lib {pdk}/models/cornerMOSlv.lib mos_ss",
-             ".control", f"pre_osdi {pdk}/osdi/psp103.osdi", ".endc", f"Vdd vdd 0 {VDD}"]
+             ".control", f"pre_osdi {pdk}/osdi/psp103.osdi", f"pre_osdi {pdk}/osdi/psp103_nqs.osdi",
+             ".endc", f"Vdd vdd 0 {VDD}"]
     for name, (kind, total, gate, level, bulk) in PATHS.items():
         lines += [f"Vg{name} g{name} 0 {gate}", f"Vs{name} s{name} 0 {level}",
                   f"Vd{name} d{name} s{name} {DV}"]
