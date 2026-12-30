@@ -4,7 +4,7 @@
 - **Date**: 2026-12-29
 - **Decided by**: Builder agent, issue #16. It is to set reference drive limits,
   so it needs an EE and a market review; it is **not ready for ratification**
-  (gate-to-bulk voltages are over the assumed limit; see "Open")
+  (gate-to-bulk and gate-to-source voltages are over the assumed limit; see "Open")
 - **Supersedes**: none
 - **Related**: DR-0002 (schedule and switching), DR-0003 (array), DR-0004 (input
   sampling)
@@ -19,7 +19,8 @@ Over five MOS corners x -40 / 27 / 125 C x 1.08 / 1.20 / 1.32 V, every trial of
 codes 1023, 512 and 341 is within 0.1 LSB with the correct sign at **both**
 3.125 ns (DR-0002) and 3.5 ns, with ideal sources (worst 0.034 LSB) and with
 10 ohm on each of `VREFP` and `VREFN` and 5 ohm on `VCM` (worst 0.098 LSB).
-No timing change is proposed. Device gate-to-bulk voltages remain open.
+No timing change is proposed. Device voltages over the assumed limit (gate-to-bulk,
+and gate-to-source on a parking switch) remain open.
 
 ## Decision (proposed)
 
@@ -149,7 +150,9 @@ Two changes made the DR-0002 strobe at 1.08 V (they change no logic value):
 - Logic gates that had unit size are sized by fan-out (one size step per four
   unit gate loads, at most 8; `size_for_fanout`). The count bits drive 12 to 15
   gates each. The load the decode puts on the controller's `dac` outputs is
-  unchanged.
+  unchanged. One exception, `PINNED_SIZE`: `pre_cm_b16` drives six unit loads,
+  two of them on gates declared before it, and the rule calls for X2. The
+  recorded grid has X1 there, so it is pinned to X1 as graded.
 
 ## The 45-point grid
 
@@ -169,17 +172,31 @@ In every bench and point the plates are parked at reset, mid sample window, DONE
 and IDLE, and the trial gate makes exactly the expected pulses. The input
 switch releases 157 to 548 ps **after** the top-plate clamp, on both sides
 (`ref0`: 165 ps at `ff` -40 C 1.32 V to 547 ps at `ss` 125 C 1.08 V). The
-`VCM` switch turns on 36 ps or more after the input path is off.
+grid record's 36 ps input-off to `VCM`-on gap covers only `t01`, `t15` and `b1`
+in conversion 1, so it is not the minimum over all plates: the PR #25 review
+measured 33.58 ps on the N-side dummy (`vcm50`, `ff` -40 C 1.32 V, first trial
+of conversion 1). `stress.py` measures every plate over the grid.
 
-### What the flag under 50 ohm on `VCM` is
+### What the flags under 50 ohm on `VCM` are
 
-Located by conversion, path pair, plate and duration
-([record](../../sim/cdac-switching/records/20261230-flag-located-handover/record.md),
-one point, on the previous circuit). It occurs on entry to DONE after code 512:
-`VCM` dips, the floating plates go 0.28 V below ground, and switched-off NMOS
-devices (gates at 0 V) pass the 0.25 V overdrive criterion for at most 104 ps.
-It is weak conduction through off devices after the last decision, not two
-drives on at once. It does not occur with 5 ohm on `VCM`.
+The bench's monitor flags two different things on entry to DONE.
+
+- **After code 512.** `VCM` dips, the floating plates go below ground, and
+  switched-off NMOS devices (gates at 0 V) pass the 0.25 V overdrive criterion.
+  This is weak conduction through off devices after the last decision, not two
+  drives on at once
+  ([record](../../sim/cdac-switching/records/20261230-flag-located-handover/record.md),
+  one point, previous circuit; its 104 ps is the span between flagged samples,
+  a lower bound).
+- **After code 341.** Input and `VCM` paths are flagged **with the plate above
+  ground**. This is a real overlap of the two drives in the handover, and the
+  below-ground explanation does not cover it.
+
+On the reviewed circuit the PR #25 review found, at `vcm50`, `ff` -40 C
+1.32 V, nine input/`VCM` handovers after code 341; on `p_t06` the plate is at
++0.207 V with overdrives of 0.664 and 0.265 V. It found the code 512 flag on
+`p_b4` spanning at least 116.5 ps. `handover.py` measures both. The grid record's `ref0`, `ref400` and `drive` benches flag no
+plate.
 
 ### Extra switching
 
@@ -344,8 +361,18 @@ The release-path and fan-out changes above removed that miss.
 
 1. **Device voltages.** Gate-to-bulk reaches 2.130 V on the split input switches
    and on the input booster (DR-0004's open risk), and 1.693 V on the `VCM`
-   switches and boosters. Both exceed the assumed 1.65 V |VGB| limit. Every
-   |VGS| (the limit DR-0004 cites), |VGD| and |VDS| is at or below 1.533 V.
+   switches and boosters. Both exceed the assumed 1.65 V |VGB| limit.
+   **|VGS| (the limit DR-0004 cites) also exceeds it:** on the parking PMOS
+   `XMpkp_p_b4` the gate (`enb_in_b4`) is at 1.440 V and the source at
+   -0.270 V, **1.710 V** (`vcm50`, `ff` -40 C 1.32 V, 96.24 ns, repeated in the
+   next code 512 conversion; 1.698 V with a 50 ps maximum step). This is from
+   the PR #25 review's rerun, not yet from a record here, and is not a maximum
+   over the grid. The grid record's "1.608 V, not over limit" row for
+   logic-driven switches is wrong: it assumed their gates stay between ground
+   and `VDD`. The 1.533 V figure covers only the input switches and boosters
+   that were measured at their pins. `stress.py` measures every array switch,
+   parking and reference switches included; logic gate transistors are not
+   measured.
 2. **Drive limits** need the EE and market review, and a decision on whether an
    off-chip reference with decoupling is to be specified instead of 10 ohm.
 3. **The settling deadline is stated twice.** DR-0002 strobes at 3.125 ns;

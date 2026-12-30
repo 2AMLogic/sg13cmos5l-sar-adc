@@ -7,7 +7,7 @@ Decision, drive logic and limits:
 
 **State: the 45-point grid passes the 0.1 LSB band at 3.125 ns and 3.5 ns**,
 with ideal sources and with 10 ohm per reference and 5 ohm on `VCM`
-([record](records/20261230-fanout-sized-grid/record.md)). Open: gate-to-bulk
+([record](records/20261230-fanout-sized-grid/record.md)). Open: gate-to-bulk and gate-to-source
 voltages over the assumed 1.65 V, and review of the drive limits. See
 [DR-0005](../../spec/decision-records/DR-0005-reference-switches-and-decode.md).
 
@@ -17,6 +17,9 @@ python3 sim/cdac-switching/make_testbench.py     # testbench/*.spice, *.request.
 python3 sim/cdac-switching/test_decode.py        # decode only; no PDK, needs numpy
 python3 sim/cdac-switching/test_grade.py         # grader and monitor controls; no PDK
 python3 sim/cdac-switching/test_sizing_probe.py  # probe generator and grader; no PDK
+python3 sim/cdac-switching/test_locate.py        # waveform probe, fan-out, stress pins; no PDK
+python3 sim/cdac-switching/stress.py generate /tmp/st   # switch pin voltages, 45 points
+python3 sim/cdac-switching/handover.py generate /tmp/ho # entries to DONE under vcm50, one point
 python3 sim/cdac-switching/sizing_probe.py generate /tmp/pg --variant boost --grid  # 45-point probe
 python3 sim/cdac-switching/subset.py /tmp/sub    # full benches at ten points
 python3 sim/cdac-switching/overlap.py /tmp/ov    # which paths overlap, on which plate, how long
@@ -44,6 +47,8 @@ python3 ../grade.py ../records/<id> --write      # records/<id>/record.md
 | `sizing_probe.py` | sizing and startup request generator, sizing-report grader |
 | `subset.py` | the full benches cut to ten points, one fleet job each |
 | `locate.py` | one-point waveform probe: double conduction by plate and time, extra drive pulses, errors |
+| `stress.py` | terminal voltages at every array switch's pins, and all first-trial handover gaps |
+| `handover.py` | the flagged entries to DONE under `vcm50`, plate by plate |
 | `msb_ron.py` | DC resistance of the MSB group's switches |
 | `overlap.py` | per-path overlap requests (boosted and unboosted) and their grader |
 | `vcm_ron.py` | `VCM` switch on-resistance without boost, DC |

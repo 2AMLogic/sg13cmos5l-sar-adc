@@ -6,14 +6,18 @@
     python3 locate.py report <work> [<slow-report.json.gz>]    # flags and errors
 
 `deck` freezes the circuit as it is now, so two circuits can be compared.
-`report` lists every interval in which two paths of one bottom plate count as
-conducting (the benches' 0.25 V criterion) with the path pair, the duration and
+`deck` and `run` discard earlier waveforms, and `report` refuses a waveform that
+is not the finished run of the deck in <work>. Schedules (`slow` has a 2x clock)
+follow the bench. `report` lists every interval in which two paths of one bottom plate count as
+conducting (the benches' 0.25 V criterion) with the path pair, the flagged span
+(first to last flagged sample: a lower bound; one sample: unresolved) and
 each path's terminal voltages where its overdrive is smallest-over-largest, and,
 given a `slow` report, the settling error of every trial at this point.
 """
 
 import array
 import gzip
+import hashlib
 import itertools
 import json
 import os
@@ -91,11 +95,53 @@ def deck(work, bench, mos, temp, vdd, *source):
     control = [".control", "set num_threads=1", "save " + " ".join(f"v({n})" for n in vectors()),
                f"tran 200p {end:.9g} 0 200p", "write waves.raw", ".endc", ".end"]
     work.mkdir(parents=True, exist_ok=True)
+    discard(work)
     (work / "core.spice").write_text(mt.core())
     (work / "deck.spice").write_text("\n".join([title, *head, rest, *control]) + "\n")
     (work / "point.json").write_text(json.dumps(
         {"bench": bench, "corner": f"{mos}/{float(vdd):.3f}V/{int(temp)}C",
-         "source": given}) + "\n")
+         "source": given, "end": end}) + "\n")
+
+
+def discard(work):
+    """Remove the output of an earlier run."""
+    for name in ("waves.raw", "run.json", "log"):
+        (work / name).unlink(missing_ok=True)
+
+
+def stamp(work):
+    """Hashes tying a waveform to the deck and circuit that made it."""
+    return {name: hashlib.sha256((work / name).read_bytes()).hexdigest()
+            for name in ("deck.spice", "core.spice", "point.json", "waves.raw")}
+
+
+def run(work):
+    discard(work)
+    with open(work / "log", "w") as log:
+        subprocess.run(["ngspice", "-b", "deck.spice"], cwd=work, stdout=log,
+                       stderr=subprocess.STDOUT, check=True)
+    (work / "run.json").write_text(json.dumps(stamp(work)) + "\n")
+
+
+def load_run(work):
+    """(point, waveforms) of a finished, complete run of this work directory."""
+    try:
+        done = json.loads((work / "run.json").read_text())
+        current = stamp(work)
+    except FileNotFoundError as error:
+        raise SystemExit(f"no finished run in {work}: {error.filename} is missing")
+    if done != current:
+        raise SystemExit(f"waveform in {work} does not belong to its deck; run it again")
+    point = json.loads((work / "point.json").read_text())
+    w = read(work / "waves.raw")
+    covered(w["time"], point["end"])
+    return point, w
+
+
+def covered(time, t):
+    """Raise unless the waveform reaches `t`."""
+    if not len(time) or time[-1] < t - 1e-12:
+        raise ValueError(f"waveform ends at {time[-1] if len(time) else 0:.9g} s, needs {t:.9g} s")
 
 
 def read(path):
@@ -118,20 +164,27 @@ def read(path):
             for i, n in enumerate(names)}
 
 
-def when(t):
-    """Conversion, code and clock cycle of a time."""
-    edges = mt.netlist("ref0")[1]
-    k = sum(e <= t for e in edges) - 1
+def cycle_name(k):
+    """Conversion, code and clock cycle that edge `k` starts."""
     if k < 0:
         return "before first edge"
     c, cycle = divmod(k, mt.CYCLES)
     what = ("sample" if cycle < mt.SAMPLE_CYCLES else
             f"trial {cycle - mt.SAMPLE_CYCLES + 1}" if cycle < mt.SAMPLE_CYCLES + L.N else
             "done" if cycle == mt.CYCLES - 2 else "idle")
-    return f"conv {c} code {mt.conversions()[c]} {what} +{(t - edges[k]) * 1e9:.3f} ns"
+    return f"conv {c} code {mt.conversions()[c]} {what}"
+
+
+def when(t, bench):
+    """Conversion, code, clock cycle and offset of a time on a bench's schedule."""
+    edges = mt.netlist(bench)[1]
+    k = sum(e <= t for e in edges) - 1
+    return cycle_name(k) if k < 0 else f"{cycle_name(k)} +{(t - edges[k]) * 1e9:.3f} ns"
 
 
 def interpolate(time, values, t):
+    if not time[0] <= t <= time[-1]:
+        raise ValueError(f"{t:.9g} s is outside the waveform ({time[0]:.9g} to {time[-1]:.9g} s)")
     low, high = 0, len(time) - 1
     while high - low > 1:
         mid = (low + high) // 2
@@ -170,9 +223,9 @@ def events(w):
     return sorted(out)
 
 
-def errors(w, slow):
+def errors(w, slow, bench):
     """{(conversion, trial, strobe): LSB} against a slow corner's measurements."""
-    edges = mt.netlist("ref0")[1]
+    edges = mt.netlist(bench)[1]
     gain = abs(slow["c1_t0_s"] / mt.vdiff(mt.conversions()[1]))
     out = {}
     for c in range(1, len(mt.conversions())):
@@ -185,7 +238,7 @@ def errors(w, slow):
 
 
 def expected_pulses():
-    """{drive net: rising edges} the settled logic makes over the whole stimulus."""
+    """{drive net: {edge index: rising edges}} the settled logic makes."""
     logic = L.build()
     words, sample, held = [0], [0], 0
     for code in mt.conversions():
@@ -197,18 +250,18 @@ def expected_pulses():
     nets = [f"en_{x}_{n}" for n, _ in L.ELEMENTS for x in ("hi", "lo", "cm", "in")
             if x in ("cm", "in") or n != L.DUMMY[0]]
     values = L.evaluate(logic, sample[0], words[0], trial_q, armed_q)
-    level, count = {n: values[n] for n in nets}, dict.fromkeys(nets, 0)
+    level, count = {n: values[n] for n in nets}, {n: {} for n in nets}
     for k in range(len(words) - 1):
         trial_q, armed_q = L.next_flags(logic, sample[k], words[k], trial_q, armed_q)
         values = L.evaluate(logic, sample[k + 1], words[k + 1], trial_q, armed_q)
         for n in nets:
-            count[n] += values[n] and not level[n]
+            if values[n] and not level[n]:
+                count[n][k] = 1
             level[n] = values[n]
     return count
 
 
-def pulses(wave, vdd, start):
-    """Rising crossings of VDD/2 after `start`."""
+
     high, count = None, 0
     for t, v in zip(*wave):
         now = v > vdd / 2
@@ -218,51 +271,73 @@ def pulses(wave, vdd, start):
     return count
 
 
-def extra_pulses(w, vdd):
-    """{drive net: simulated minus expected rising edges}, nonzero only."""
-    # from just before the first clock edge, past the start-up transient
-    start = mt.netlist("ref0")[1][0] - 1e-9
-    out = {}
-    for net, want in expected_pulses().items():
-        got = pulses((w["time"], w[net]), vdd, start)
-        if got != want:
-            out[net] = got - want
+def rising(wave, vdd, start):
+    """Times of the rising crossings of VDD/2 after `start`."""
+    high, out = None, []
+    for t, v in zip(*wave):
+        now = v > vdd / 2
+        if t >= start and now and high is False:
+            out.append(t)
+        high = now
     return out
 
 
+def extra_pulses(w, vdd, bench):
+    """{drive net: [(clock cycle, simulated minus expected rising edges)]}.
+    Counted per clock cycle, so a missing edge cannot cancel an extra one."""
+    edges = mt.netlist(bench)[1]
+    # from just before the first clock edge, past the start-up transient
+    start = edges[0] - 1e-9
+    out = {}
+    for net, want in expected_pulses().items():
+        got = dict.fromkeys(range(-1, len(edges)), 0)
+        for t in rising((w["time"], w[net]), vdd, start):
+            got[sum(e <= t for e in edges) - 1] += 1
+        wrong = [(cycle_name(k), n - want.get(k, 0)) for k, n in got.items() if n != want.get(k, 0)]
+        if wrong:
+            out[net] = wrong
+    return out
+
+
+def span(duration, first, last):
+    """A flagged interval's length, as far as the samples resolve it."""
+    return "one sample, duration unresolved" if first == last else f"at least {duration * 1e12:.1f} ps"
+
+
 def report(work, slow_path=None):
-    point = json.loads((work / "point.json").read_text())
-    w = read(work / "waves.raw")
+    point, w = load_run(work)
+    bench = point["bench"]
     lines = [f"bench {point['bench']}, {point['corner']}, source overrides {point.get('source') or 'none'}, "
              f"{len(w['time'])} time points"]
     if slow_path:
         with gzip.open(slow_path, "rt") as handle:
             corners = {c["corner_id"]: c for c in json.load(handle)["corners"]}
         slow = {m["name"]: m["value"] for m in corners[point["corner"]]["measurements"]}
-        errs = errors(w, slow)
+        errs = errors(w, slow, bench)
         for k in mt.STROBE:
             c, j, _ = max((x for x in errs if x[2] == k), key=lambda x: abs(errs[x]))
             lines.append(f"worst error at strobe {k}: {errs[c, j, k]:+.3f} LSB, "
                          f"code {mt.conversions()[c]} trial {j + 1}")
         lines.append("code 341 trial 5 at strobe a / b: "
                      f"{errs[3, 4, 'a']:+.3f} / {errs[3, 4, 'b']:+.3f} LSB")
-    extra = extra_pulses(w, float(point["corner"].split("/")[1].rstrip("V")))
+    extra = extra_pulses(w, float(point["corner"].split("/")[1].rstrip("V")), bench)
     lines.append(f"element drives with an unexpected pulse count: {len(extra)}"
-                 + "".join(f"\n    {net}: {n:+d}" for net, n in sorted(extra.items())))
+                 + "".join(f"\n    {net}: " + ", ".join(f"{n:+d} in {c}" for c, n in rows)
+                           for net, rows in sorted(extra.items())))
     found = events(w)
     total = [sum(w[f"cnt_{s}_{n}"][i] > 1.5 for s, n in plates()) for i in range(len(w["time"]))]
     lines.append(f"largest number of plates flagged at once: {max(total)}")
     lines.append(f"{len(found)} intervals of double conduction")
     groups = {}
     for start, duration, s, name, pair, i, j in found:
-        clock = when(start).rsplit(" +", 1)[0]
+        clock = when(start, bench).rsplit(" +", 1)[0]
         groups.setdefault((clock, pair), []).append((start, duration, s, name, i, j))
     for (clock, pair), rows in sorted(groups.items(), key=lambda kv: kv[1][0][0]):
         longest = max(rows, key=lambda r: r[1])
         start, duration, s, name, i, j = longest
         lines.append(f"{clock}, {pair}: {len(rows)} intervals on "
                      f"{len({(r[2], r[3]) for r in rows})} plates; longest {s}_{name} "
-                     f"{duration * 1e12:.0f} ps from {when(start).rsplit(' +', 1)[1]} ns")
+                     f"{span(duration, i, j)} from {when(start, bench).rsplit(' +', 1)[1]}")
         # terminals where the weaker of the two paths is strongest
         a, b = pair.split("+")
         k = max(range(i, j + 1), key=lambda n: min(overdrive(w, s, name, a, n)[0],
@@ -280,9 +355,7 @@ def main(argv):
     if command == "deck":
         deck(work, *argv[2:])
     elif command == "run":
-        with open(work / "log", "w") as log:
-            subprocess.run(["ngspice", "-b", "deck.spice"], cwd=work, stdout=log,
-                           stderr=subprocess.STDOUT, check=True)
+        run(work)
     else:
         print(report(work, argv[2] if len(argv) > 2 else None))
 

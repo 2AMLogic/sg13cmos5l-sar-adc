@@ -133,7 +133,7 @@ def switching(fast):
 VCM_BOOSTER = re.compile(r"^[a-z0-9]+v(t\d\d|b\d+|dum)_")
 
 
-def voltages(fast, vdd):
+def voltages(fast):
     """{quantity: (largest V, device)} over the array switches and boosters."""
     out = {}
 
@@ -146,8 +146,6 @@ def voltages(fast, vdd):
             hi, lo = fast[f"vmax_{s}_{el}"], fast[f"vmin_{s}_{el}"]
             note("plate max", hi, f"{s} {el}")
             note("plate below ground", -lo, f"{s} {el}")
-            # VCM/reference/park devices: gates 0..VDD, bulks 0 or VDD
-            note("logic-driven switch, any terminal pair", max(hi, vdd) - min(lo, 0), f"{s} {el}")
             for q in mt.SS.TERMINALS:
                 suffix = " (terminal)" if q == "vgb" else ""
                 note(f"input switch {q.upper()}{suffix}", fast[f"sw_{q}_{s}_{el}"], f"{s} {el}")
@@ -162,10 +160,6 @@ def voltages(fast, vdd):
                 group = "booster"                       # input and clamp, DR-0004
             note(f"{group} {quantity.upper()}", value, device)
     return out
-
-
-def vdd_of(corner_id):
-    return float(corner_id.split("/")[1].rstrip("V"))
 
 
 def worst(rows, pick=max):
@@ -332,14 +326,15 @@ def render(directory):
     out("## Device voltages (all benches, all points)")
     out("")
     out(f"Limit {VMAX} V: VGS from the process specification; VGD, VDS and VGB assumed equal "
-        "to it. Logic-driven switches and gates are bounded by VDD and the plate excursion.")
+        "to it. The pins of the reference, parking and VCM switches are not in this table: "
+        "their logic gates leave the 0 to VDD range, so `stress.py` measures them.")
     out("")
     out("| Quantity | Largest (V) | Device | At | Over limit |")
     out("|---|---|---|---|---|")
     table = {}
     for name in benches:
         for corner, values in data[name][1].items():
-            for q, (value, device) in voltages(values, vdd_of(corner)).items():
+            for q, (value, device) in voltages(values).items():
                 if value > table.get(q, (-9,))[0]:
                     table[q] = (value, device, f"{name} {corner}")
     for q, (value, device, where) in table.items():
