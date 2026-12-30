@@ -27,8 +27,9 @@ DNL_LIMIT, INL_LIMIT = 0.75, 1.0  # LSB, README draft bounds
 
 def run_case(noise=0.0, offset=0.0, delay=0.0, tau=0.0, seed=1, fault=None):
     weights = model.weights_with_fault(*fault) if fault else model.NOMINAL_WEIGHTS
+    ramp = model.ramp()
     out = {}
-    for name, stimulus in (("tone", model.tone()), ("ramp", model.ramp())):
+    for name, stimulus in (("tone", model.tone()), ("ramp", ramp)):
         comp = model.Comparator(noise, offset, delay, tau, seed)
         results = [model.convert(v, comp, weights) for v in stimulus]
         codes = [c for c, _ in results]
@@ -36,8 +37,8 @@ def run_case(noise=0.0, offset=0.0, delay=0.0, tau=0.0, seed=1, fault=None):
         out[name + "_late"] = sum(bool(late) for _, late in results)
     out.update(model.spectrum_metrics(out["tone_codes"]))
     out.update(model.linearity(out["ramp_codes"]))
-    ideal = [model.ideal_quantizer(v) for v in model.ramp()]
-    shifts = [a - b for v, a, b in zip(model.ramp(), out["ramp_codes"], ideal)
+    ideal = [model.ideal_quantizer(v) for v in ramp]
+    shifts = [a - b for v, a, b in zip(ramp, out["ramp_codes"], ideal)
               if abs(v) < p.VREF / 2]  # away from the clipped ends
     out["shift"] = sum(shifts) / len(shifts)
     out["changed"] = sum(a != b for a, b in zip(out["ramp_codes"], ideal))
@@ -63,14 +64,15 @@ def checks(results):
     ideal = results["ideal"]
     fault = results[CASES[-1][0]]
     noisy = results["noise 0.50 mV rms, seed 1"]
-    repeat = run_case(noise=0.5e-3)
+    comp = model.Comparator(noise=0.5e-3, seed=1)
+    repeat = [model.convert(v, comp)[0] for v in model.ramp()]
     q = model.spectrum_metrics([model.ideal_quantizer(v) for v in model.tone()])
     return [
         ("offset +/-15 mV shifts the mean code by +/-offset/LSB within 0.05 code",
          all(abs(results[f"offset {s}15 mV"]["shift"] - float(s + "15e-3") / p.LSB) <= 0.05
              for s in "+-")),
         ("seeded noise repeats code for code, and another seed differs",
-         repeat["ramp_codes"] == noisy["ramp_codes"]
+         repeat == noisy["ramp_codes"]
          and results["noise 0.50 mV rms, seed 2"]["ramp_codes"] != noisy["ramp_codes"]),
         ("a delay inside the window changes no code; one beyond it flags every conversion",
          results["delay 1.7 ns"]["changed"] == 0 and results["delay 1.7 ns"]["ramp_late"] == 0
