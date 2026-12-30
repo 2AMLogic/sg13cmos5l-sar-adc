@@ -8,8 +8,10 @@ Decision, drive logic and limits:
 **State: settling grid pending.** Each `VCM` switch now has a bootstrapped
 gate. A five-trial probe over all 45 points leaves at most 0.01 LSB at both
 3.125 ns and 3.5 ns ([record](records/20261229-boost-probe-grid/record.md));
-it has ideal sources, no monitors and no slow-run reference. The full benches
-have no results over the grid, so no drive limit is established. See
+it has ideal sources, no monitors and no slow-run reference. `slow` and `ref0`
+at [ten of the points](records/20261229-boost-subset/record.md) show **two
+failures**: a 1.0 LSB miss at 3.125 ns (`ss`, −40 °C, 1.08 V) and two paths
+conducting on one plate at five points. No drive limit is established. See
 [DR-0005](../../spec/decision-records/DR-0005-reference-switches-and-decode.md).
 
 ```bash

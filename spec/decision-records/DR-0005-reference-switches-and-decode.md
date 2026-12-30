@@ -229,7 +229,14 @@ mismatch, so any reference-settling error conflicts with it.
 ## Open
 
 1. **Overlap.** The full `ref0` bench reports two paths conducting on one
-   bottom plate (see above). It has to be located and removed.
+   bottom plate at `ff` 125 C 1.32 V, `ss` 125 C 1.08 and 1.32 V and `ss`
+   -40 C 1.08 and 1.32 V. Which paths, on which plate and for how long is
+   **not known**: the monitor keeps only the largest count. A local run of the
+   first two conversions at `ss` 125 C 1.08 V saw none, and the fleet launched
+   no diagnostic job. Nor is it known whether the unboosted circuit does the
+   same. The first suspect is the boosted `VCM` gate still on while a reference
+   switch turns on, since break-before-make senses the logic drive; that is
+   **not shown**.
 2. **The `ss` -40 C 1.08 V trial 1 miss at 3.125 ns** (1.0 LSB). The five-trial
    probe does not show it, because it holds one input from t = 0 and follows
    no other conversion.
