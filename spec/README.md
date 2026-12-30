@@ -10,6 +10,6 @@ capacitor, the array and the matching requirement.
 `decision-records/DR-0004-input-sampling.md` (proposed) holds the sampling method,
 the input switches and the input and reference drive limits.
 
-`decision-records/DR-0005-reference-switches-and-decode.md` (proposed, not ready
-for ratification: device gate-to-bulk voltages over the assumed limit) holds the reference switches, the decode and
-the clock sequence.
+`decision-records/DR-0005-reference-switches-and-decode.md` holds the reference
+switches, decode and clock sequence. It remains proposed while gate-to-source
+and gate-to-bulk voltages exceed the assumed limits.

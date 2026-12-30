@@ -3,12 +3,18 @@
     python3 sim/cdac-switching/test_locate.py
 """
 
+import gzip
 import json
 import pathlib
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event
+from unittest.mock import patch
 
+import handover
 import locate
+import stress
 
 mt, L = locate.mt, locate.L
 VDD = 1.2
@@ -84,6 +90,87 @@ class FreshOutput(unittest.TestCase):
                 locate.load_run(work)
 
 
+    def test_interrupted_generation_invalidates_old_point(self):
+        write_text = pathlib.Path.write_text
+
+        def interrupt(path, text):
+            if path.name == "point.json":
+                raise OSError("interrupted before publishing the new point")
+            return write_text(path, text)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            work = pathlib.Path(tmp)
+            locate.deck(work, "vcm50", "ff", "-40", "1.32")
+            with patch.object(pathlib.Path, "write_text", interrupt), self.assertRaisesRegex(OSError, "interrupted"):
+                locate.deck(work, "drive", "ss", "27", "1.08")
+            with patch.object(locate.subprocess, "run") as simulator, self.assertRaises(FileNotFoundError):
+                locate.run(work)
+            simulator.assert_not_called()
+
+    def test_new_deck_waits_for_running_simulator(self):
+        started, deck_waiting, release = Event(), Event(), Event()
+        flock = locate.fcntl.flock
+
+        def simulate(*args, cwd, **kwargs):
+            started.set()
+            if not release.wait(5):
+                raise AssertionError("test did not release simulator")
+            (cwd / "waves.raw").write_text("waveform from the first deck")
+
+        def observe_lock(fd, mode):
+            if started.is_set() and mode == locate.fcntl.LOCK_EX:
+                deck_waiting.set()
+            return flock(fd, mode)
+
+        with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(2) as pool:
+            work = pathlib.Path(tmp)
+            locate.deck(work, "vcm50", "ff", "-40", "1.32")
+            original = (work / "deck.spice").read_text()
+            with patch.object(locate.subprocess, "run", side_effect=simulate), \
+                 patch.object(locate.fcntl, "flock", side_effect=observe_lock):
+                run = pool.submit(locate.run, work)
+                try:
+                    self.assertTrue(started.wait(5))
+                    deck = pool.submit(locate.deck, work, "drive", "ss", "27", "1.08")
+                    self.assertTrue(deck_waiting.wait(5))
+                    self.assertEqual((work / "deck.spice").read_text(), original)
+                finally:
+                    release.set()
+                run.result(5)
+                deck.result(5)
+                self.assertFalse((work / "waves.raw").exists())
+                self.assertFalse((work / "run.json").exists())
+
+
+class Overlap(unittest.TestCase):
+    def test_reset_overlap_reports_absolute_time(self):
+        w = {name: [0.0] for name in locate.vectors()}
+        w.update(time=[4e-9], on_in_p_b4=[1.0], on_cm_p_b4=[1.0], cnt_p_b4=[2.0])
+        point = {"bench": "ref0", "corner": "tt/1.200V/27C", "source": {}}
+        with patch.object(locate, "load_run", return_value=(point, w)):
+            report = locate.report(None)
+        self.assertIn("before first edge, in+cm", report)
+        self.assertIn("from 4.000 ns", report)
+
+    def test_done_grade_uses_code_512_and_simultaneous_overdrives(self):
+        edges = mt.netlist("vcm50")[1]
+        done = [edges[c * mt.CYCLES + mt.CYCLES - 2] for c in range(4)]
+        times = [done[1] + 1e-9, done[2] + 1e-9, done[3] + 1e-9, done[3] + 2e-9]
+        w = {name: [0.0] * len(times) for name in locate.vectors()}
+        w.update(time=times, on_in_p_b4=[1., 1., 0., 0.], on_rn_p_b4=[1., 1., 0., 0.],
+                 on_in_p_t06=[0., 0., 1., 1.], on_cm_p_t06=[0., 0., 1., 1.],
+                 bp_p_t06=[0., 0., .207, .207], g_p_t06v=[0., 0., .472, .467],
+                 g_p=[0., 0., .871, 1.107], in_p=[0., 0., .3, .3], vcmn=[0., 0., .5, .5])
+        point = {"bench": "vcm50", "corner": "ff/1.320V/-40C", "source": {}}
+        with patch.object(locate, "load_run", return_value=(point, w)):
+            report = handover.grade(None)
+        self.assertIn("code 512 (conversion 2)", report)
+        self.assertIn("code 341 (conversion 3)", report)
+        self.assertIn("| p_b4 | one sample, duration unresolved", report)
+        self.assertIn("| +0.207 | in 0.664, cm 0.265 |", report)
+        self.assertNotIn("code 1023", report)
+
+
 class FanOut(unittest.TestCase):
     def test_every_unit_gate_meets_the_rule_unless_pinned(self):
         logic = L.build()
@@ -107,10 +194,35 @@ class FanOut(unittest.TestCase):
 
 class Stress(unittest.TestCase):
     def test_every_switch_is_measured_at_its_pins(self):
-        import stress
         devices = stress.devices()
         self.assertEqual(len(devices), 2 * (3 * len(L.ELEMENTS) + 2 * len(L.DRIVEN) + 1))
         self.assertEqual(devices["pkp_p_b4"], ("in_p", "enb_in_b4", "bp_p_b4", "vddr"))
+
+
+    def test_duplicate_and_mislabeled_rows_do_not_fill_grid(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = pathlib.Path(tmp)
+            case = {"corner_id": "tt/1.200V/27C", "status": "pass", "process": "tt",
+                    "temperature_c": 27, "supply_v": {"vdd": 1.2}}
+            mislabeled = dict(case, corner_id="ff/1.320V/-40C")
+            with gzip.open(directory / "drive.report.json.gz", "wt") as stream:
+                json.dump([{"corners": [case] * 23}, {"corners": [case] * 22 + [mislabeled]}], stream)
+            graded = stress.grade(directory)
+        self.assertIn("| drive | 0 / 45 | 0 / 45 |", graded)
+        self.assertIn("drive tt/1.200V/27C: duplicate point (45 rows, all excluded)", graded)
+        self.assertIn("drive ff/1.320V/-40C: unexpected corner", graded)
+        self.assertIn("drive: 44 missing points", graded)
+
+    def test_crossings_from_the_next_conversion_do_not_fill_first_trial(self):
+        windows = list(stress.first_trials("vcm50"))
+        next_start = windows[1][1]
+        off, on = next_start + 0.3e-9, next_start + 0.34e-9
+        values = {"off_n_dum_1": off, "on_n_dum_1": on,
+                  "off_n_dum_2": off, "on_n_dum_2": on}
+        gaps, bad = stress.corner_gaps(values, windows)
+        self.assertIn("n_dum_1", bad)
+        self.assertNotIn("n dum, conv 1", gaps)
+        self.assertAlmostEqual(gaps["n dum, conv 2"], 40e-12, places=18)
 
 
 if __name__ == "__main__":

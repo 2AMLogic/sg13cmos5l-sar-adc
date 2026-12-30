@@ -19,7 +19,10 @@ python3 sim/cdac-switching/test_grade.py         # grader and monitor controls; 
 python3 sim/cdac-switching/test_sizing_probe.py  # probe generator and grader; no PDK
 python3 sim/cdac-switching/test_locate.py        # waveform probe, fan-out, stress pins; no PDK
 python3 sim/cdac-switching/stress.py generate /tmp/st   # switch pin voltages, 45 points
-python3 sim/cdac-switching/handover.py generate /tmp/ho # entries to DONE under vcm50, one point
+python3 sim/cdac-switching/stress.py grade <stress-record-dir>
+PDK_ROOT=... python3 sim/cdac-switching/handover.py generate /tmp/ho # vcm50, one point
+python3 sim/cdac-switching/locate.py run /tmp/ho
+python3 sim/cdac-switching/handover.py grade /tmp/ho
 python3 sim/cdac-switching/sizing_probe.py generate /tmp/pg --variant boost --grid  # 45-point probe
 python3 sim/cdac-switching/subset.py /tmp/sub    # full benches at ten points
 python3 sim/cdac-switching/overlap.py /tmp/ov    # which paths overlap, on which plate, how long
@@ -47,7 +50,7 @@ python3 ../grade.py ../records/<id> --write      # records/<id>/record.md
 | `sizing_probe.py` | sizing and startup request generator, sizing-report grader |
 | `subset.py` | the full benches cut to ten points, one fleet job each |
 | `locate.py` | one-point waveform probe: double conduction by plate and time, extra drive pulses, errors |
-| `stress.py` | terminal voltages at every array switch's pins, and all first-trial handover gaps |
+| `stress.py` | direct terminal voltages for parking, reference and VCM switches, and first-trial handover gaps |
 | `handover.py` | the flagged entries to DONE under `vcm50`, plate by plate |
 | `msb_ron.py` | DC resistance of the MSB group's switches |
 | `overlap.py` | per-path overlap requests (boosted and unboosted) and their grader |

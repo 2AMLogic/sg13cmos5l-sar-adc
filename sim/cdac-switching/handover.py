@@ -1,103 +1,82 @@
 #!/usr/bin/env python3
-"""The two entries to DONE that flag under 50 ohm on VCM, at one point (issue #16).
+"""Probe the flagged DONE entries at vcm50, ff, -40 C, 1.32 V (issue #16).
 
-    python3 handover.py generate <dir>        # vcm50, ff, -40 C, 1.32 V
-    (cd <dir> && klt sim handover.request.json --backend batch \\
-        --wait-for-capacity 600 -o out)
-    python3 handover.py grade <dir>/out/report.json   # or a .json.gz copy
+    python3 handover.py generate <work>       # with PDK_ROOT set
+    python3 locate.py run <work>
+    python3 handover.py grade <work>
 
-A plate is flagged while two of its paths pass the benches' criterion. The
-flagged time is the integral of that flag, so it is as fine as the time steps.
+The spans are lower bounds between saved samples. Each witness reports both
+path overdrives and the plate voltage from the same flagged sample.
 """
 
-import gzip
-import json
+import argparse
 import pathlib
-import sys
+from bisect import bisect_left
 
-import make_testbench as mt
+import locate
 
-L = mt.L
-CONVERSIONS = (1, 3)          # codes 512 and 341
-PLATES = [(s, n) for s in mt.SIDES for n, _ in L.ELEMENTS]
-# (side, element): the plates whose voltage and overdrives are reported
-PROBED = (("p", "b4"), ("p", "t06"))
+mt = locate.mt
+PROBED = {512: ("p", "b4"), 341: ("p", "t06")}
 
 
-def monitors():
-    lines = [f"Bfl_{s}_{n} fl_{s}_{n} 0 V=u(v(cnt_{s}_{n})-1.5)" for s, n in PLATES]
-    for s, n in PROBED:
-        bp, src = f"v(bp_{s}_{n})", f"v(in_{s})"
-        low = f"min({src},{bp})"
-        od_in = (f"max(max(v(g_{s})-{low}, v(en_in_{n})-{low}), "
-                 f"max({src},{bp})-v(enb_in_{n}))")
-        od = {"in": od_in,
-              "cm": f"v(g_{s}_{n}v)-min(v(vcmn),{bp})",
-              "rp": f"max(v(vrefp),{bp})-v(enb_{'hi' if s == 'p' else 'lo'}_{n})",
-              "rn": f"v(en_{'lo' if s == 'p' else 'hi'}_{n})-min(v(vrefn),{bp})"}
-        for path, expr in od.items():
-            lines.append(f"Bod_{path}_{s}_{n} od_{path}_{s}_{n} 0 V={expr}")
-        # plate voltage while flagged, and a value out of range otherwise
-        for tag, rest in (("lo", 9), ("hi", -9)):
-            lines.append(f"Bq{tag}_{s}_{n} q{tag}_{s}_{n} 0 "
-                         f"V=v(fl_{s}_{n}) > 0.5 ? {bp} : {rest}")
-    return lines
+def done_events(w, edges, found, conversion):
+    """Clip the waveform events to the selected conversion's DONE clock."""
+    done = conversion * mt.CYCLES + mt.CYCLES - 2
+    start = bisect_left(w["time"], edges[done])
+    stop = bisect_left(w["time"], edges[done + 1])
+    for _, _, side, plate, pair, first, last in found:
+        first, last = max(first, start), min(last, stop - 1)
+        if first <= last:
+            yield side, plate, pair, first, last
 
 
-def window(c):
-    edges = mt.netlist("vcm50")[1]
-    start = edges[c * mt.CYCLES + mt.CYCLES - 2]
-    return f"FROM={start:.9g} TO={start + mt.TCLK:.9g}"
+def grade(work):
+    point, w = locate.load_run(work)
+    if point["bench"] != "vcm50":
+        raise ValueError(f"expected the vcm50 bench, got {point['bench']}")
+    edges = mt.netlist(point["bench"])[1]
+    found = locate.events(w)
+    text = [(f"Point: {point['bench']}, {point['corner']}, "
+             f"source overrides {point['source'] or 'none'}.")]
+    for conversion, code in enumerate(mt.conversions()[1:], 1):
+        if code not in PROBED:
+            continue
+        events = list(done_events(w, edges, found, conversion))
+        plates = {(side, plate) for side, plate, _, _, _ in events}
+        text += ["", f"## Entry to DONE after code {code} (conversion {conversion})", "",
+                 f"{len(plates)} unique plates flagged.", "",
+                 "| Path pair | Plates flagged |", "|---|---|"]
+        for pair in sorted({row[2] for row in events}):
+            names = sorted({f"{s}_{p}" for s, p, paths, _, _ in events if paths == pair})
+            text.append(f"| {pair} | {len(names)} ({', '.join(names)}) |")
 
-
-def measurements():
-    meas = []
-    for c in CONVERSIONS:
-        wanted = [(f"time_{s}_{n}", "INTEG", f"fl_{s}_{n}") for s, n in PLATES]
-        for s, n in PROBED:
-            wanted += [(f"qlo_{s}_{n}", "MIN", f"qlo_{s}_{n}"), (f"qhi_{s}_{n}", "MAX", f"qhi_{s}_{n}")]
-            wanted += [(f"od{p}_{s}_{n}", "MAX", f"od_{p}_{s}_{n}") for p in ("in", "cm", "rp", "rn")]
-        for name, kind, vec in wanted:
-            meas.append({"name": f"c{c}_{name}",
-                         "spice": f".meas tran c{c}_{name} {kind} v({vec}) {window(c)}"})
-    return meas
-
-
-def generate(directory):
-    directory.mkdir(parents=True, exist_ok=True)
-    (directory / "core.spice").write_text(mt.core())
-    text, _, end = mt.netlist("vcm50")
-    (directory / "handover.spice").write_text(text + "\n".join(monitors()) + "\n")
-    request = mt.corner_request("handover.spice", {"ff": mt.SS.MOS["ff"]}, [-40], [1.32],
-                                end, measurements())
-    (directory / "handover.request.json").write_text(json.dumps(request, indent=1) + "\n")
-
-
-def grade(path):
-    with (gzip.open if path.suffix == ".gz" else open)(path, "rt") as handle:
-        report = json.load(handle)
-    corner, = report["corners"]
-    v = {m["name"]: m["value"] for m in corner["measurements"]}
-    text = [f"Point: vcm50, {corner['corner_id']}, status {corner['status']}, job "
-            f"{corner.get('job_id') or (report['environment'].get('remote') or {}).get('job_id')}."]
-    for c in CONVERSIONS:
-        times = {(s, n): v[f"c{c}_time_{s}_{n}"] for s, n in PLATES}
-        flagged = {k: t for k, t in times.items() if t > 0}
-        text += ["", f"## Entry to DONE after code {mt.conversions()[c]}", "",
-                 f"{len(flagged)} plates flagged: "
-                 + ", ".join(f"{s}_{n} {t * 1e12:.1f} ps" for (s, n), t in flagged.items()) + ".", "",
-                 "| Plate | Plate voltage while flagged (V) | Peak overdrive in the DONE clock: "
-                 "in / cm / rp / rn (V) |", "|---|---|---|"]
-        for s, n in PROBED:
-            lo, hi = v[f"c{c}_qlo_{s}_{n}"], v[f"c{c}_qhi_{s}_{n}"]
-            span = f"{lo:+.3f} to {hi:+.3f}" if (s, n) in flagged else "not flagged"
-            peaks = " / ".join(f"{v[f'c{c}_od{p}_{s}_{n}']:.3f}" for p in ("in", "cm", "rp", "rn"))
-            text.append(f"| {s}_{n} | {span} | {peaks} |")
+        side, plate = PROBED[code]
+        witnesses = [(pair, first, last) for s, p, pair, first, last in events
+                     if (s, p) == (side, plate)]
+        if not witnesses:
+            text += ["", f"No flagged samples on {side}_{plate}."]
+            continue
+        text += ["", "| Plate | Flagged span | Witness time (ns) | Plate (V) | Path overdrives (V) |",
+                 "|---|---|---|---|---|"]
+        for pair, first, last in witnesses:
+            i, readings = locate.peak_overlap(w, side, plate, pair, first, last)
+            overdrives = ", ".join(f"{path} {data[0]:.3f}" for path, data in readings)
+            span = locate.span(w["time"][last] - w["time"][first], first, last)
+            text.append(f"| {side}_{plate} | {span} | {w['time'][i] * 1e9:.5f} | "
+                        f"{w[f'bp_{side}_{plate}'][i]:+.3f} | {overdrives} |")
     return "\n".join(text) + "\n"
 
 
-if __name__ == "__main__":
-    if sys.argv[1] == "generate":
-        generate(pathlib.Path(sys.argv[2]).resolve())
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", choices=("generate", "grade"))
+    parser.add_argument("work", type=pathlib.Path)
+    args = parser.parse_args()
+    if args.command == "generate":
+        locate.deck(args.work, "vcm50", "ff", "-40", "1.32")
     else:
-        print(grade(pathlib.Path(sys.argv[2]).resolve()), end="")
+        print(grade(args.work), end="")
+
+
+if __name__ == "__main__":
+    main()

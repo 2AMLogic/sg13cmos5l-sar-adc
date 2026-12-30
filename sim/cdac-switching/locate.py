@@ -16,6 +16,7 @@ given a `slow` report, the settling error of every trial at this point.
 """
 
 import array
+import fcntl
 import gzip
 import hashlib
 import itertools
@@ -24,6 +25,7 @@ import os
 import pathlib
 import subprocess
 import sys
+from contextlib import contextmanager
 
 import make_testbench as mt
 
@@ -94,13 +96,26 @@ def deck(work, bench, mos, temp, vdd, *source):
     head += [f"pre_osdi {pdk}/osdi/{m}.osdi" for m in mt.SS.OSDI] + [".endc"]
     control = [".control", "set num_threads=1", "save " + " ".join(f"v({n})" for n in vectors()),
                f"tran 200p {end:.9g} 0 200p", "write waves.raw", ".endc", ".end"]
+    point = json.dumps({"bench": bench, "corner": f"{mos}/{float(vdd):.3f}V/{int(temp)}C",
+                        "source": given, "end": end}) + "\n"
     work.mkdir(parents=True, exist_ok=True)
-    discard(work)
-    (work / "core.spice").write_text(mt.core())
-    (work / "deck.spice").write_text("\n".join([title, *head, rest, *control]) + "\n")
-    (work / "point.json").write_text(json.dumps(
-        {"bench": bench, "corner": f"{mos}/{float(vdd):.3f}V/{int(temp)}C",
-         "source": given, "end": end}) + "\n")
+    with locked(work):
+        discard(work)
+        (work / "point.json").unlink(missing_ok=True)
+        (work / "core.spice").write_text(mt.core())
+        (work / "deck.spice").write_text("\n".join([title, *head, rest, *control]) + "\n")
+        (work / "point.json").write_text(point)
+
+
+@contextmanager
+def locked(work, mode=fcntl.LOCK_EX):
+    """Serialize deck changes and simulations, with shared access for readers."""
+    fd = os.open(work, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        fcntl.flock(fd, mode)
+        yield fd
+    finally:
+        os.close(fd)
 
 
 def discard(work):
@@ -116,24 +131,28 @@ def stamp(work):
 
 
 def run(work):
-    discard(work)
-    with open(work / "log", "w") as log:
-        subprocess.run(["ngspice", "-b", "deck.spice"], cwd=work, stdout=log,
-                       stderr=subprocess.STDOUT, check=True)
-    (work / "run.json").write_text(json.dumps(stamp(work)) + "\n")
+    with locked(work) as lock_fd:
+        # The point file is written last, after both netlists.
+        json.loads((work / "point.json").read_text())
+        discard(work)
+        with open(work / "log", "w") as log:
+            # Keep the lock alive if this process exits while ngspice is still writing.
+            subprocess.run(["ngspice", "-b", "deck.spice"], cwd=work, stdout=log,
+                           stderr=subprocess.STDOUT, check=True, pass_fds=(lock_fd,))
+        (work / "run.json").write_text(json.dumps(stamp(work)) + "\n")
 
 
 def load_run(work):
     """(point, waveforms) of a finished, complete run of this work directory."""
     try:
-        done = json.loads((work / "run.json").read_text())
-        current = stamp(work)
+        with locked(work, fcntl.LOCK_SH):
+            done = json.loads((work / "run.json").read_text())
+            if done != stamp(work):
+                raise SystemExit(f"waveform in {work} does not belong to its deck; run it again")
+            point = json.loads((work / "point.json").read_text())
+            w = read(work / "waves.raw")
     except FileNotFoundError as error:
         raise SystemExit(f"no finished run in {work}: {error.filename} is missing")
-    if done != current:
-        raise SystemExit(f"waveform in {work} does not belong to its deck; run it again")
-    point = json.loads((work / "point.json").read_text())
-    w = read(work / "waves.raw")
     covered(w["time"], point["end"])
     return point, w
 
@@ -261,16 +280,6 @@ def expected_pulses():
     return count
 
 
-
-    high, count = None, 0
-    for t, v in zip(*wave):
-        now = v > vdd / 2
-        if t >= start and now and high is False:
-            count += 1
-        high = now
-    return count
-
-
 def rising(wave, vdd, start):
     """Times of the rising crossings of VDD/2 after `start`."""
     high, out = None, []
@@ -304,11 +313,19 @@ def span(duration, first, last):
     return "one sample, duration unresolved" if first == last else f"at least {duration * 1e12:.1f} ps"
 
 
+def peak_overlap(w, side, plate, pair, first, last):
+    """Sample with the highest weaker-path overdrive and both readings there."""
+    a, b = pair.split("+")
+    index = max(range(first, last + 1), key=lambda i: min(
+        overdrive(w, side, plate, a, i)[0], overdrive(w, side, plate, b, i)[0]))
+    return index, [(path, overdrive(w, side, plate, path, index)) for path in (a, b)]
+
+
 def report(work, slow_path=None):
     point, w = load_run(work)
     bench = point["bench"]
-    lines = [f"bench {point['bench']}, {point['corner']}, source overrides {point.get('source') or 'none'}, "
-             f"{len(w['time'])} time points"]
+    lines = [(f"bench {point['bench']}, {point['corner']}, source overrides {point.get('source') or 'none'}, "
+              f"{len(w['time'])} time points")]
     if slow_path:
         with gzip.open(slow_path, "rt") as handle:
             corners = {c["corner_id"]: c for c in json.load(handle)["corners"]}
@@ -333,19 +350,15 @@ def report(work, slow_path=None):
         clock = when(start, bench).rsplit(" +", 1)[0]
         groups.setdefault((clock, pair), []).append((start, duration, s, name, i, j))
     for (clock, pair), rows in sorted(groups.items(), key=lambda kv: kv[1][0][0]):
-        longest = max(rows, key=lambda r: r[1])
-        start, duration, s, name, i, j = longest
+        start, duration, s, name, i, j = max(rows, key=lambda r: r[1])
+        _, _, offset = when(start, bench).partition(" +")
+        timing = offset or f"{start * 1e9:.3f} ns"
         lines.append(f"{clock}, {pair}: {len(rows)} intervals on "
                      f"{len({(r[2], r[3]) for r in rows})} plates; longest {s}_{name} "
-                     f"{span(duration, i, j)} from {when(start, bench).rsplit(' +', 1)[1]}")
-        # terminals where the weaker of the two paths is strongest
-        a, b = pair.split("+")
-        k = max(range(i, j + 1), key=lambda n: min(overdrive(w, s, name, a, n)[0],
-                                                   overdrive(w, s, name, b, n)[0]))
-        parts = []
-        for path in (a, b):
-            value, gate, g, other, o = overdrive(w, s, name, path, k)
-            parts.append(f"{path} {gate}={g:.3f} {other}={o:.3f} overdrive {value:.3f}")
+                     f"{span(duration, i, j)} from {timing}")
+        k, readings = peak_overlap(w, s, name, pair, i, j)
+        parts = [f"{path} {gate}={g:.3f} {other}={o:.3f} overdrive {value:.3f}"
+                 for path, (value, gate, g, other, o) in readings]
         lines.append(f"    at peak: plate={w[f'bp_{s}_{name}'][k]:.3f} V; " + "; ".join(parts))
     return "\n".join(lines)
 

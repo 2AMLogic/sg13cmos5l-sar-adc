@@ -104,7 +104,7 @@ The shared allocation for CDAC mismatch and reference settling is 0.25 mV rms (0
 
 ## Non-overlap, parked state, trial gate and clock sequence
 
-A path counts as conducting while its gate overdrive to either terminal exceeds 0.25 V (assumed threshold). `overlap` = largest number of bottom plates with two paths conducting at once, over the whole transient. `parked` = plates that are not on the input alone at reset, mid sample window, DONE or IDLE (must be 0). `trial` = the gate made exactly the expected number of crossings at 20 % and 50 % of VDD. `lag` = input switch off minus clamp off, each off when the overdrive to both channel terminals is below that threshold; `limiting plate` = the last input device to release on each side, at its largest lag. `gap` = VCM switch on minus input path off, at the first trial edge.
+A path counts as conducting while its gate overdrive to either terminal exceeds 0.25 V (assumed threshold). `overlap` = largest number of bottom plates with two paths conducting at once, over the whole transient. `parked` = plates that are not on the input alone at reset, mid sample window, DONE or IDLE (must be 0). `trial` = the gate made exactly the expected number of crossings at 20 % and 50 % of VDD. `lag` = input switch off minus clamp off, each off when the overdrive to both channel terminals is below that threshold; `limiting plate` = the last input device to release on each side, at its largest lag. `gap` = VCM switch on minus input path off, measured on `t01`, `t15` and `b1` on both sides at the first trial edge of conversion 1. See the [all-plate measurements](../20261230-pin-stress/graded.md#input-path-off-to-vcm-switch-on-first-trial-edge).
 
 | Bench | overlap (max) | parked violations (max) | trial gate glitch-free | lag min (ps) | lag max (ps) | limiting plate P / N | gap min (ps) |
 |---|---|---|---|---|---|---|---|
@@ -125,13 +125,13 @@ ref0: smallest lag 165 ps at ff/1.320V/-40C, largest 547 ps at ss/1.080V/125C (D
 
 ## Device voltages (all benches, all points)
 
-Limit 1.65 V: VGS from the process specification; VGD, VDS and VGB assumed equal to it. Logic-driven switches and gates are bounded by VDD and the plate excursion.
+Limit 1.65 V: VGS from the process specification; VGD, VDS and VGB are assumed equal to it.
 
 | Quantity | Largest (V) | Device | At | Over limit |
 |---|---|---|---|---|
 | plate max | 1.174 | p t15 | ref400 ff/1.320V/125C | n/a |
 | plate below ground | 0.288 | p b4 | vcm50 ff/1.320V/-40C | n/a |
-| logic-driven switch, any terminal pair | 1.608 | p b4 | vcm50 ff/1.320V/-40C | no |
+| logic-driven switch, any terminal pair | ~~1.608~~ | p b4 | vcm50 ff/1.320V/-40C | [Superseded by direct pin measurements](../20261230-pin-stress/record.md) |
 | input switch VGS | 1.229 | n b8 | vcm50 ff/1.320V/125C | no |
 | input switch VGD | 1.217 | n t01 | vcm50 ff/1.320V/125C | no |
 | input switch VDS | 0.865 | p dum | vcm50 fs/1.320V/-40C | no |
