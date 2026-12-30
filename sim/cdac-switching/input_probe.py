@@ -53,19 +53,50 @@ def generate(directory):
         (directory / f"{name}.request.json").write_text(json.dumps(req, indent=2) + "\n")
 
 
+def recovered_corners(reports, identity, names, expected):
+    """Use a native retry only for a failed attempt at that exact PVT and deck."""
+    primary, *retries = reports
+    for report in reports:
+        if report["environment"].get("netlist_sha256") != identity:
+            raise ValueError("report does not identify the generated sampling deck")
+    rows = list(primary["corners"])
+    notes = []
+    for retry in retries:
+        replaced = set()
+        for row in retry["corners"]:
+            corner = row["corner_id"]
+            matches = [i for i, prior in enumerate(rows) if prior["corner_id"] == corner]
+            if len(matches) != 1 or corner in replaced or expected.get(corner) != grade.pvt(row):
+                raise ValueError(f"unexpected or duplicate sampling retry at {corner}")
+            index = matches[0]
+            prior = rows[index]
+            _, fault = grade.corner_values(prior, names)
+            if not fault or grade.pvt(prior) != grade.pvt(row):
+                raise ValueError(f"retry must match a failed sampling attempt at {corner}")
+            diagnostics = ", ".join(d["code"] for d in prior.get("diagnostics", []))
+            notes.append(f"{corner} originally {prior['status']} ({diagnostics or fault}), "
+                         f"retry {row['status']}.")
+            rows[index] = row
+            replaced.add(corner)
+    return rows, notes
+
+
 def results(directory):
     print("# Isolated-well input sampling regression\n")
     for name in ("tone", "step"):
         with gzip.open(directory / f"{name}.report.json.gz", "rt") as handle:
-            report = json.load(handle)
+            reports = [json.load(handle)]
+        retry_path = directory / f"{name}.retries.json.gz"
+        if retry_path.exists():
+            with gzip.open(retry_path, "rt") as handle:
+                reports.extend(json.load(handle))
         text, req = deck(name)
         identity = hashlib.sha256(text.encode()).hexdigest()
-        if report["environment"].get("netlist_sha256") != identity:
-            raise ValueError(f"{name}: report does not identify the generated sampling deck")
         names = {m["name"] for m in req["measurements"]}
-        grid = req["corners"]
+        expected = grade.expected_points(req["corners"])
+        rows, notes = recovered_corners(reports, identity, names, expected)
         bad, good = [], []
-        for where, row in grade.distinct_corners(report["corners"], grade.expected_points(grid), name, bad):
+        for where, row in grade.distinct_corners(rows, expected, name, bad):
             values, fault = grade.corner_values(row, names)
             if fault:
                 bad.append(f"{where}: {fault}")
@@ -83,8 +114,8 @@ def results(directory):
                 else:
                     good.append((where, max(errors) * 1e3))
         print(f"## {name}\n")
-        print(f"Deck SHA-256 `{identity}`. Complete points {len(good)}/{len(grade.expected_points(grid))}.\n")
-        for why in bad:
+        print(f"Deck SHA-256 `{identity}`. Complete points {len(good)}/{len(expected)}.\n")
+        for why in notes + bad:
             print(f"- {why}")
         passing = []
         if good and name == "tone":

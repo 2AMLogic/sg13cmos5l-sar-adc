@@ -83,5 +83,26 @@ class Pins(unittest.TestCase):
             self.assertIn(anchor, tone)
 
 
+class SamplingRetries(unittest.TestCase):
+    def test_only_failed_points_on_the_same_deck_and_pvt_can_be_replaced(self):
+        point = "ff/1.320V/-40C"
+        expected = {point: ("ff", 1.32, -40)}
+        row = dict(corner_id=point, process="ff", temperature_c=-40, supply_v={"vdd": 1.32})
+        failed = dict(row, status="error", measurements=[])
+        passed = dict(row, status="pass", measurements=[{"name": "x", "value": 0.3}])
+        def report(corner, deck="a"):
+            return {"environment": {"netlist_sha256": deck}, "corners": [corner]}
+        def apply(*reports):
+            return input_probe.recovered_corners(reports, "a", {"x"}, expected)
+        rows, notes = apply(report(failed), report(passed))
+        self.assertEqual(rows, [passed])
+        self.assertIn("originally error", notes[0])
+        for attempts in ((report(passed), report(passed)), (report(failed), report(passed, "b")),
+                         (report(failed), report(dict(passed, process="tt"))),
+                         (report(failed), report(passed), report(passed))):
+            with self.assertRaises(ValueError):
+                apply(*attempts)
+
+
 if __name__ == "__main__":
     unittest.main()
