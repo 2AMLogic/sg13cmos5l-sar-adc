@@ -103,6 +103,8 @@ rtl/           Verilog sources
 sim/           analog testbenches + PVT corner results
 spec/          ratified spec + decision records
 verification/  cocotb testbenches
+WORK_PLAN.md   snapshot of the current backlog
+WORK_LOG.md    merged pull requests and closed issues
 ```
 
 ## License
