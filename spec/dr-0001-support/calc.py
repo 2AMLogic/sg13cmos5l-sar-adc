@@ -124,6 +124,14 @@ def main():
                 f"left for logic {(half - 2.0e-9) * 1e9:+.3f} ns (with 1.7 ns: {(half - 1.7e-9) * 1e9:+.3f} ns)"
             )
 
+    print("\n== Input common-mode window about VMID: (VREF - differential peak)/2")
+    for v in (VDD_LO, VDD, VDD_HI):
+        peak = v * 10 ** (DBFS / 20)
+        print(
+            f"VREF {v:.2f} V: {DBFS:.0f} dBFS peak {peak:.3f} V, window +/-{(v - peak) / 2 * 1e3:.2f} mV; "
+            f"peak left with 100 mV of offset {v - 0.2:.3f} V"
+        )
+
     print(f"\n== Offset {target_offset_mv} mV")
     for v in (VDD_LO, VDD):
         head = (1 - 10 ** (DBFS / 20)) * v

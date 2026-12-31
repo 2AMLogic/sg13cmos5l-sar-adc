@@ -19,16 +19,35 @@ unmerged when read) uses a MIM capacitor. SG13CMOS5L has no MIM capacitor.
 
 ## Decision
 
-Ratify the supply range, resolution and differential input range, reference
-and common-mode pin levels, and input drive levels when PR #9 merges. Source
-impedances and input capacitance still need bounds from #3 and #5. Partial
-ratification lets those studies proceed with fixed interface levels while the
-performance targets await verification.
+Ratify the supply range, the resolution and full scale, the reference and
+common-mode pin ordering and `VCM` bounds, and the input drive levels when PR #9
+merges. The reference span (`VREF` ≤ `VDD`, `VREF = VDD` nominal) stays proposed
+(see below). Source impedances and input capacitance still need bounds from #3
+and #5. Partial ratification lets those studies proceed with fixed interface
+rules while the span and performance targets await verification.
 
 The [EE review](https://github.com/2AMLogic/sg13cmos5l-sar-adc/pull/9#issuecomment-8245845242)
 and [market review](https://github.com/2AMLogic/sg13cmos5l-sar-adc/pull/9#issuecomment-8245916732)
 covered proposal head `08a99755ff66d919fd090b178d5b4a52276dbab2`. The ratifying
 head requires both reviews again, followed by operator ratification.
+
+The [EE review](https://github.com/2AMLogic/sg13cmos5l-sar-adc/pull/9#issuecomment-8246787029)
+of head `a508f0c5acdabf7e0b7a6874e48c0da8a4515015` requested three changes:
+
+- **Span.** That head ratified `VREF` up to `VDD`. DR-0004's
+  [sampling-switch record](../../sim/sampling-switch/records/20261229-062018-8da2249/record.md)
+  covers inputs to 1.0 V, and its input-at-`VDD` case gives 1.67 V `VDS` on a
+  booster cascode at `VDD` = 1.32 V, over the assumed 1.65 V screen. The process
+  specification's 1.65 V `VGS` limit concerns a different terminal pair and does
+  not clear it. DR-0005's sweep holds `VREF` at 1.0 V. The span is now proposed,
+  owned by #5.
+- **Swing against common mode.** The `VCM` tolerance and the input offset from
+  `VCM` could stack to 100 mV, leaving 0.880 V of differential peak at
+  `VREF` = 1.08 V, under the 0.963 V grading tone. Full scale is now stated at
+  `VMID`, and the spec gives the window for the tone.
+- **`VCM` rail bound.** With a narrow span, `VMID` ± 50 mV could leave the
+  references (`VREFP` = 20 mV gives −40 mV). `VCM` is now also held within
+  [`VREFN`, `VREFP`], as the sibling draft does.
 
 ## Evidence
 
@@ -126,14 +145,14 @@ mismatch spread and that every section maps to the same nominal models.
 | Draft row | Outcome | Reason |
 |---|---|---|
 | Supply | kept | Scope choice; the `sg13_lv` devices are the 1.2 V core devices. The [process specification](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/266cbed6138836b16a0e19f3728d1f515007870a/ihp-sg13cmos5l/libs.doc/doc/SG13CMOS5L_os_process_spec.pdf) limit of `VGS` ≤ 1.65 V at 125 °C (as quoted in #5) is above 1.32 V. |
-| Resolution and input | kept | Scope choice. |
+| Resolution and input | changed | Scope choice. Full scale is stated at input common mode `VMID`; the span limit is proposed (see Decision). |
 | Sampling rate | kept; stretch changed | ≥ 10 MS/s is a design target (published 10 bit SARs run faster, above). Settling with a MoM array is not derived (#4, #5). The stretch is now stated at `tt`, 27 °C, 1.2 V, as the sibling draft does. An unqualified 25 MS/s had no basis. It also does not fit a 2.0 ns decision (below). |
 | ENOB near Nyquist | kept | The ADC10040's 57.8 dB minimum is 1.8 dB above the target and applies at a 3.0 V analog supply. The Liu study reports 57.0 dB, with its own test conditions. |
 | SFDR | kept | A 66 dB ideal-clock SFDR corresponds to a 0.341 mV rms spur at the graded amplitude and counts both HD2 and HD3. The ADC10040 lists its −66.7 dBc near-Nyquist HD3 limit separately from SFDR. |
 | DNL / INL, no mismatch | kept | The 0.75/1.0 LSB bounds screen systematic error. The TI datasheet limits include unit-to-unit variation, which the separate 3σ row must cover. |
 | DNL / INL, 3σ mismatch | kept OPEN | No mismatch data (#3). |
 | Unit capacitor and array | kept OPEN | The MIM sizing does not apply (#3). |
-| Reference and common-mode pins | changed | Levels now stated (sibling draft's conditions). The `VCM` tolerance is about the reference midpoint `(VREFP + VREFN)/2`; performance is qualified with `VREFN` = 0 V. Impedance stays OPEN: it depends on the array. |
+| Reference and common-mode pins | changed | Levels now stated (sibling draft's conditions). The `VCM` tolerance is about the reference midpoint `(VREFP + VREFN)/2` and stays within the references; the span is proposed; performance is qualified with `VREFN` = 0 V. Impedance stays OPEN: it depends on the array. |
 | Comparator requirement | changed | See below. |
 | Clock | changed | Jitter, duty and edge added; ratio stays OPEN (#4). Jitter 10 ps is the value the error budget uses; duty and edge values are assumed, from the sibling draft. |
 | Active power | kept | 234 fJ/conversion-step at ENOB 9.0, far above Liu's part, so it is loose on purpose. The array's switching energy is unknown until #3. |

@@ -111,6 +111,13 @@ class TargetSpec(unittest.TestCase):
         self.assertEqual(self.table(self.root / "README.md", self.target_header),
                          self.table(self.spec, self.target_header))
 
+    def test_tone_common_mode_window_matches_the_swing(self):
+        # Pins inside the references: |diff| <= VREF - 2*|common mode - VMID|.
+        windows = [math.floor((v - v * 10 ** (p.TONE_DBFS / 20)) / 2 * 1e4) / 10
+                   for v in (1.08, 1.20, 1.32)]  # rounded down, in mV
+        quoted = " / ".join(f"{w:.1f}" for w in windows)
+        self.assertIn(f"{quoted} mV", self.spec.read_text())
+
     def test_each_target_has_one_set_of_test_conditions(self):
         targets = self.table(self.spec, self.target_header)[2:]
         conditions = self.table(self.spec, self.conditions_header)[2:]

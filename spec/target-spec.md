@@ -33,7 +33,7 @@ review history for issue #1.
 | Parameter | Target | Stretch | Status |
 |---|---|---|---|
 | Supply | 1.2 V ± 10 % (`sg13_lv` devices), −40 °C to 125 °C | — | RATIFIED (scope) |
-| Resolution and input | 10 bit, fully differential, ±`VREF` with `VREF` ≤ `VDD` | — | RATIFIED (scope) |
+| Resolution and input | 10 bit, fully differential, ±`VREF` full scale at input common mode `VMID`. Span: `VREF` ≤ `VDD` | — | RATIFIED (scope): resolution and full scale. proposed (design target): span, with the reference row (#5) |
 | Sampling rate | ≥ 10 MS/s at every PVT point | ≥ 25 MS/s at `tt`, 27 °C, 1.2 V | proposed (design target) |
 | ENOB near Nyquist | ≥ 9.0 bit (SNDR ≥ 56.0 dB), post-layout | ≥ 9.4 bit | proposed (design target) |
 | SFDR | ≥ 66 dB | ≥ 72 dB | proposed (design target) |
@@ -43,8 +43,8 @@ review history for issue #1.
 | Gain error, 3σ mismatch | OPEN | — | OPEN (#3) |
 | Gain error, systematic | OPEN; measured and reported at every PVT point | — | OPEN (#5) |
 | Unit capacitor and array | OPEN. No MIM sizing carries over | — | OPEN (#3) |
-| Reference and common-mode pins | External. `VREF = VDD` nominal, 0 ≤ `VREFN` < `VREFP` ≤ `VDD`, `VCM` = `(VREFP + VREFN)/2` ± 50 mV. Source impedance OPEN | — | RATIFIED (scope). Impedance OPEN (#3, #5) |
-| Input drive | External differential source; common mode `VCM` ± 50 mV, each pin within [`VREFN`, `VREFP`]. Source impedance and input capacitance OPEN | — | RATIFIED (scope). Impedance and capacitance OPEN (#3, #5) |
+| Reference and common-mode pins | External. 0 ≤ `VREFN` < `VREFP`; `VCM` = `VMID` ± 50 mV and within [`VREFN`, `VREFP`]. Span: `VREFP` ≤ `VDD`, `VREF = VDD` nominal. Source impedance OPEN | — | RATIFIED (scope): pins, ordering and `VCM` bounds. proposed (design target): span (#5). Impedance OPEN (#3, #5) |
+| Input drive | External differential source; common mode `VCM` ± 50 mV, each pin within [`VREFN`, `VREFP`], so a differential peak `V_pk` also needs \|common mode − `VMID`\| ≤ (`VREF` − `V_pk`)/2. Source impedance and input capacitance OPEN | — | RATIFIED (scope). Impedance and capacitance OPEN (#3, #5) |
 | Comparator requirement | Noise ≤ 0.50 mV rms referred to the converter input; decision ≤ 2.0 ns at 0.1 mV overdrive, and decision plus clock and output routing ≤ 2.29 ns | noise ≤ 0.30 mV rms | proposed (design target) |
 | Clock | External, synchronous; duty 45–55 %, edges ≤ 2 ns, aperture jitter ≤ 10 ps rms. Ratio to the sampling rate OPEN | jitter ≤ 5 ps rms | proposed (design target); ratio OPEN (#4) |
 | Active power (`tt`, 10 MS/s, 1.2 V) | ≤ 1.2 mW | ≤ 0.6 mW | proposed (design target) |
@@ -83,6 +83,24 @@ grounded `VREFN`. Each digital output pin is loaded with 20 fF (assumed).
 `VREFP`, `VREFN`, `VCM`, `VINP` and `VINN` are driven through a source impedance
 that the bench states. Until #3 and #5 fix the allowed impedance, a
 run is characterization and cannot pass a row.
+
+**Input swing and common mode.** With both pins inside the references, the
+largest differential magnitude is `VREF − 2·|input common mode − VMID|`, where
+the input common mode is `(VINP + VINN)/2`. The `VCM` pin tolerance and the
+input's offset from `VCM` do not add freely: ±`VREF` needs the input common mode
+at `VMID`. For the −1 dBFS dynamic tone the input common mode may differ from
+`VMID` by at most 58.7 / 65.2 / 71.7 mV at `VREF` = 1.08 / 1.20 / 1.32 V.
+Dynamic, rate and power runs stay inside that window. Linearity, offset and gain
+runs, which approach full scale, hold the input common mode at `VMID`.
+
+**Reference span.** The span is not ratified. DR-0004's sampling-switch
+[record](../sim/sampling-switch/records/20261229-062018-8da2249/record.md)
+simulates inputs of 0 to 1.0 V. With the input at `VDD` = 1.32 V (`ss`,
+−40 °C) one booster cascode reaches 1.67 V `VDS`, over the assumed 1.65 V
+screen, and DR-0005's sweep holds `VREF` at 1.0 V. A span above 1.0 V is
+unqualified until #5 reconciles this, either in the design or with a justified
+terminal limit and a sweep at the claimed span. The performance rows keep
+`VREF = VDD` as their proposed test condition and cannot pass before then.
 
 **Resistors** use `res_typ`; a design that depends on one also runs `res_bcs`
 and `res_wcs`.
