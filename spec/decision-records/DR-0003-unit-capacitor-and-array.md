@@ -189,8 +189,9 @@ total capacitor area than the segmented array, not less.
 - **The comparator's source capacitance is 10.15 pF**, above the 1 to 8 pF range
   first written in `spec/comparator-requirement.md` (#6). The array's attenuation, 1/0.852 =
   1.17 from input to top plate, also exceeds the "up to 1.1" first assumed
-  there. With 100 fF of comparator input the referral is 1.186, and the
-  requirement's pin bounds and source sizes now use it.
+  there. With 100 fF of comparator input the referral is 1.1855 for the
+  array alone and 1.3991 with the 12 pF source used to model wiring.
+  The comparator requirement gives separate pin limits for each load.
 - **Settling:** the ideal-switch estimate for the MSB path is about 580 ohm
   for 3 ns. DR-0005 measures the loaded, shared reference with the decode.
 - A smaller unit lowers both, and tightens nothing in sigma terms, but raises

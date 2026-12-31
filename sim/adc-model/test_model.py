@@ -68,6 +68,17 @@ class Graders(unittest.TestCase):
         self.assertTrue(math.isnan(model.spectrum_metrics(stuck)["sndr"]))
         self.assertTrue(math.isnan(model.linearity(stuck)["inl"]))
 
+    def test_sfdr_uses_every_seed_at_each_point(self):
+        # DR-0001's 25 MS/s behavioral example. The mean crosses the stretch limit.
+        runs = run.sfdr_seed_example(25e6)
+        self.assertEqual([round(value, 3) for value in runs], [72.581, 71.996, 71.730])
+        self.assertGreater(sum(runs) / len(runs), 72.0)
+        self.assertFalse(model.sfdr_passes(runs, 72.0))
+        self.assertTrue(model.sfdr_passes(runs, 66.0))
+        self.assertTrue(model.sfdr_passes([72.0] * 3, 72.0))
+        self.assertFalse(model.sfdr_passes([72.0] * 2, 72.0))
+        self.assertFalse(model.sfdr_passes([72.0] * 3 + [math.nan], 72.0))
+
 
 class Budget(unittest.TestCase):
     def test_closes_and_checked_in_file_is_current(self):
@@ -77,23 +88,34 @@ class Budget(unittest.TestCase):
                                 p.ALLOC_RANDOM[p.COMPARATOR_NOISE_KEY])
         self.assertEqual(budget.OUTPUT.read_text(), budget.render())
 
-    def test_referral_covers_the_selected_array(self):
-        # Charge division at the pin: array signal capacitance over all of it.
-        transfer = p.ARRAY_TRANSFER * p.C_TOP / (p.C_TOP + p.C_IN_MAX)
-        self.assertAlmostEqual(p.INPUT_REFERRAL * transfer, 1.0, places=12)
-        for at_input, step in ((p.ALLOC_RANDOM[p.COMPARATOR_NOISE_KEY], 0.01e-3),
-                               (p.COMPARATOR_OFFSET, 0.1e-3),
-                               (p.ALLOC_DETERMINISTIC[p.COMPARATOR_RESIDUAL_KEY], 0.01e-3)):
-            self.assertLessEqual(budget.pins(at_input, step) / transfer, at_input)
+    def test_pin_limits_fit_the_converter_allocations_at_both_source_loads(self):
+        fixtures = {10.15312e-12: (0.42e-3, 12.6e-3, 80e-6),
+                    12e-12: (0.35e-3, 10.7e-3, 70e-6)}
+        self.assertCountEqual(p.COMPARATOR_SOURCE_CAPS, fixtures.keys())
+        allocations = (p.ALLOC_RANDOM[p.COMPARATOR_NOISE_KEY], p.COMPARATOR_OFFSET,
+                       p.ALLOC_DETERMINISTIC[p.COMPARATOR_RESIDUAL_KEY])
+        for source_cap, expected in fixtures.items():
+            with self.subTest(source_cap=source_cap):
+                # Signal charge stays fixed when wiring adds load to the same array.
+                transfer = p.ARRAY_TRANSFER * p.C_TOP / (source_cap + p.C_IN_MAX)
+                referral = budget.input_referral(source_cap)
+                self.assertAlmostEqual(transfer * referral, 1.0, places=12)
+                limits = budget.comparator_pin_limits(referral)
+                for pin, published, allocation in zip(limits, expected, allocations, strict=True):
+                    self.assertAlmostEqual(pin, published, places=12)
+                    self.assertLessEqual(pin / transfer, allocation)
+                noise, offset, residual = expected
+                budget_row = (f"| {source_cap * 1e12:.2f} | {1 / transfer:.4f} | "
+                              f"{noise * 1e3:.2f} | {offset * 1e3:.1f} | {residual * 1e6:.0f} |")
+                self.assertIn(budget_row, budget.render().splitlines())
 
-    def test_comparator_requirement_quotes_the_referred_bounds(self):
+    def test_comparator_requirement_quotes_the_bounds_in_source_load_order(self):
         doc = (budget.OUTPUT.parent / "comparator-requirement.md").read_text()
-        noise = budget.pins(p.ALLOC_RANDOM[p.COMPARATOR_NOISE_KEY], 0.01e-3)
-        offset = budget.pins(p.COMPARATOR_OFFSET, 0.1e-3)
-        residual = budget.pins(p.ALLOC_DETERMINISTIC[p.COMPARATOR_RESIDUAL_KEY], 0.01e-3)
-        self.assertIn(f"| <= {noise * 1e3:.2f} mV |", doc)
-        self.assertIn(f"<= {offset * 1e3:.1f} mV |", doc)
-        self.assertIn(f"| <= {residual * 1e6:.0f} uV |", doc)
+        self.assertIn("Bound (10.15 pF / 12 pF where paired)", doc)
+        for row, bound in (("R1", "0.42 / 0.35 mV"), ("R2", "12.6 / 10.7 mV"),
+                           ("R8", "80 / 70 µV")):
+            requirement = next(line for line in doc.splitlines() if line.startswith(f"| {row} |"))
+            self.assertIn(f"<= {bound} |", requirement)
 
 
 class TargetSpec(unittest.TestCase):

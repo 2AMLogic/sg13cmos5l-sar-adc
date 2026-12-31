@@ -117,17 +117,25 @@ disagreed with them. The rule now:
   10 mV, was not taken: it asks more of a comparator that has not shown 15 mV.
 
 - **Referral: comparator bounds are at its pins**, the spec rows at the
-  converter input. `k = (C_top + C_in)/(a·C_top)` = 1.186 with DR-0003's
-  segmented array (10.15 pF top plate, transfer `a` = 0.851827) and 100 fF of
-  comparator input. R1 is 0.42 mV, R2 12.6 mV and R8 80 µV, so that each stays
-  within its allocation at the converter input. An earlier `k` of 1.10 assumed
+  converter input. `k = (C_s + C_in)/(a·C_top)` = 1.1855 with DR-0003's
+  segmented array (10.15312 pF top plate, transfer `a` = 0.851827) and 100 fF of
+  comparator input. R1 is 0.42 mV, R2 12.6 mV and R8 80 µV at that source.
+  At 12 pF, the extra wiring raises `k` to 1.3991. Reusing the lighter load's
+  limits would allow 0.588 mV noise, 17.63 mV comparator offset and 111.9 µV
+  residual at the converter input. The 12 pF pin limits are therefore 0.35 mV,
+  10.7 mV and 70 µV to preserve the same allocations.
+  An earlier `k` of 1.10 assumed
   a 1 pF array: its pin bounds (0.45 mV, 13.6 mV, 90 µV) gave 0.53 mV, 21.1 mV
   with the 5 mV share, and 107 µV on this array, all over. The alternative,
-  loosening the rows instead, was not taken. Routing is not counted in `k`. The
+  loosening the rows instead, was not taken. Extraction must check `k`. The
   issue filed upstream quotes the earlier figures.
-- **`SFDR` is graded with the clock jitter**, as seeded independent errors on
-  the sampling instants. The analytic correction is used only for
-  `ENOB`/`SNDR`. A 5 ps rms periodic timing modulation can produce a spur that
+- **`SFDR` is graded with the clock jitter.** Each run samples with independent
+  Gaussian aperture offsets. A spur over the limit in any run fails that PVT
+  point. In the [behavioral example](../dr-0001-support/calc.py), clock seeds
+  1–3 and comparator-noise seeds 101–103 give 72.581, 71.996 and 71.730 dB.
+  Their mean is 72.102 dB, but the lowest run fails the 72 dB stretch limit.
+  The analytic correction applies only to `ENOB`/`SNDR`.
+  A 5 ps rms periodic timing modulation can produce a spur that
   misses 72 dB; a clock with such modulation needs its own spectral test.
 
 The behavioral-model run record made before this change stays as it is, at its
@@ -176,7 +184,7 @@ qualified over the full range that the scope rows allow.
 | Resolution and input | changed | Scope choice. Full scale is stated at input common mode `VMID`; the span limit is proposed (see Decision). |
 | Sampling rate | kept | ≥ 10 MS/s is a design target (published 10 bit SARs run faster, above). DR-0005 measured trial settling at 1.0 V reference. The rate at the spec span remains to be demonstrated ([#28]). The 25 MS/s stretch applies at every PVT point. It is unproven and does not fit a 2.0 ns decision (below). |
 | ENOB near Nyquist | kept | The ADC10040's 57.8 dB minimum is 1.8 dB above the target and applies at a 3.0 V analog supply. The Liu study reports 57.0 dB, with its own test conditions. |
-| SFDR | kept | A 66 dB ideal-clock SFDR corresponds to a 0.341 mV rms spur at the graded amplitude and counts both HD2 and HD3. The ADC10040 lists its −66.7 dBc near-Nyquist HD3 limit separately from SFDR. |
+| SFDR | kept | A 66 dB SFDR corresponds to a 0.341 mV rms spur at the graded amplitude and counts both HD2 and HD3. The ADC10040 lists its −66.7 dBc near-Nyquist HD3 limit separately from SFDR. |
 | DNL / INL, no mismatch | kept | The 0.75/1.0 LSB bounds screen systematic error. The TI datasheet limits include unit-to-unit variation, which the separate 3σ row must cover. |
 | DNL / INL, 3σ mismatch | kept OPEN | DR-0003 studied required unit matching with an assumed model. [#28] tracks actual spread and the static error split. |
 | Unit capacitor and array | kept OPEN | DR-0003 characterized a 512-unit segmented MoM array per side. [#28] tracks qualification of the candidate. |
@@ -196,7 +204,7 @@ and INL) is a starting point, not adopted here.
 
 | Row | Value and reason |
 |---|---|
-| Offset error | The 20 mV 3σ untrimmed target allocates 15 mV to the comparator at the converter input (12.6 mV at its pins) and an assumed 5 mV to other sources. Keeping that 5 mV share for the 8 mV converter stretch leaves 3 mV at the converter input, or about 2.53 mV at the comparator pins. At `VREF` = 1.08 V, 20 mV is 9.5 LSB (0.93% of the differential full-scale span), versus ±1 LSB for the single-ended ADS7884 and −28 mV to +32 mV for the 2 V differential ADC10040. The −1 dBFS tone has 117 mV of headroom. |
+| Offset error | The 20 mV 3σ untrimmed target allocates 15 mV to the comparator at the converter input (12.6 / 10.7 mV pin limits at 10.15 / 12 pF) and an assumed 5 mV to other sources. Keeping that 5 mV share for the 8 mV converter stretch leaves 3 mV at the converter input, about 2.53 / 2.14 mV at the pins. At `VREF` = 1.08 V, 20 mV is 9.5 LSB (0.93% of the differential full-scale span), versus ±1 LSB for the single-ended ADS7884 and −28 mV to +32 mV for the 2 V differential ADC10040. The −1 dBFS tone has 117 mV of headroom. |
 | Gain error, 3σ mismatch | OPEN ([#28]). It depends on the array topology (a split or bridge array adds a ratio a binary array does not have) and on mismatch data that does not exist. |
 | Gain error, systematic | OPEN ([#28]). It depends on the sampling method and the top-plate parasitics. No bound is derived yet. The ADS7884's ±1 LSB total is a market reference only. A separate row follows [gf180 DR-0012](https://github.com/2AMLogic/gf180-sar-adc/blob/main/spec/decision-records/DR-0012-gain-error-deterministic-vs-mismatch.md) (proposed), which found a mismatch-only gain row leaves the deterministic term unbounded. |
 | Input drive | Levels from the sibling draft. Input impedance and capacitance at the qualified span remain OPEN ([#28]). |
@@ -220,7 +228,7 @@ not meet this block's ENOB target even with every other term zero: it alone
 gives 55.29 dB at `VREF` = 1.08 V and 55.94 dB at 1.20 V, under 56.0 dB.
 0.50 mV is one allocation that closes the error budget, not the only one; with
 the budget's other terms held the ceiling is 0.590 mV. Both are at the converter
-input; at the comparator pins the requirement is 0.42 mV. The sibling comparator design
+input. The pin limits are 0.42 mV at 10.15 pF and 0.35 mV at 12 pF. The sibling comparator design
 reports 1.305 mV rms grid mean (as quoted by the comparator README), so this is
 a known risk. Issue #6 produced the comparator requirement. A reallocation requires a new record.
 

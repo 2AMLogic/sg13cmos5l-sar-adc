@@ -32,29 +32,28 @@ the first bit when `VCM` is 50 mV from `VMID`. Issue #28 tracks both.
 
 ## Referral
 
-[target-spec.md](target-spec.md) bounds noise and offset at the converter input.
-The bounds below are at the comparator pins. A pin error reaches the converter
-input multiplied by `k = (C_top + C_in) / (a x C_top)` = 1.186, with the DR-0003
-segmented array: `C_top` = 10.15 pF at the top plate and `a` = 0.851827 from
-input to top plate at `tt`, 27 °C and 1.20 V (`sim/cdac-settling` record
-20261228-235122-59bb08b), and
-`C_in` = 100 fF (R9 at its limit). So R1, R2 and R8 are the converter-input
-allocations divided by `k`, rounded down ([error-budget.md](error-budget.md)).
-Both capacitances are model values with no routing: extraction must re-derive
-`k`. At 12 pF total pin load with the same array it would be 1.40.
+Multiply the differential pin error by `k = (C_s + C_in) / (a × C_top)` to
+refer it to the converter input. For DR-0003's segmented array, `C_top` =
+10.15312 pF and the input-to-top-plate gain `a` = 0.851827 at `tt`, 27 °C and
+1.20 V (`sim/cdac-settling` record 20261228-235122-59bb08b). In the 12 pF
+fixture the extra source capacitance represents wiring on the same array.
+Adding 100 fF of comparator input capacitance (R9) to each source gives
+`k` = 1.1855 and 1.3991, respectively. Divide each converter allocation by
+the corresponding `k` and round down for the pin limits below. Extraction
+must establish the actual load and transfer in #28. [Error budget](error-budget.md)
 
 ## Bounds
 
-| # | Quantity | Bound | How to grade it | Basis |
+| # | Quantity | Bound (10.15 pF / 12 pF where paired) | How to grade it | Basis |
 |---|---|---|---|---|
-| R1 | Input-referred noise, differential rms, at the pins | <= 0.42 mV | Transient noise, whole latch. Constant differential input at 5 or more levels spanning about +/-2 sigma, at least 500 decisions each; fit a Gaussian CDF to the fraction of ones. Report sigma, its confidence interval and the fitted centre | 0.498 mV at the converter input, within the 0.50 mV ADC row and budget allocation |
-| R2 | Offset, uncalibrated, no trim assumed | \|mean\| + 3 sigma <= 12.6 mV | Mismatch Monte Carlo of the whole latch, at least 200 samples per point; offset is the input giving 50 % ones | 14.94 mV at the converter input. The converter row allows 20 mV: 15 mV for the comparator plus 5 mV for the sampling switch and the rest, out of 117 mV headroom left by a -1 dBFS tone at VREF = 1.08 V. An offset does not change SNDR |
+| R1 | Input-referred noise, differential rms, at the pins | <= 0.42 / 0.35 mV | Transient noise, whole latch. Constant differential input at 5 or more levels spanning about +/-2 sigma, at least 500 decisions each. Fit a Gaussian CDF to the fraction of ones. Report sigma, its confidence interval and the fitted centre | 0.498 / 0.490 mV at the converter input against the 0.500 mV rms allocation |
+| R2 | Offset, uncalibrated, no trim assumed | \|mean\| + 3 sigma <= 12.6 / 10.7 mV | Mismatch Monte Carlo of the whole latch, at least 200 samples per point. Offset is the input giving 50 % ones | 14.94 / 14.97 mV at the converter input. Adding the 5 mV share for the rest gives 19.94 / 19.97 mV against 20 mV. The −1 dBFS tone leaves 117 mV headroom at VREF = 1.08 V. |
 | R3 | Decision time at 0.1 mV differential overdrive | <= 2.0 ns, both polarities | 50 % of `CLK` rise to the later output crossing VDD/2, previous trial at full overdrive of the opposite sign | Decision plus `CLK` and output routing must be <= 2.29 ns (below); this leaves 0.29 ns for routing |
 | R4 | Regeneration time constant | <= 250 ps | Slope of decision time against ln(overdrive), 0.01 to 1 mV | Comparator draft. With R3 at its limit and 0.29 ns of routing, a decision is late below 0.1 mV overdrive |
 | R5 | Peak disturbance from the strobe | each pin <= 2.4 mV (implies differential <= 4.8 mV) | Largest departure from the applied value, `CLK` rise to decision, both source sizes, 0.1 mV and 100 mV overdrive | 25 fC (comparator draft) / 10.15 pF = 2.46 mV per pin. R6 and R8 grade the separate differential residue at the next decision. |
 | R6 | Residual differential error at the next decision time | see R8 | Two runs, with and without a preceding strobe at full overdrive of the opposite sign. Difference of the differential pin voltages 2.0 ns after the next `CLK` rise, both source sizes | Kickback left on the array |
 | R7 | Reset memory, input-referred | see R8 | Change in the 50 % point after a full-overdrive decision of either sign, one period earlier | Incomplete reset in 3.125 ns |
-| R8 | \|R6\| + \|R7\| + \|offset change for a 20 mV common-mode step\| | <= 80 uV | Sum of the three, worst case over the grid; report each | 95 uV at the converter input, within the budget's 0.10 mV deterministic term. The 20 mV step assumes symmetric switching (#4) |
+| R8 | \|R6\| + \|R7\| + \|offset change for a 20 mV common-mode step\| | <= 80 / 70 µV | Sum of the three at each source size, worst case over the grid. Report each term | 94.8 / 97.9 µV at the converter input against the 100 µV deterministic allocation. The 20 mV step assumes symmetric switching (#4) |
 | R9 | Input capacitance, each pin | <= 100 fF | Charge into the pin over the settled input range | Enters `k` (see Referral) |
 
 ## Where the decision window comes from
@@ -75,13 +74,13 @@ Issue #28 tracks settling at the proposed converter span and load.
 
 | Comparator draft row | Here | Difference |
 |---|---|---|
-| Noise <= 1.0 mV rms | R1 <= 0.42 mV | Tighter. 1.0 mV, even unreferred, predicts SNDR 54.07 dB, 1.93 dB short of the ADC target |
-| Offset 3 sigma <= 15 mV | R2 <= 12.6 mV | Tighter, by the referral; the mean is included in the statistic |
+| Noise <= 1.0 mV rms | R1 at each load | Tighter. 1.0 mV, even unreferred, predicts SNDR 54.07 dB, 1.93 dB short of the ADC target |
+| Offset 3 sigma <= 15 mV | R2 at each load | Load-specific referral. The statistic includes the mean |
 | 0.1 mV decision <= 2.0 ns | R3 | Same figure. A borrowed 1.7 ns is not kept; 2.0 ns fits the routed path only with routing <= 0.29 ns |
 | 50 mV decision <= 1.5 ns | none | Implied by R3 |
 | tau <= 250 ps | R4 | Same |
 | Kickback <= 25 fC per side, 1 kohm and 100 fF | R5 | Same charge, stated as voltage into the array. Report the charge too |
-| Residue <= 100 uV after 30 ns, 1 Gohm and 1 pF | R6, R8 (<= 80 uV) | Tighter in time (next trial, 6.25 ns) and shared with reset memory and common-mode sensitivity |
+| Residue <= 100 uV after 30 ns, 1 Gohm and 1 pF | R6, R8 at each load | Tighter in time (next trial, 6.25 ns) and shared with reset memory and common-mode sensitivity |
 | Clock 33.3 MHz, 10 ns strobe | Strobe condition | 160 MHz; reset has 3.125 ns, not 20 ns |
 | Common mode 0.600 V, range open | condition | Range 0.50 to 0.70 V requested |
 

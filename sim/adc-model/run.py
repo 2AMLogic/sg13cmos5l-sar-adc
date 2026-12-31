@@ -11,7 +11,9 @@ file under sim/adc-model/records/. Needs no PDK, ngspice or third-party package.
 
 import argparse
 import datetime
+import math
 import platform
+import random
 import subprocess
 import sys
 from pathlib import Path
@@ -43,6 +45,25 @@ def run_case(noise=0.0, offset=0.0, delay=0.0, tau=0.0, seed=1, fault=None):
     out["shift"] = sum(shifts) / len(shifts)
     out["changed"] = sum(a != b for a, b in zip(out["ramp_codes"], ideal))
     return out
+
+
+def sfdr_seed_example(fs):
+    """DR-0001's mixed-pass example with a planted −72.2 dBc third harmonic."""
+    fin = fs * p.CYCLES / p.RECORD
+    harmonic = 10 ** (-72.2 / 20)
+    sfdr_db = []
+    for seed in (1, 2, 3):
+        clock = random.Random(seed)
+        comparator = model.Comparator(noise=0.20e-3, seed=100 + seed)
+        codes = []
+        for n in range(512 + p.RECORD):
+            t = n / fs + clock.gauss(0, 5e-12)
+            phase = 2 * math.pi * fin * t + 0.1
+            vin = p.AMPLITUDE * (math.sin(phase) + harmonic * math.sin(3 * phase))
+            code, _ = model.convert(vin, comparator)
+            codes.append(code)
+        sfdr_db.append(model.spectrum_metrics(codes[512:])["sfdr"])
+    return sfdr_db
 
 
 CASES = [

@@ -36,7 +36,7 @@ review history for issue #1.
 | Resolution and input | 10 bit, fully differential, ±`VREF` full scale at input common mode `VMID`. Span: `VREF` ≤ `VDD` | — | RATIFIED (scope): resolution and full scale. proposed (design target): span ([#28]) |
 | Sampling rate | ≥ 10 MS/s at every PVT point | ≥ 25 MS/s at every PVT point | proposed (design target). Stretch unproven at every point; 2.0 ns decision misses its half bit period ([#28]) |
 | ENOB near Nyquist | ≥ 9.0 bit (SNDR ≥ 56.0 dB), post-layout, with independent random jitter | ≥ 9.4 bit with the same jitter model | proposed (design target) |
-| SFDR | ≥ 66 dB | ≥ 72 dB | proposed (design target) |
+| SFDR | ≥ 66 dB in every seeded run | ≥ 72 dB in every seeded run | proposed (design target) |
 | DNL / INL, no mismatch | \|DNL\| < 0.75 LSB, no missing codes; \|INL\| < 1.0 LSB, at every PVT point | \|DNL\| < 0.5 LSB | proposed (design target) |
 | DNL / INL, 3σ mismatch | OPEN: same bounds intended, as totals including the systematic part. DR-0003 calculated the required unit matching with an assumed spread model. Actual spread and the static error split are open | — | OPEN ([#28]) |
 | Offset error | \|offset\| ≤ 20 mV at 3σ, untrimmed | ≤ 8 mV | proposed (design target) |
@@ -126,14 +126,18 @@ calibration.
 
 **Dynamic rows.** Differential sine at `f_in = (2047/4096)·f_S`, −1 dBFS, 4096
 consecutive codes after at least 512 discarded, rectangular window, device
-noise on, at least 3 seeded runs per point. For target and stretch, use independent, identically distributed, zero-mean sampling-time
-errors with rms `σ_t`, independent of input phase and converter error. To first order
+noise on, at least 3 seeded runs per point. For both columns, model independent,
+identically distributed aperture errors with zero mean and rms `σ_t`,
+independent of input phase and converter error. To first order
 the expected jitter error power on the sine is `(2π·f_in·A_rms·σ_t)²`.
 For `ENOB`/`SNDR`, simulate with an ideal clock. For each run compute `SNDR_dB = −10·log10(10^(−SNDR_ideal_dB/10) + (2π·f_in·σ_t)²)`.
 Grade the mean corrected SNDR in dB and derive ENOB from that mean.
-Grade SFDR on separate runs whose sampling instants carry a seeded sequence of
-those errors at the column's `σ_t`, and record the seed and `σ_t`. An
-ideal-clock spectrum does not grade `SFDR`.
+For SFDR, draw an independent Gaussian offset `Δt_n ~ N(0, σ_t²)` for each
+sample and apply it to that sample's nominal instant (`n/f_S + Δt_n`). Use
+independent clock and device-noise streams. Preselect at least three runs per
+point with distinct seeds in each stream. Report each seed pair, `σ_t` and its SFDR.
+Include all harmonics in each run's spur search. The point passes if the lowest
+unrounded SFDR meets the applicable limit.
 
 | Column | `f_S` | Points | `σ_t` (rms) |
 |---|---|---|---|
@@ -150,13 +154,13 @@ linearly.
 
 **Comparator pins and converter input.** The array and the comparator's input
 capacitance divide the signal, so an error at the comparator pins is larger when
-referred to the converter input, by `k = (C_top + C_in)/(a·C_top)`, where `a` is
-the array's transfer from input to top plate. For DR-0003's segmented array,
-the ideal-switch study at `tt`, 27 °C and 1.20 V gives `C_top` = 10.15 pF
-before routing and `a` = 0.851827. At `C_in` = 100 fF, `k` = 1.186.
-[`comparator-requirement.md`](comparator-requirement.md) states its
-noise, offset and residual bounds at the pins, divided by `k`. Extraction must
-re-derive it.
+referred to the converter input, by `k = (C_s + C_in)/(a·C_top)`. For DR-0003's
+segmented array, the ideal-switch study at `tt`, 27 °C and 1.20 V gives
+`C_top` = 10.15312 pF and input-to-top-plate gain `a` = 0.851827 before wiring.
+At `C_in` = 100 fF per pin, `k` = 1.1855 for the array alone and 1.3991 for
+a source capacitance `C_s` of 12 pF including wiring. Grade noise, offset and
+residual at the pin limits for each source. Extraction must re-derive the
+transfer and load. [Comparator requirement](comparator-requirement.md)
 
 **Comparator pin common mode.** The scope rows allow more than the
 [comparator requirement](comparator-requirement.md) covers. With DR-0002's

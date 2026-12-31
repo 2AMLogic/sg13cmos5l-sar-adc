@@ -12,7 +12,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "sim" / "adc-model"))
 import params  # noqa: E402  (the error budget's allocations)
-from budget import jitter_rms  # noqa: E402
+import model  # noqa: E402
+from budget import comparator_pin_limits, input_referral, jitter_rms  # noqa: E402
+from run import sfdr_seed_example  # noqa: E402
 
 N = 10
 CODES = 1 << N
@@ -47,11 +49,11 @@ def main():
     print(f"signal rms at {DBFS:.0f} dBFS: {SIGNAL_RMS:.1f} LSB")
 
     lo = lsb(VDD_LO)
-    print("\n== Allowed totals and single terms, -1 dBFS, at each column's grading point")
+    print("\n== Allowed totals and single terms at minimum VREF, -1 dBFS")
     print("(the split between sources is sim/adc-model/params.py, not this script)")
     for name, sndr, comp, t_j, fs, sfdr, vref in (
         ("target", 56.0, 0.50e-3, 10e-12, FS, 66.0, VDD_LO),
-        ("stretch", sndr_db(9.4), 0.30e-3, 5e-12, FS_STRETCH, 72.0, VDD),
+        ("stretch", sndr_db(9.4), 0.30e-3, 5e-12, FS_STRETCH, 72.0, VDD_LO),
     ):
         lo = lsb(vref)
         total = budget_lsb(sndr)
@@ -78,19 +80,28 @@ def main():
     print(f"  left for reference and distortion = {left * 1e3:.3f} mV rms")
     print(f"  with 10 ps and the noise terms alone: SNDR {20 * math.log10(signal / worse):.2f} dB")
 
-    k = params.INPUT_REFERRAL
+    sfdr_db = sfdr_seed_example(FS_STRETCH)
+    print("\n== Behavioral SFDR example, 25 MS/s, 5 ps rms Gaussian jitter")
+    print("clock seeds 1-3, comparator seeds 101-103: " + ", ".join(f"{v:.3f} dB" for v in sfdr_db))
+    print(f"mean {sum(sfdr_db) / len(sfdr_db):.3f} dB, minimum {min(sfdr_db):.3f} dB, "
+          f"72 dB stretch: {'PASS' if model.sfdr_passes(sfdr_db, 72) else 'FAIL'}")
+
     target_offset_mv = 20
     stretch_offset_mv = 8
     comparator_offset_mv = params.COMPARATOR_OFFSET * 1e3
     other_offset_mv = target_offset_mv - comparator_offset_mv
     stretch_comparator_mv = stretch_offset_mv - other_offset_mv
-    print(f"\n== Comparator pins to converter input, k = {k:.4f}")
-    print(f"noise 0.50 mV at the pins -> {0.50 * k:.3f} mV; "
-          f"offset {comparator_offset_mv:g} mV -> {comparator_offset_mv * k:.1f} mV, "
-          f"plus {other_offset_mv:g} mV = {comparator_offset_mv * k + other_offset_mv:.1f} mV")
-    print(f"pin bounds: noise 0.42 mV -> {0.42 * k:.3f} mV; offset 12.6 mV -> {12.6 * k:.2f} mV")
-    print(f"converter stretch {stretch_offset_mv} mV, keeping {other_offset_mv:g} mV for other sources: "
-          f"{stretch_comparator_mv:g} mV input-referred, or {stretch_comparator_mv / k:.2f} mV at the pins")
+    print("\n== Comparator pin limits referred to the converter input")
+    for source_cap in params.COMPARATOR_SOURCE_CAPS:
+        k = input_referral(source_cap)
+        noise, offset, residual = comparator_pin_limits(k)
+        print(f"C_s {source_cap * 1e12:.2f} pF, k = {k:.4f}")
+        print(f"  noise {noise * 1e3:.2f} -> {noise * k * 1e3:.3f} mV rms, "
+              f"offset {offset * 1e3:.1f} -> {offset * k * 1e3:.2f} mV, "
+              f"residual {residual * 1e6:.0f} -> {residual * k * 1e6:.1f} µV")
+        print(f"  including {other_offset_mv:g} mV other offset: {offset * k * 1e3 + other_offset_mv:.2f} mV")
+        print(f"  {stretch_offset_mv} mV stretch with the same other offset: "
+              f"{stretch_comparator_mv:g} mV comparator share, {stretch_comparator_mv / k:.2f} mV at the pins")
 
     kt_c = math.sqrt(2 * K_B * 398.15 / 1e-12)
     # Why the Clock row is not 20 ps: the error budget with its sampling

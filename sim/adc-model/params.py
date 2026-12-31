@@ -27,14 +27,13 @@ TEMP_MAX_K = 398.15
 C_SIDE_MIN = 1e-12  # smallest array per side assumed (issue #3)
 CLOCK_JITTER = 10e-12  # rms, zero-mean random aperture error independent of tone and converter
 
-# Comparator pins to converter input (issue #3). Allocations here are at the
-# converter input; a bound at the pins is the allocation divided by INPUT_REFERRAL.
+# Comparator source capacitances exclude the comparator's own input (R9).
 C_IN_MAX = 100e-15  # comparator input capacitance per pin (requirement R9)
 # DR-0003 segmented array, sim/cdac-settling record 20261228-235122-59bb08b
 # (model capacitance; routing not counted).
 C_TOP = 10.15312e-12  # cin_top_segmented: load at one comparator pin
 ARRAY_TRANSFER = 0.851827  # atten_segmented: input to top plate, before C_IN
-INPUT_REFERRAL = (C_TOP + C_IN_MAX) / (ARRAY_TRANSFER * C_TOP)
+COMPARATOR_SOURCE_CAPS = (C_TOP, 12e-12)  # array alone, and with assumed wiring
 COMPARATOR_OFFSET = 15e-3  # |mean| + 3 sigma, share of the spec offset row
 
 # Allocations, rms. Independent random terms combine as root-sum-square.
