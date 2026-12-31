@@ -45,40 +45,38 @@ regressions](../../sim/cdac-switching/records/20261230-isolated-well-grid/input/
 
 ### Integrated operating-grid evidence
 
-The isolated-well circuit has 30/45 validated 12.5 ns references. Each matched fast point grades
-30 trials after startup at VREF = 1.0 V. Both strobes start at the trial clock edge and include
-0.25 ns of controller delay. The counts below apply to the recorded tuples.
+The isolated-well circuit has 45/45 validated 12.5 ns references and 45/45 points on each of the
+ideal-source and 5 Ω / 2.5 Ω benches. Each matched fast point grades 30 trials after startup at
+VREF = 1.0 V. Both strobes start at the trial clock edge and include 0.25 ns of controller delay.
+The points come from two archived sets on the same circuit and decks: local runs and Spot-fleet
+runs with different ngspice and OSDI builds. [Provenance and
+cross-check](../../sim/cdac-switching/records/20261231-operating-grid-completion/README.md)
 
-| Source (Ω per reference / Ω on VCM) | Direct-pin tuples | Matched settling tuples | Worst at 3.125 / 3.5 ns (LSB) | Within 0.1 LSB at each strobe | Wrong signs | RMS at 3.125 / 3.5 ns (mV) |
+| Source (Ω per reference / Ω on VCM) | Direct-pin points | Matched settling points | Worst at 3.125 / 3.5 ns (LSB) | Within 0.1 LSB at each strobe | Wrong signs | RMS at 3.125 / 3.5 ns (mV) |
 |---|---:|---:|---:|---:|---:|---:|
-| Ideal (1 mΩ sources) | 15/45 | 15/45 | 0.04154 / 0.02909 | 15 / 15 | 0 / 0 | 0.0235 / 0.0218 |
-| 5 / 2.5 | 36/45 | 30/45 | 0.07267 / 0.04024 | 30 / 30 | 0 / 0 | 0.0363 / 0.0351 |
+| Ideal (1 mΩ sources) | 45/45 | 45/45 | 0.04154 / 0.02909 | 45 / 45 | 0 / 0 | 0.019 / 0.018 |
+| 5 / 2.5 | 45/45 | 45/45 | 0.07267 / 0.04024 | 45 / 45 | 0 / 0 | 0.035 / 0.034 |
 
-Over 15 common corners (450 trials), the paired finite-minus-ideal RMS is 0.0187 / 0.0174 mV. The
+Over all 45 corners (1350 trials), the paired finite-minus-ideal RMS is 0.019 / 0.019 mV. The
 worst individual finite-source corner RMS is 0.0568 / 0.0511 mV. Linear reservation against the
-shared 0.25 mV row leaves 0.1932 mV for mismatch over these measured corners, pending review.
-[Settling and sign
-tables](../../sim/cdac-switching/records/20261230-isolated-well-grid/settling.md)
+shared 0.25 mV row leaves 0.1932 mV for mismatch, pending review. [Settling and sign
+tables](../../sim/cdac-switching/records/20261231-operating-grid-completion/settling.md)
 
-| Bench | Largest direct pair (V), device and corner | Input-off to VCM-on (ps) | Clamp-off to input-off (ps) | Max overlap / parking | Correct trial gates | Maximum net VREFP / VREFN / VCM charge (pC) |
-|---|---|---:|---:|---:|---:|---:|
-| ref0 | 1.60797 VGB, XMn8_p_t05v, sf/1.320V/-40C | 19.42–649.79 | 183.29–578.74 | 0 / 0 | 15/15 | 2.614 / 2.388 / 10.199 |
-| drive5 | 1.60746 VGB, XMn8_p_t06v, sf/1.320V/-40C | 19.38–640.75 | 182.51–578.54 | 0 / 0 | 36/36 | 2.654 / 2.363 / 9.603 |
+| Bench | Largest direct pair (V), device and corner | Largest \|VGS\| (V), device and corner | Input-off to VCM-on (ps) | Clamp-off to input-off (ps) | Max overlap / parking | Correct trial gates | Maximum net VREFP / VREFN / VCM charge (pC) |
+|---|---|---|---:|---:|---:|---:|---:|
+| ref0 | 1.60797 VGB, XMcm_p_t05, sf/1.320V/-40C | 1.55878, XMn7_n_b4v, ss/1.320V/-40C | 19.42–649.79 | 183.29–578.74 | 0 / 0 | 45/45 | 2.654 / 2.389 / 10.199 |
+| drive5 | 1.60746 VGB, XMcm_p_t06, sf/1.320V/-40C | 1.56619, XMpkp_p_b2, ss/1.320V/-40C | 19.38–640.75 | 182.51–578.54 | 0 / 0 | 45/45 | 2.654 / 2.363 / 9.603 |
 
-On `ref0`, 135 extra half-supply excursions on 5 element drives reach a maximum width of 241.46
-ps. The latest first crossing of an intended level occurs 2.290 ns after its clock edge. There are
-0 unmatched intended levels or departures. Across its matched graded trials 0 / 0 excursions cover
-the following strobe. The largest total residual at that strobe is 0.04154 / 0.02449 LSB. The
-measured residual includes the other switching activity in that trial.
+On each of `ref0` and `drive5`, 405 extra half-supply excursions occur on 5 element drives
+(`en_cm_t07`, `en_hi_t01`–`t03`, `en_lo_b16`), with a maximum width of 241.46 / 241.39 ps. The
+latest first crossing of an intended level occurs 2.290 / 2.289 ns after its clock edge. There are
+0 unmatched intended levels or departures, and 0 excursions are still active at either graded
+strobe. The total residual at the following strobe, which includes the other switching activity in
+that trial, stays within 0.1 LSB (largest 0.07267 LSB).
 
-On `drive5`, 324 extra half-supply excursions on 5 element drives reach a maximum width of 241.39
-ps. The latest first crossing of an intended level occurs 2.289 ns after its clock edge. There are
-0 unmatched intended levels or departures. Across its matched graded trials 0 / 0 excursions cover
-the following strobe. The largest total residual at that strobe is 0.07267 / 0.03141 LSB. The
-measured residual includes the other switching activity in that trial.
-
-The operating grid is incomplete. Issue #16 remains open for the missing measurements and their
-same-circuit comparisons. The source condition remains a proposal.
+No measured terminal pair on these two benches exceeds 1.65 V. The gate-to-drain,
+drain-to-source and gate-to-bulk screens are still assumed limits. The source condition remains a
+proposal until it is reviewed and ratified.
 
 At `ff`, 1.32 V, 125 °C, 0.2 ps breakpoints resolve the N-dummy's first-trial input-off to VCM-on
 interval to 1.549 ps with ideal sources and 1.056 ps with 5 Ω / 2.5 Ω. The weaker path peaks at
@@ -87,9 +85,8 @@ simultaneous paths. This small positive interval is a schematic result. [Refined
 measurements](../../sim/cdac-switching/records/20261230-isolated-well-grid/gap-probe.md)
 
 [Direct pins, per-plate timing, charge and drive
-edges](../../sim/cdac-switching/records/20261230-isolated-well-grid/switches.md) · [Remaining
-operating-grid tuples](../../sim/cdac-switching/records/20261230-isolated-well-grid/remaining.tsv)
-· [Interrupted
+edges](../../sim/cdac-switching/records/20261231-operating-grid-completion/switches.md) ·
+[Interrupted local
 attempts](../../sim/cdac-switching/records/20261230-isolated-well-grid/interrupted.md)
 
  ### Grounded-bulk regression
