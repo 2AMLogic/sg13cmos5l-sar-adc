@@ -1,0 +1,26 @@
+bench vcm50, ff/1.320V/-40C, 6143 time points
+worst error at strobe a: +0.304 LSB, code 1023 trial 3
+worst error at strobe b: +0.303 LSB, code 1023 trial 1
+code 341 trial 5 at strobe a / b: -0.090 / -0.088 LSB
+element drives with an unexpected pulse count: 5
+    en_cm_t07: +1
+    en_hi_t01: +2
+    en_hi_t02: +2
+    en_hi_t03: +2
+    en_lo_b16: +2
+largest number of plates flagged at once: 34
+124 intervals of double conduction
+conv 0 code 512 done, cm+rn: 6 intervals on 6 plates; longest p_b2 104 ps from 0.633 ns ns
+    at peak: plate=-0.280 V; cm g_p_b2v=0.005 vcmn=0.200 overdrive 0.285; rn en_lo_b2=0.000 vrefn=-0.000 overdrive 0.281
+conv 0 code 512 done, in+cm: 38 intervals on 34 plates; longest p_b1 83 ps from 0.625 ns ns
+    at peak: plate=-0.283 V; in en_in_b1=0.059 in_p=0.509 overdrive 0.342; cm g_p_b1v=0.006 vcmn=0.268 overdrive 0.289
+conv 0 code 512 done, in+rn: 9 intervals on 6 plates; longest p_b1 83 ps from 0.625 ns ns
+    at peak: plate=-0.284 V; in en_in_b1=0.001 in_p=0.495 overdrive 0.285; rn en_lo_b1=-0.000 vrefn=0.000 overdrive 0.284
+conv 2 code 512 done, cm+rn: 6 intervals on 6 plates; longest p_b2 104 ps from 0.633 ns ns
+    at peak: plate=-0.280 V; cm g_p_b2v=0.005 vcmn=0.200 overdrive 0.285; rn en_lo_b2=0.000 vrefn=-0.000 overdrive 0.281
+conv 2 code 512 done, in+cm: 38 intervals on 34 plates; longest p_b1 83 ps from 0.625 ns ns
+    at peak: plate=-0.283 V; in en_in_b1=0.059 in_p=0.510 overdrive 0.342; cm g_p_b1v=0.006 vcmn=0.267 overdrive 0.289
+conv 2 code 512 done, in+rn: 9 intervals on 6 plates; longest p_b1 83 ps from 0.625 ns ns
+    at peak: plate=-0.284 V; in en_in_b1=0.001 in_p=0.496 overdrive 0.285; rn en_lo_b1=-0.000 vrefn=0.000 overdrive 0.284
+conv 3 code 341 done, in+cm: 18 intervals on 18 plates; longest n_t06 0 ps from 0.692 ns ns
+    at peak: plate=0.222 V; in en_in_t06=0.649 in_n=0.672 overdrive 0.428; cm g_n_t06v=0.482 vcmn=0.323 overdrive 0.260

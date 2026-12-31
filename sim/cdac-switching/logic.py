@@ -1,7 +1,7 @@
 """Gate-level switch-drive logic for one differential CDAC (issue #16, DR-0005).
 
 One description, two users: `make_testbench.py` emits it as transistors, and
-`sim/tests/test_cdac_switching.py` evaluates it as boolean logic. Nothing here
+`test_decode.py` evaluates it as boolean logic. Nothing here
 needs the PDK or numpy.
 
 Controller signals (rtl/sar_ctrl.v, all flip-flop outputs): `sample_en`,
@@ -78,12 +78,22 @@ def build():
     # switch has been told to open.
     hold = g.and_("trial_q", g.not_("dac0"))
     g.add("dffr", [g.or_("sample_en", hold), "clk", "rst_n"], "trial_q")
+    # A second flip-flop, low in the first trial and high from the second. In the
+    # first trial `dac` changes from the previous result on the very edge that
+    # starts it, and the thermometer count settles after `trial` has risen, so
+    # the decode is ignored there: nothing is decided yet and every plate goes to
+    # VCM. From the second trial `armed` is static and adds no decode delay.
+    g.add("dffr", [g.and_(g.not_("sample_en"), "trial_q"), "clk", "rst_n"], "armed_q")
+    g.not_(g.not_("armed_q", size=2), "armed", size=8)
     g.add("dly_short", ["ck"], "ck_d")
-    g.add("nor3", [g.not_("trial_q"), "ck", "ck_d"], "trial", size=4)
+    # Three tapered stages: `trial` and `park` each drive about forty gate inputs.
+    early = g.add("nor3", [g.not_("trial_q"), "ck", "ck_d"], size=2)
+    g.not_(g.not_(early, size=4), "trial", size=16)
     # Outside the trials and the sample window (DONE, IDLE, reset) the plates
     # are parked on the input and the top plates on VCM. `trial_q` and `ck` in
     # this term keep it off across the sample-to-trial edge.
-    g.add("nor3", [g.or_("trial_q", "sample_en"), "ck", "ck_d"], "park", size=4)
+    early = g.add("nor3", [g.or_("trial_q", "sample_en"), "ck", "ck_d"], size=2)
+    g.not_(g.not_(early, size=4), "park", size=16)
     # -- decided flags: dec[i] is high when any of dac[i-1:0] is set ------------
     dec = {1: "dac0"}
     dec[2] = g.or_("dac1", "dac0")
@@ -109,21 +119,31 @@ def build():
     # -- per-element break-before-make drivers ---------------------------------
     for name, units in ELEMENTS:
         if name == DUMMY[0]:
-            want = {"cm": "trial"}
+            # as deep as the other elements' `cm` request, or the dummy's VCM
+            # switch turns on two gates early, before its input path is off
+            want = {"cm": g.not_(g.not_("trial"))}
         else:
-            on = g.and_("trial", select[name])
+            off = g.add("nand2", ["armed", select[name]])
+            on = g.and_("trial", g.not_(off))
             want = {"hi": g.and_(on, sign[name]),
                     "lo": g.and_(on, g.not_(sign[name])),
-                    "cm": g.and_("trial", g.not_(select[name]))}
-        size = max(1, units // 4)
+                    "cm": g.and_("trial", off)}
+        # gate inverter about as large as the switches it drives, not larger
+        size = max(1, units // 8)
         for x in want:
-            others = [f"fb_{y}_{name}" for y in want if y != x]
-            gate = f"en_{x}_{name}"
+            others = [y for y in want if y != x]
+            gate, pre = f"en_{x}_{name}", f"pre_{x}_{name}"
             if others:
-                free = g.add(f"nor{len(others)}", others)
-                pre = g.add("nand2", [want[x], free], size=max(1, size // 2))
+                # A path is blocked while another is requested (`pre` low) or
+                # still on (`fb` high). Sensing `fb` alone lets a decode glitch
+                # turn the outgoing path back on before the incoming one shows.
+                # The request term is merged ahead of the gate, so that the
+                # release (`fb` falling, then `free`) is two gates from `pre`.
+                free = g.add(f"nor{len(others)}", [f"fb_{y}_{name}" for y in others])
+                quiet = g.and_(*[f"pre_{y}_{name}" for y in others])
+                g.add("nand3", [want[x], free, quiet], pre, size=max(1, size // 2))
             else:
-                pre = g.not_(want[x])
+                g.not_(want[x], pre)
             g.not_(pre, gate, size=2 * size)
             g.not_(gate, f"enb_{x}_{name}", size=size)
             g.not_(f"enb_{x}_{name}", f"fb_{x}_{name}")
@@ -131,7 +151,42 @@ def build():
                      [f"fb_{x}_{name}" for x in want])
         g.not_(g.add("nand2", ["park", free]), f"en_in_{name}", size=size)
         g.not_(f"en_in_{name}", f"enb_in_{name}", size=size)
+    size_for_fanout(g)
     return g
+
+
+FANOUT = 4                       # unit gate loads per unit of drive
+MAX_AUTO_SIZE = 8
+# Below the fan-out rule on purpose: six unit loads would call for X2, but the
+# circuit in the recorded grid has X1 here, and it is kept as graded.
+PINNED_SIZE = {"pre_cm_b16"}
+
+
+def size_for_fanout(logic):
+    """Upsize unit gates that drive many inputs (the count bits feed fifteen
+    element selects). Gates given a larger size keep it, as do those in
+    PINNED_SIZE; logic is unchanged. Loads include consumers declared before
+    their driver (the break-before-make feedback), so iterate until stable."""
+    auto = [i for i, (out, kind, _, size) in enumerate(logic.gates)
+            if size == 1 and out not in PINNED_SIZE
+            and (kind.startswith(("nand", "nor")) or kind == "inv")]
+    changed = True
+    while changed:                      # sizes only grow, up to MAX_AUTO_SIZE
+        changed, load = False, loads(logic)
+        for i in auto:
+            out, kind, inputs, size = logic.gates[i]
+            want = min(MAX_AUTO_SIZE, -(-load.get(out, 0) // FANOUT))
+            if want > size:
+                logic.gates[i], changed = (out, kind, inputs, want), True
+
+
+def loads(logic):
+    """{net: unit gate loads on it}."""
+    out = {}
+    for _, _, inputs, size in logic.gates:
+        for net in inputs:
+            out[net] = out.get(net, 0) + size
+    return out
 
 
 INPUTS = ["clk", "rst_n", "sample_en"] + [f"dac{i}" for i in range(N)]
@@ -141,10 +196,10 @@ _FUNC = {"inv": lambda a: not a[0], "dly": lambda a: a[0], "dly_short": lambda a
          "nor2": lambda a: not any(a), "nor3": lambda a: not any(a)}
 
 
-def evaluate(logic, sample_en, dac, trial_q):
-    """Settled value of every net for one controller state (flip-flop given)."""
+def evaluate(logic, sample_en, dac, trial_q, armed_q):
+    """Settled value of every net for one controller state (flip-flops given)."""
     v = {"0": False, "1": True, "clk": False, "rst_n": True,
-         "sample_en": bool(sample_en), "trial_q": bool(trial_q)}
+         "sample_en": bool(sample_en), "trial_q": bool(trial_q), "armed_q": bool(armed_q)}
     v.update({f"dac{i}": bool(dac >> i & 1) for i in range(N)})
     gates = [x for x in logic.gates if x[1] != "dffr"]
     # The break-before-make feedback makes loops: iterate to a fixed point.
@@ -162,10 +217,11 @@ def evaluate(logic, sample_en, dac, trial_q):
     raise RuntimeError("switch logic did not settle")
 
 
-def next_trial_q(logic, sample_en, dac, trial_q):
-    """What the flip-flop takes at a clock edge."""
-    d = next(x for x in logic.gates if x[1] == "dffr")[2][0]
-    return evaluate(logic, sample_en, dac, trial_q)[d]
+def next_flags(logic, sample_en, dac, trial_q, armed_q):
+    """(trial_q, armed_q) after a clock edge."""
+    values = evaluate(logic, sample_en, dac, trial_q, armed_q)
+    d = {out: inputs[0] for out, kind, inputs, _ in logic.gates if kind == "dffr"}
+    return values[d["trial_q"]], values[d["armed_q"]]
 
 
 def states(values):

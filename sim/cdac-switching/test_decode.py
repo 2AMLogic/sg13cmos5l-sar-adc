@@ -31,7 +31,8 @@ LEVEL = {"p": {"hi": 0.5, "lo": -0.5, "cm": 0.0}, "n": {"hi": -0.5, "lo": 0.5, "
 
 def drive(dac, depth_states=None):
     """{element: path} during the trial whose word is `dac`."""
-    values = L.evaluate(LOGIC, 0, dac, 1)
+    # only the first trial's word is 512, and `armed_q` is low in that trial
+    values = L.evaluate(LOGIC, 0, dac, 1, dac != 512)
     out = {}
     for name, paths in L.states(values).items():
         assert len(paths) == 1, (dac, name, paths)
@@ -118,27 +119,38 @@ class OutsideTrials(unittest.TestCase):
     def test_every_dac_value_is_parked_outside_the_trials(self):
         for sample_en, trial_q in ((0, 0), (1, 0), (1, 1)):
             for dac in range(1024):
-                values = L.evaluate(LOGIC, sample_en, dac, trial_q)
-                self.assertFalse(values["trial"])
-                self.assertEqual(L.states(values), self.PARKED, (sample_en, trial_q, dac))
+                for armed_q in (0, 1):
+                    values = L.evaluate(LOGIC, sample_en, dac, trial_q, armed_q)
+                    self.assertFalse(values["trial"])
+                    self.assertEqual(L.states(values), self.PARKED,
+                                     (sample_en, trial_q, armed_q, dac))
+
+    def test_first_trial_ignores_whatever_dac_holds(self):
+        # `dac` still reads the previous result for a moment after the edge
+        for dac in range(1024):
+            values = L.evaluate(LOGIC, 0, dac, 1, 0)
+            self.assertEqual(L.states(values), {n: {"cm"} for n, _ in L.ELEMENTS}, dac)
 
     def test_trial_flag_over_back_to_back_conversions_and_reset(self):
         for sample_cycles in (1, 4):
-            q, held = 0, 0
+            q, armed, held = 0, 0, 0
             for code in (1023, 0, 512, 341, 342):
-                seen = []
+                seen, seen_armed = [], []
                 trials, result = mt.trial_words(code)
                 schedule = ([(1, held)] * sample_cycles + [(0, w) for w in trials]
                             + [(0, result)] * 3)          # DONE, DONE (not ready), IDLE
                 for sample_en, dac in schedule:
-                    seen.append(int(L.evaluate(LOGIC, sample_en, dac, q)["trial"]))
-                    q = L.next_trial_q(LOGIC, sample_en, dac, q)
+                    seen.append(int(L.evaluate(LOGIC, sample_en, dac, q, armed)["trial"]))
+                    if seen[-1]:
+                        seen_armed.append(int(armed))
+                    q, armed = L.next_flags(LOGIC, sample_en, dac, q, armed)
                 held = result
                 self.assertEqual(seen, [0] * sample_cycles + [1] * 10 + [0] * 3, code)
+                self.assertEqual(seen_armed, [0] + [1] * 9, code)
 
     def test_no_element_ever_has_two_paths_selected(self):
         for dac in range(1024):
-            for paths in L.states(L.evaluate(LOGIC, 0, dac, 1)).values():
+            for paths in L.states(L.evaluate(LOGIC, 0, dac, 1, 1)).values():
                 self.assertEqual(len(paths), 1)
 
 

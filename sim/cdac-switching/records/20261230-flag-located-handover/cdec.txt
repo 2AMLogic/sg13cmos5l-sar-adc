@@ -1,0 +1,12 @@
+bench ref0, ss/1.080V/-40C, source overrides {'rcm': '50', 'ccm': '1e-9'}, 5748 time points
+worst error at strobe a: +0.031 LSB, code 341 trial 5
+worst error at strobe b: -0.019 LSB, code 512 trial 2
+code 341 trial 5 at strobe a / b: +0.031 / -0.004 LSB
+element drives with an unexpected pulse count: 5
+    en_cm_t07: +1
+    en_hi_t01: +2
+    en_hi_t02: +2
+    en_hi_t03: +2
+    en_lo_b16: +2
+largest number of plates flagged at once: 0
+0 intervals of double conduction

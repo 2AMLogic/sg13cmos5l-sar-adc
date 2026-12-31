@@ -1,0 +1,116 @@
+{
+  "netlist": "step.spice",
+  "engine": "ngspice",
+  "models": {
+    "pdk": "ihp-sg13cmos5l",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "corners": {
+    "process": [
+      {
+        "name": "tt",
+        "sections": [
+          "mos_tt",
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_typ"
+          }
+        ]
+      },
+      {
+        "name": "ff",
+        "sections": [
+          "mos_ff",
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_typ"
+          }
+        ]
+      },
+      {
+        "name": "ss",
+        "sections": [
+          "mos_ss",
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_typ"
+          }
+        ]
+      },
+      {
+        "name": "fs",
+        "sections": [
+          "mos_fs",
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_typ"
+          }
+        ]
+      },
+      {
+        "name": "sf",
+        "sections": [
+          "mos_sf",
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_typ"
+          }
+        ]
+      }
+    ],
+    "temperature_c": [
+      -40,
+      27,
+      125
+    ],
+    "supply_v": {
+      "vdd": [
+        1.08,
+        1.2,
+        1.32
+      ]
+    }
+  },
+  "analysis": {
+    "kind": "tran",
+    "args": "200p 5e-07 0 200p"
+  },
+  "measurements": [
+    {
+      "name": "_pfs_step",
+      "spice": ".meas tran _pfs_step FIND v(d_) AT=1.42e-07"
+    },
+    {
+      "name": "_pfs_ref",
+      "spice": ".meas tran _pfs_ref FIND v(d_) AT=2.42e-07"
+    },
+    {
+      "name": "_nfs_step",
+      "spice": ".meas tran _nfs_step FIND v(d_) AT=3.42e-07"
+    },
+    {
+      "name": "_nfs_ref",
+      "spice": ".meas tran _nfs_ref FIND v(d_) AT=4.42e-07"
+    }
+  ],
+  "options": {
+    "timeout_s": 600,
+    "keep_artifacts": false,
+    "osdi_preload": [
+      "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103.osdi",
+      "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/cap_cmomi.osdi",
+      "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103_nqs.osdi"
+    ],
+    "ngspice_init": [
+      "set num_threads=1",
+      "set numdgt=10",
+      "set measureprec=10"
+    ],
+    "save_vectors": [
+      "v(vddr)"
+    ]
+  },
+  "batch": {
+    "capacity_wait_s": 600
+  }
+}
