@@ -33,7 +33,7 @@ review history for issue #1.
 | Parameter | Target | Stretch | Status |
 |---|---|---|---|
 | Supply | 1.2 V ± 10 % (`sg13_lv` devices), −40 °C to 125 °C | — | RATIFIED (scope) |
-| Resolution and input | 10 bit, fully differential, ±`VREF` full scale at input common mode `VMID`. Span: `VREF` ≤ `VDD` | — | RATIFIED (scope): resolution and full scale. proposed (design target): span ([#28]) |
+| Resolution and input | 10 bit, fully differential, ±`VREF` full scale at input common mode `VMID`. Span: qualified operation up to `VREF` = `VDD` | — | RATIFIED (scope): resolution and full scale. proposed (design target): span ([#28]) |
 | Sampling rate | ≥ 10 MS/s at every PVT point | ≥ 25 MS/s at every PVT point | proposed (design target). Stretch unproven at every point; 2.0 ns decision misses its half bit period ([#28]) |
 | ENOB near Nyquist | ≥ 9.0 bit (SNDR ≥ 56.0 dB), post-layout, with independent random jitter | ≥ 9.4 bit with the same jitter model | proposed (design target) |
 | SFDR | ≥ 66 dB in every seeded run | ≥ 72 dB in every seeded run | proposed (design target) |
@@ -43,8 +43,8 @@ review history for issue #1.
 | Gain error, 3σ mismatch | OPEN pending a supported unit spread and converter gain distribution | — | OPEN ([#28]) |
 | Gain error, systematic | OPEN pending a bound from converter transition levels at every PVT point | — | OPEN ([#28]) |
 | Unit capacitor and array | OPEN. DR-0003 characterized a 16.90 fF nominal MoM unit and a 512-unit segmented array per side. Extracted array loads and matching remain to be qualified | — | OPEN ([#28]) |
-| Reference and common-mode pins | External. 0 ≤ `VREFN` < `VREFP`; `VCM` = `VMID` ± 50 mV and within [`VREFN`, `VREFP`]. Span: `VREFP` ≤ `VDD`, `VREF = VDD` nominal. At 1.0 V span, DR-0005 tested 5 Ω per reference with 2.5 Ω on `VCM` | — | RATIFIED (scope): pins, ordering and `VCM` bounds. proposed (design target): span ([#28]). Impedance OPEN (joint drive and settling/mismatch split [#16], qualification at spec span [#28]) |
-| Input drive | External differential source; common mode `VCM` ± 50 mV, each pin within [`VREFN`, `VREFP`], so a differential peak `V_pk` also needs \|common mode − `VMID`\| ≤ (`VREF` − `V_pk`)/2. The sampling fixture tested 200 Ω per input at 1.0 V span | — | RATIFIED (scope): drive levels. Impedance and input capacitance OPEN ([#28]) |
+| Reference and common-mode pins | External. 0 ≤ `VREFN` < `VREFP` ≤ `VDD`, a pin ceiling that does not claim performance at every span it allows; `VCM` = `VMID` ± 50 mV and within [`VREFN`, `VREFP`]. Span: `VREF = VDD` nominal. At 1.0 V span, DR-0005 tested 5 Ω per reference with 2.5 Ω on `VCM` | — | RATIFIED (scope): pins, ordering, `VREFP` ≤ `VDD` ceiling and `VCM` bounds. proposed (design target): span ([#28]). Impedance OPEN (joint drive and settling/mismatch split [#16], qualification at spec span [#28]) |
+| Input drive | External differential source; common mode `VCM` ± 50 mV, each pin within [`VREFN`, `VREFP`] and therefore never above `VDD`, so a differential peak `V_pk` also needs \|common mode − `VMID`\| ≤ (`VREF` − `V_pk`)/2. The sampling fixture tested 200 Ω per input at 1.0 V span | — | RATIFIED (scope): drive levels. Impedance and input capacitance OPEN ([#28]) |
 | Comparator requirement | Noise ≤ 0.50 mV rms referred to the converter input; decision ≤ 2.0 ns at 0.1 mV overdrive, and decision plus clock and output routing ≤ 2.29 ns | noise ≤ 0.30 mV rms | proposed (design target). Not qualified over the full pin common-mode range the `VCM` and input rows allow: OPEN ([#28]) |
 | Clock | External, synchronous; duty 45–55 %, edges ≤ 2 ns, independent random aperture jitter ≤ 10 ps rms. Ratio OPEN (13 clocks routed, 16 proposed in DR-0002) | independent random jitter ≤ 5 ps rms | proposed (design target); ratio OPEN ([#28]) |
 | Active power (`tt`, 10 MS/s, 1.2 V) | ≤ 1.2 mW | ≤ 0.6 mW | proposed (design target) |
@@ -110,6 +110,12 @@ signoff requires that evidence at `VREF = VDD`.
 
 **Recorded miss: switch stress.** The 1.672 V `|VDS|` witness exceeds the 1.65 V
 screen. The screen is not relaxed to absorb it. [#28] tracks the repair.
+The same fixture (record `20261229-062018-8da2249`) also reaches terminal
+`|VGB|` = 2.15 V with inputs within 0 to 1.0 V and 2.46 V with the input at
+`VDD`, over the 1.65 V that DR-0004 **assumes** as a terminal screen (the process
+specification states no `VGB` limit). DR-0004 finds `VGB` within the screen while
+the channel is off, argues that the inversion layer screens the oxide otherwise,
+and keeps this an open reliability risk.
 
 **Resistors** use `res_typ`; a design that depends on one also runs `res_bcs`
 and `res_wcs`.

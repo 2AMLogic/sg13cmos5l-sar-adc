@@ -20,9 +20,9 @@ unmerged when read) uses a MIM capacitor. SG13CMOS5L has no MIM capacitor.
 ## Decision
 
 Ratify the supply range, the resolution and full scale, the reference and
-common-mode pin ordering and `VCM` bounds, and the input drive levels when PR #9
-merges. The reference span (`VREF` ≤ `VDD`, `VREF = VDD` nominal) stays proposed
-(see below). Issues #3, #4 and #5 characterized a candidate array, controller
+common-mode pin ordering, `VREFP` ≤ `VDD` ceiling and `VCM` bounds, and the
+input drive levels when PR #9 merges. Qualified operation at the reference span
+(up to `VREF = VDD`, the nominal) stays proposed (see below). Issues #3, #4 and #5 characterized a candidate array, controller
 and sampling switches. [#16] owns the joint reference/VCM drive condition and
 shared mismatch/settling allocation at 1.0 V reference. [#28] owns span
 qualification, input impedance and capacitance, array and converter area,
@@ -53,6 +53,14 @@ of head `a508f0c5acdabf7e0b7a6874e48c0da8a4515015` requested three changes:
 - **`VCM` rail bound.** With a narrow span, `VMID` ± 50 mV could leave the
   references (`VREFP` = 20 mV gives −40 mV). `VCM` is now also held within
   [`VREFN`, `VREFP`], as the sibling draft does.
+
+The reviews of head `1d3a4500a5814abeda94577535379b8c8e37f38f` found that
+moving the span to proposed had also removed the only absolute ceiling on the
+pins: `VREFN` = 0.90 V and `VREFP` = 1.90 V at `VDD` = 1.20 V met every
+ratified bound, while DR-0005's high-reference PMOS has its well at `VDD` and
+would be forward-biased. `VREFP` ≤ `VDD` is therefore part of the ratified pin
+scope, and `VCM`, `VINP` and `VINN`, held within the references, inherit it.
+Qualified operation up to `VREF = VDD` stays proposed ([#28]).
 
 ## Evidence
 
@@ -181,14 +189,14 @@ qualified over the full range that the scope rows allow.
 | Draft row | Outcome | Reason |
 |---|---|---|
 | Supply | kept | Scope choice; the `sg13_lv` devices are the 1.2 V core devices. The [process specification](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/266cbed6138836b16a0e19f3728d1f515007870a/ihp-sg13cmos5l/libs.doc/doc/SG13CMOS5L_os_process_spec.pdf) limit of `VGS` ≤ 1.65 V at 125 °C (as quoted in #5) is above 1.32 V. |
-| Resolution and input | changed | Scope choice. Full scale is stated at input common mode `VMID`; the span limit is proposed (see Decision). |
+| Resolution and input | changed | Scope choice. Full scale is stated at input common mode `VMID`; qualified operation up to `VREF = VDD` is proposed (see Decision). |
 | Sampling rate | kept | ≥ 10 MS/s is a design target (published 10 bit SARs run faster, above). DR-0005 measured trial settling at 1.0 V reference. The rate at the spec span remains to be demonstrated ([#28]). The 25 MS/s stretch applies at every PVT point. It is unproven and does not fit a 2.0 ns decision (below). |
 | ENOB near Nyquist | kept | The ADC10040's 57.8 dB minimum is 1.8 dB above the target and applies at a 3.0 V analog supply. The Liu study reports 57.0 dB, with its own test conditions. |
 | SFDR | kept | A 66 dB SFDR corresponds to a 0.341 mV rms spur at the graded amplitude and counts both HD2 and HD3. The ADC10040 lists its −66.7 dBc near-Nyquist HD3 limit separately from SFDR. |
 | DNL / INL, no mismatch | kept | The 0.75/1.0 LSB bounds screen systematic error. The TI datasheet limits include unit-to-unit variation, which the separate 3σ row must cover. |
 | DNL / INL, 3σ mismatch | kept OPEN | DR-0003 studied required unit matching with an assumed model. [#28] tracks actual spread and the static error split. |
 | Unit capacitor and array | kept OPEN | DR-0003 characterized a 512-unit segmented MoM array per side. [#28] tracks qualification of the candidate. |
-| Reference and common-mode pins | changed | Levels now stated (sibling draft's conditions). The `VCM` tolerance is about the reference midpoint `(VREFP + VREFN)/2` and stays within the references; the span is proposed; performance is qualified with `VREFN` = 0 V. The joint reference/VCM drive decision at 1.0 V is open in [#16], with spec-span qualification in [#28]. |
+| Reference and common-mode pins | changed | Levels now stated (sibling draft's conditions). The `VCM` tolerance is about the reference midpoint `(VREFP + VREFN)/2` and stays within the references; `VREFP` ≤ `VDD` is a ratified pin ceiling; qualified operation at the spec span is proposed; performance is qualified with `VREFN` = 0 V. The joint reference/VCM drive decision at 1.0 V is open in [#16], with spec-span qualification in [#28]. |
 | Comparator requirement | changed | See below. |
 | Clock | changed | Both columns specify independent random aperture jitter. The budget uses 10 ps rms at target. Duty and edge values are assumed from the sibling draft. [#28] tracks the clock ratio after #4 routed the 13-clock controller. |
 | Active power | kept | 234 fJ/conversion-step at ENOB 9.0, far above Liu's part, so it is loose on purpose. The power row requires a measurement on the extracted converter. |
@@ -260,7 +268,8 @@ track the repair in its own issue. Applied here:
 - The timing misses at 25 MS/s and at 55 % duty are listed in the spec
   ("Sampling rate"); [#28] tracks them.
 - The 1.672 V `|VDS|` switch-stress witness against the 1.65 V screen is a
-  disclosed miss; [#28] tracks it.
+  disclosed miss; [#28] tracks it. The spec also carries DR-0004's terminal
+  `|VGB|` result against its assumed screen.
 
 ## Alternatives considered
 

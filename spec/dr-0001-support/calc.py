@@ -49,7 +49,7 @@ def main():
     print(f"signal rms at {DBFS:.0f} dBFS: {SIGNAL_RMS:.1f} LSB")
 
     lo = lsb(VDD_LO)
-    print("\n== Allowed totals and single terms at minimum VREF, -1 dBFS")
+    print("\n== Allowances beyond ideal quantization, and single terms, at minimum VREF, -1 dBFS")
     print("(the split between sources is sim/adc-model/params.py, not this script)")
     for name, sndr, comp, t_j, fs, sfdr, vref in (
         ("target", 56.0, 0.50e-3, 10e-12, FS, 66.0, VDD_LO),
@@ -60,7 +60,7 @@ def main():
         fin = params.CYCLES / params.RECORD * fs
         c, j = comp / lo, jitter_rms(SIGNAL_RMS, fin, t_j)
         spur = SIGNAL_RMS / 10 ** (sfdr / 20)
-        print(f"{name} (VREF {vref:.2f} V): SNDR {sndr:.2f} dB -> total {total:.3f} LSB = {total * lo * 1e3:.3f} mV rms")
+        print(f"{name} (VREF {vref:.2f} V): SNDR {sndr:.2f} dB -> allowed beyond ideal quantization {total:.3f} LSB = {total * lo * 1e3:.3f} mV rms")
         print(f"  comparator {comp * 1e3:.2f} mV = {c:.3f} LSB")
         print(f"  independent jitter {t_j * 1e12:.0f} ps at fin = {fin / 1e6:.6f} MHz = {j:.3f} LSB = {j * lo * 1e3:.3f} mV rms")
         print(f"  largest spur at {sfdr:.0f} dBc = {spur:.3f} LSB = {spur * lo * 1e3:.3f} mV rms")
