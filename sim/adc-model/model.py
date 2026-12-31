@@ -107,6 +107,11 @@ def spectrum_metrics(codes, cycles=p.CYCLES):
     }
 
 
+def sfdr_passes(sfdr_db, limit_db):
+    """Grade the unrounded SFDRs from independent seeded runs at one PVT point."""
+    return len(sfdr_db) >= 3 and all(value >= limit_db for value in sfdr_db)
+
+
 def ramp(per_code=64, overdrive=32):
     """Uniform ramp, `per_code` samples per ideal code.
 

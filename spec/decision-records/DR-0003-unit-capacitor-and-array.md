@@ -16,10 +16,15 @@
 2. **Array:** 512 units per side, upper 4 bits thermometer (15 elements of 32
    units), lower 5 bits binary (16, 8, 4, 2, 1) and a 1-unit dummy. Switching
    is DR-0002's merged-capacitor scheme, unchanged in its levels.
-3. **Requirement on the capacitor** (assumed matching model, see below): local
-   random mismatch of this unit **sigma(C)/C <= 1.0 % (1 sigma)**. On its
-   15 um2 active area that is an area coefficient **A_C <= 3.9 %.um**. No PDK or
-   silicon figure says whether the process meets it.
+3. **Proposed requirement at the budget's 1.08 V reference**, conditional on
+   the settling reservation (measured only at the 50 % duty strobe, 3.125 ns;
+   the allowed 45 % duty is open) and assumed matching model below: local random
+   mismatch of this unit **sigma(C)/C <= 0.76 % (1 sigma)**. On its
+   15 µm² active area that is a single-device area coefficient
+   **A_C ≤ 2.9 %·µm**, rounded down using `sigma_u = A_C / sqrt(area)`.
+   For a difference between two identical, independently varying units, the
+   pair-referred coefficient is `sqrt(2) * A_C`. The derivation is below.
+   Meeting this requirement still needs process or silicon evidence.
 4. **No trim and no redundancy in the first design.** See "If matching is worse".
 
 ## Capacitor evidence
@@ -84,7 +89,13 @@ sigma_u, so m units have sigma_u / sqrt(m). No gradient. To first order the
 largest binary carry has sigma(DNL) = sigma_u * sqrt(511 / 2) LSB.
 
 "3 sigma" is read as: at least 99.73 % of converters meet the bound at every
-code. 20 000 drawn converters per point.
+code. 20 000 drawn converters per point. DNL and INL are graded as
+[target-spec.md](../target-spec.md) defines them, against the least-squares
+best-fit line through the 1023 transitions
+([record](../../sim/cdac/records/20261231-133042.json)). It supersedes the
+static columns of the [previous record](../../sim/cdac/records/20261231-071157.json),
+which used the end-point line: that gave 2.94 % for the segmented array's
+INL < 1.0 limit, against 3.59 % on the specified fit.
 
 Largest sigma_u:
 
@@ -94,17 +105,58 @@ INL bounds with zero mismatch (see "Array comparison"). The binary and
 segmented rows have no internal node; capacitance on their top node only scales
 the input and the DAC alike.
 
-| Array | Units per side | DNL < 0.75 | INL < 1.0 | DNL < 0.5 (stretch) | SNDR-budget share: INL <= 0.128 LSB rms |
+| Array | Units per side | DNL < 0.75 | INL < 1.0 | DNL < 0.5 (stretch) | First run, superseded: INL <= 0.128 LSB rms |
 |---|---|---|---|---|---|
-| plain binary | 512 | 1.57 % | 1.74 % | 1.05 % | 0.51 % |
-| **segmented 4 + 5** | 512 | 3.58 % | 2.94 % | 2.38 % | **1.05 %** |
-| split 5 + 4, bridge (ideal limit) | 48.1 | 0.39 % | 0.45 % | 0.26 % | 0.13 % |
+| plain binary | 512 | 1.57 % | 1.81 % | 1.05 % | 0.51 % |
+| **segmented 4 + 5** | 512 | 3.58 % | 3.59 % | 2.38 % | 1.05 % |
+| split 5 + 4, bridge (ideal limit) | 48.1 | 0.39 % | 0.47 % | 0.26 % | 0.13 % |
 
-The last column comes from `spec/error-budget.md` (proposed), which gives CDAC
-mismatch and reference settling 0.25 mV rms together. All of it is given to
-mismatch here, so 1.05 % is an upper limit: the requirement is rounded down to
-1.0 % and reference settling is still to be budgeted (#5). The static DNL and
-INL bounds alone would allow 2.9 %.
+The last column is the first run (`sim/cdac/matching.json`): 0.128 LSB rms at
+-0.5 dBFS, all of the allocation given to mismatch. It is kept as evidence and
+superseded as a limit by the section below. The static DNL and INL bounds alone
+would allow 3.5 % (rounded down; DNL < 0.75 limits at 3.58 %).
+
+## Revision at the budget's scale
+
+`spec/error-budget.md` (proposed) gives CDAC mismatch and reference settling
+0.25 mV rms together, at `VREF` = 1.08 V (LSB 2.109 mV) and a -1 dBFS tone. The
+first run used 0.128 LSB and -0.5 dBFS. At the budget's tone, 1.0 % unit
+mismatch in the segmented array gives 0.1197 LSB = 0.2525 mV rms at 99.73 %,
+more than the whole allocation before any settling error.
+
+The terms share the allocation linearly because both can depend on the signal.
+The [earlier matching run](../../sim/cdac/records/20261229-034336.json)
+assumed settling of 0.050 mV rms and left 0.200 mV for mismatch, giving the
+segmented array a 0.79 % unit limit. DR-0005's `drive5` bench at 1.0 V
+reference reached **0.056772 mV rms** at 3.125 ns in the worst of 45 corners
+(`ss`, 1.08 V supply, 125 °C). The earlier split would spend 0.256772 mV
+of the shared 0.250 mV.
+[Settling reports](../../sim/cdac-switching/records/20261231-operating-grid-completion/README.md)
+
+Reserve **0.0568 mV rms** for settling, rounding up the worst corner. That
+leaves **0.1932 mV rms** for mismatch, or 0.09159 LSB at the budget's 1.08 V
+reference. Repeating the 20,000-draw study at −1 dBFS with seed 3 gives:
+
+| Array | Largest sigma_u, 0.09159 LSB rms at −1 dBFS |
+|---|---|
+| plain binary | 0.353 % |
+| **segmented 4 + 5** | **0.765 %** |
+| split 5 + 4, bridge (ideal limit) | 0.090 % |
+
+The [matching record](../../sim/cdac/records/20261231-133042.json) gives the
+conditional 0.76 % unit requirement (rounded down). Issue #16 owns review of
+the joint 5 Ω reference / 2.5 Ω VCM drive condition and allocation at 1.0 V.
+The reservation comes from the 50 % duty fixture only. The clock row allows
+45 to 55 % duty, so at 10 MS/s and 16 clocks the earliest comparator strobe is
+`0.45 × 6.25 ns` = **2.8125 ns**, and settling there is not measured (the
+archived strobes are 3.125 and 3.5 ns). The 0.1932 mV mismatch share and the
+0.76 % unit limit are therefore conditional on the 50 % fixture, with 45 %
+open. At each proposed `VREF = VDD` span, #28 must measure the worst per-corner
+settling rms at the earliest allowed strobe (and at 3.125 ns) with the
+qualified source and extracted load. The mismatch allowance is then what the
+limiting duty and corner leave of the 0.250 mV, regraded with that span's LSB.
+A different clock ratio moves the earliest strobe to 45 % of its bit period.
+The PDK supplies no mismatch distribution for a yield claim.
 
 ## Array comparison
 
@@ -116,9 +168,9 @@ INL bounds alone would allow 2.9 %.
 | Load at the top plate, seen by the comparator (model) | 10.15 pF | 10.15 pF | 0.64 pF |
 | MSB step to 0.1 LSB input-referred, 1 kohm MSB switch | 5.08 ns | 5.08 ns | 0.46 ns |
 | Same, 500 ohm | 2.57 ns | 2.57 ns | 0.29 ns |
-| Peak DNL / INL, model shunt, zero mismatch | 0 / 0 LSB | 0 / 0 LSB | **2.12 / 4.10 LSB (fails)** |
-| Allowed sigma_u (budget share) | 0.51 % | 1.05 % | 0.13 % (ideal limit) |
-| Capacitor area needed at equal A_C, relative | 4.3 | 1 | 6.3 (ideal limit) |
+| Peak DNL / INL, model shunt, zero mismatch | 0 / 0 LSB | 0 / 0 LSB | **2.10 / 2.16 LSB (fails)** |
+| Allowed sigma_u (proposed split at 1.08 V) | 0.35 % | 0.76 % | 0.09 % (ideal limit) |
+| Capacitor area needed at equal A_C, relative | 4.7 | 1 | 6.7 (ideal limit) |
 | Extra cost | none | thermometer decode in the switch drivers | non-unit bridge, internal-node parasitic |
 
 Settling and input load: `sim/cdac-settling` (ideal resistive switches, no
@@ -134,11 +186,12 @@ accepts about twice the mismatch.
 
 **Split is rejected.** Capacitance to substrate on its internal node shifts the
 lower weights, and no gain correction removes it: 1 % of the lower array's
-capacitance gives 0.27 LSB INL, 2 % gives 0.54, 5 % gives 1.31. The bench's
+capacitance gives 0.14 LSB INL, 2 % gives 0.28, 5 % gives 0.69, 10 % gives 1.32. The bench's
 nominal circuit (16/15 bridge, model shunt of 17.4 % per lower unit) gives
-2.116 LSB peak DNL and 4.099 LSB peak INL with no mismatch at all, against
+2.103 LSB peak DNL and 2.163 LSB peak INL with no mismatch at all, against
 bounds of 0.75 and 1.0. The field solve's smaller figure for the same terminal,
-3.7 %, still gives about 0.98 LSB INL. A re-sized bridge could cancel a known
+3.7 %, gives 0.50 LSB DNL and 0.52 LSB INL, inside both bounds before
+mismatch, so the nominal failure depends on which figure is right. A re-sized bridge could cancel a known
 parasitic; that is not studied, and the bridge is not a unit capacitor. Even in
 its ideal limit, for the same matching coefficient, the split array needs more
 total capacitor area than the segmented array, not less.
@@ -149,22 +202,24 @@ total capacitor area than the segmented array, not less.
   four sample clocks (25 ns) and 7.6 time constants the whole sampling path
   needs about 380 ohm (#5).
 - **The comparator's source capacitance is 10.15 pF**, above the 1 to 8 pF range
-  in `spec/comparator-requirement.md` (#6). The array's attenuation, 1/0.852 =
-  1.17 from input to top plate, also exceeds the "up to 1.1" assumed there (R9);
-  the 0.50 mV noise bound then refers to 0.59 mV, against 0.597 mV (#6).
-- **Settling:** the MSB switch needs about 580 ohm or less to fit 3 ns (#5).
+  first written in `spec/comparator-requirement.md` (#6). The array's attenuation, 1/0.852 =
+  1.17 from input to top plate, also exceeds the "up to 1.1" first assumed
+  there. With 100 fF of comparator input the referral is 1.1855 for the
+  array alone and 1.3991 with the 12 pF source used to model wiring.
+  The comparator requirement gives separate pin limits for each load.
+- **Settling:** the ideal-switch estimate for the MSB path is about 580 ohm
+  for 3 ns. DR-0005 measures the loaded, shared reference with the decode.
 - A smaller unit lowers both, and tightens nothing in sigma terms, but raises
   sigma for the same A_C. The PCell floor (2 x 2 um, 3.6 fF) is the limit.
-- DR-0002's switch table is per binary capacitor. For the upper four bits #5
-  must decode the decided bits into 15 elements.
+- DR-0005 implements the decode of DR-0002's upper four bits into 15 elements.
 
 ## If matching is worse than assumed
 
 | Actual sigma_u of the unit | Effect | Action |
 |---|---|---|
-| <= 1.0 % | requirement met | none |
-| 1.0 to 2.9 % | static DNL/INL still pass at 3 sigma; the SNDR budget's CDAC term does not | re-open the error budget; ENOB may fall short |
-| > 2.9 % | DNL/INL fail | calibration is needed |
+| <= 0.76 % | within proposed mismatch share at 1.08 V in the assumed model | verify settling and unit spread |
+| > 0.76 to 3.5 % | outside proposed unit limit, within assumed-model static DNL/INL limits | regrade the shared budget; ENOB may fall short |
+| > 3.5 % | approaches or exceeds the assumed-model static limits (DNL 3.58 %, INL 3.59 %) | regrade static linearity and evaluate calibration if it fails |
 
 Four times the unit area would halve sigma_u if the area law holds, but costs
 about 36 pF per side, so it is not the remedy. Capacitor trim is not either:

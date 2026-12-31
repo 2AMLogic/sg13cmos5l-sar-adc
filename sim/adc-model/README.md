@@ -16,7 +16,12 @@ python3 sim/adc-model/budget.py --write          # regenerate spec/error-budget.
 static ramp (DNL, INL, missing codes). Each record states its settings and
 conventions. Records are append-only.
 
-**Late decisions.** A decision slower than the window (`params.T_WINDOW`) is
+**Linearity reference.** The model's `DNL` and `INL` use an end-point line. The
+signoff definition in `spec/target-spec.md` uses a least-squares best-fit line,
+so the two differ: a symmetric bow reads higher end-point than best-fit. Do not
+compare an `INL` figure in a record with the spec bound.
+
+**Late decisions.** A decision slower than the window (`params.T_WINDOW`, strobe to latest capture) is
 taken as the comparator's reset state: the bit is 0, later trials continue
 without that weight, and `convert()` returns the late bit numbers. The code
 stays in the metrics, and the report counts late conversions. A real capture

@@ -79,6 +79,29 @@ class Identity(unittest.TestCase):
                 grade.render(pathlib.Path(tmp))
 
 
+class SettlingAllocation(unittest.TestCase):
+    def test_reservation_covers_the_worst_drive5_corner_at_the_strobe(self):
+        records = pathlib.Path(__file__).with_name("records")
+        points = {"slow": {}, "drive5": {}}
+        circuits = set()
+        for name in ("20261230-isolated-well-grid", "20261231-operating-grid-completion"):
+            for bench, accumulated in points.items():
+                report, samples, _ = grade.load(records / name, bench)
+                circuits.add(grade.circuit_of(report, bench))
+                self.assertTrue(accumulated.keys().isdisjoint(samples))
+                accumulated.update(samples)
+        self.assertEqual(len(circuits), 1)
+        self.assertEqual(len(points["slow"]), grade.GRID)
+        self.assertEqual(points["drive5"].keys(), points["slow"].keys())
+
+        for corner, slow in points["slow"].items():
+            with self.subTest(corner=corner):
+                self.assertIsNone(grade.baseline_fault(slow))
+                errors = grade.errors(points["drive5"][corner], slow, "a")
+                measured = grade.rms(errors.values()) * grade.LSB
+                self.assertLessEqual(measured, grade.adc_params.REFERENCE_SETTLING_ALLOWANCE)
+
+
 class Baseline(unittest.TestCase):
     def test_intended_levels_pass(self):
         self.assertIsNone(grade.baseline_fault(ideal_slow()))

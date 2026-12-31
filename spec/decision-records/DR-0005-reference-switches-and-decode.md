@@ -58,8 +58,9 @@ cross-check](../../sim/cdac-switching/records/20261231-operating-grid-completion
 | 5 / 2.5 | 45/45 | 45/45 | 0.07267 / 0.04024 | 45 / 45 | 0 / 0 | 0.035 / 0.034 |
 
 Over all 45 corners (1350 trials), the paired finite-minus-ideal RMS is 0.019 / 0.019 mV. The
-worst individual finite-source corner RMS is 0.0568 / 0.0511 mV. Linear reservation against the
-shared 0.25 mV row leaves 0.1932 mV for mismatch, pending review. [Settling and sign
+worst individual finite-source corner RMS is 0.056772 mV at 3.125 ns (`ss`, 1.08 V supply,
+125 °C), and 0.0511 mV at 3.5 ns. Reserving 0.0568 mV against the shared 0.250 mV row leaves
+0.1932 mV for mismatch by linear subtraction, pending review in #16. [Settling and sign
 tables](../../sim/cdac-switching/records/20261231-operating-grid-completion/settling.md)
 
 | Bench | Largest direct pair (V), device and corner | Largest \|VGS\| (V), device and corner | Input-off to VCM-on (ps) | Clamp-off to input-off (ps) | Max overlap / parking | Correct trial gates | Maximum net VREFP / VREFN / VCM charge (pC) |
@@ -154,12 +155,11 @@ added grounded capacitors. A frequency-dependent reference driver, package induc
 ESR/ESL and an external reservoir would need their own source model. The drive proposal describes
 one tested combination.
 
-DR-0003 assigns 0.25 mV RMS to CDAC mismatch, the full row shared with reference settling in the
-error budget. The finite-source residual already consumes part of that row. The proposed
-resolution is to measure mismatch and its correlation with the settled residual, then specify a
-joint allowance against the same 0.25 mV total. Until the correlation is demonstrated, reserving
-the measured settling RMS by linear subtraction provides a conservative design target. The
-finite-minus-ideal RMS isolates the incremental source contribution and is already included in the
+DR-0003 now uses the 0.1932 mV mismatch share at the budget's 1.08 V reference.
+The settling evidence for this split uses a **1.0 V reference at all supply voltages**.
+Issue #28 tracks stress, per-corner settling and mismatch qualification at the proposed
+`VREF = VDD` spans and final loads. The finite-minus-ideal RMS isolates the
+incremental source contribution and is already included in the
 total finite-source RMS. The allocation and drive proposal require distinct EE and market reviews
 and operator ratification. [Error budget](../error-budget.md) and
 [DR-0003](DR-0003-unit-capacitor-and-array.md)
