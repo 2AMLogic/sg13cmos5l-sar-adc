@@ -66,7 +66,7 @@ using IHP SG13CMOS5L, not just this repo.
 |---|---|---|---|
 | Supply | 1.2 V ± 10 % (`sg13_lv` devices), −40 °C to 125 °C | — | RATIFIED (scope) |
 | Resolution and input | 10 bit, fully differential, ±`VREF` full scale at input common mode `VMID`. Span: `VREF` ≤ `VDD` | — | RATIFIED (scope): resolution and full scale. proposed (design target): span ([#28]) |
-| Sampling rate | ≥ 10 MS/s at every PVT point | ≥ 25 MS/s at `tt`, 27 °C, 1.2 V | proposed (design target) |
+| Sampling rate | ≥ 10 MS/s at every PVT point | ≥ 25 MS/s at every PVT point | proposed (design target). Stretch unproven at every point; 2.0 ns decision misses its half bit period ([#28]) |
 | ENOB near Nyquist | ≥ 9.0 bit (SNDR ≥ 56.0 dB), post-layout, with independent random jitter | ≥ 9.4 bit with the same jitter model | proposed (design target) |
 | SFDR | ≥ 66 dB | ≥ 72 dB | proposed (design target) |
 | DNL / INL, no mismatch | \|DNL\| < 0.75 LSB, no missing codes; \|INL\| < 1.0 LSB, at every PVT point | \|DNL\| < 0.5 LSB | proposed (design target) |

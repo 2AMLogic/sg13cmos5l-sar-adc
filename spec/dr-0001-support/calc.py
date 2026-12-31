@@ -63,18 +63,18 @@ def main():
         print(f"  independent jitter {t_j * 1e12:.0f} ps at fin = {fin / 1e6:.6f} MHz = {j:.3f} LSB = {j * lo * 1e3:.3f} mV rms")
         print(f"  largest spur at {sfdr:.0f} dBc = {spur:.3f} LSB = {spur * lo * 1e3:.3f} mV rms")
 
-    # Stretch remainder at its own grading point (25 MS/s, 27 C, 1.20 V, 5 ps):
+    # Stretch remainder at its tightest point (25 MS/s, 125 C, 1.08 V, 5 ps):
     # independent terms leave the budget in power.
-    nom = lsb(VDD)
+    nom = lsb(VDD_LO)
     fin = params.CYCLES / params.RECORD * FS_STRETCH
     signal = SIGNAL_RMS * nom
     allowed = budget_lsb(sndr_db(9.4)) * nom
-    kt_c_27 = math.sqrt(2 * K_B * 300.15 / 1e-12)
+    kt_c_hot = math.sqrt(2 * K_B * 398.15 / 1e-12)
     j5, j10 = (jitter_rms(signal, fin, t) for t in (5e-12, 10e-12))
-    left = math.sqrt(allowed**2 - 0.30e-3**2 - j5**2 - kt_c_27**2)
-    worse = math.sqrt(nom**2 / 12 + 0.30e-3**2 + j10**2 + kt_c_27**2)
-    print(f"stretch at 25 MS/s, 1.20 V: allowed beyond quantization {allowed * 1e3:.3f} mV rms")
-    print(f"  jitter 5 ps {j5 * 1e3:.3f} mV rms, kT/C at 1 pF per side {kt_c_27 * 1e3:.3f} mV rms")
+    left = math.sqrt(allowed**2 - 0.30e-3**2 - j5**2 - kt_c_hot**2)
+    worse = math.sqrt(nom**2 / 12 + 0.30e-3**2 + j10**2 + kt_c_hot**2)
+    print(f"stretch at 25 MS/s, 1.08 V, 125 C: allowed beyond quantization {allowed * 1e3:.3f} mV rms")
+    print(f"  jitter 5 ps {j5 * 1e3:.3f} mV rms, kT/C at 1 pF per side {kt_c_hot * 1e3:.3f} mV rms")
     print(f"  left for reference and distortion = {left * 1e3:.3f} mV rms")
     print(f"  with 10 ps and the noise terms alone: SNDR {20 * math.log10(signal / worse):.2f} dB")
 

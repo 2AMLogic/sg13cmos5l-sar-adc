@@ -34,7 +34,7 @@ review history for issue #1.
 |---|---|---|---|
 | Supply | 1.2 V ± 10 % (`sg13_lv` devices), −40 °C to 125 °C | — | RATIFIED (scope) |
 | Resolution and input | 10 bit, fully differential, ±`VREF` full scale at input common mode `VMID`. Span: `VREF` ≤ `VDD` | — | RATIFIED (scope): resolution and full scale. proposed (design target): span ([#28]) |
-| Sampling rate | ≥ 10 MS/s at every PVT point | ≥ 25 MS/s at `tt`, 27 °C, 1.2 V | proposed (design target) |
+| Sampling rate | ≥ 10 MS/s at every PVT point | ≥ 25 MS/s at every PVT point | proposed (design target). Stretch unproven at every point; 2.0 ns decision misses its half bit period ([#28]) |
 | ENOB near Nyquist | ≥ 9.0 bit (SNDR ≥ 56.0 dB), post-layout, with independent random jitter | ≥ 9.4 bit with the same jitter model | proposed (design target) |
 | SFDR | ≥ 66 dB | ≥ 72 dB | proposed (design target) |
 | DNL / INL, no mismatch | \|DNL\| < 0.75 LSB, no missing codes; \|INL\| < 1.0 LSB, at every PVT point | \|DNL\| < 0.5 LSB | proposed (design target) |
@@ -64,7 +64,7 @@ layout for signoff; only the extracted result settles the row.
 |---|---|---|---|---|---|
 | Supply | `V3` | `T3` | `MOS5`, `cap_typ` | per graded row | both |
 | Resolution and input | `V3` | `T3` | `MOS5`, `cap_typ` | standard | both |
-| Sampling rate | `V3`; stretch 1.20 V | `T3`; stretch 27 °C | `MOS5`; stretch `mos_tt`; `cap_typ` | standard | both |
+| Sampling rate | `V3` | `T3` | `MOS5`, `cap_typ` | standard | both |
 | ENOB near Nyquist | `V3` | `T3` | `MOS5`, `cap_typ` | standard | extracted |
 | SFDR | `V3` | `T3` | `MOS5`, `cap_typ` | standard | extracted |
 | DNL / INL, no mismatch | `V3` | `T3` | `MOS5`, `cap_typ` | standard | both |
@@ -108,6 +108,9 @@ integrated circuit at the claimed span, with justified terminal limits and
 per-corner settling measurements under the specified drive. Performance
 signoff requires that evidence at `VREF = VDD`.
 
+**Recorded miss: switch stress.** The 1.672 V `|VDS|` witness exceeds the 1.65 V
+screen. The screen is not relaxed to absorb it. [#28] tracks the repair.
+
 **Resistors** use `res_typ`; a design that depends on one also runs `res_bcs`
 and `res_wcs`.
 
@@ -123,18 +126,19 @@ calibration.
 
 **Dynamic rows.** Differential sine at `f_in = (2047/4096)·f_S`, −1 dBFS, 4096
 consecutive codes after at least 512 discarded, rectangular window, device
-noise on, at least 3 seeded runs per point, with an ideal clock. For target
-and stretch, use independent, identically distributed, zero-mean sampling-time
+noise on, at least 3 seeded runs per point. For target and stretch, use independent, identically distributed, zero-mean sampling-time
 errors with rms `σ_t`, independent of input phase and converter error. To first order
 the expected jitter error power on the sine is `(2π·f_in·A_rms·σ_t)²`.
-For each run compute `SNDR_dB = −10·log10(10^(−SNDR_ideal_dB/10) + (2π·f_in·σ_t)²)`.
+For `ENOB`/`SNDR`, simulate with an ideal clock. For each run compute `SNDR_dB = −10·log10(10^(−SNDR_ideal_dB/10) + (2π·f_in·σ_t)²)`.
 Grade the mean corrected SNDR in dB and derive ENOB from that mean.
-Grade SFDR on the simulated ideal-clock spectrum.
+Grade SFDR on separate runs whose sampling instants carry a seeded sequence of
+those errors at the column's `σ_t`, and record the seed and `σ_t`. An
+ideal-clock spectrum does not grade `SFDR`.
 
 | Column | `f_S` | Points | `σ_t` (rms) |
 |---|---|---|---|
 | Target | 10 MS/s | those of the test-conditions table | 10 ps, the `Clock` target: 0.214 mV rms at `VREF` = 1.08 V |
-| Stretch (`ENOB`, `SFDR`) | 25 MS/s | `mos_tt`, `cap_typ`, 27 °C, 1.20 V | 5 ps, the `Clock` stretch: 0.297 mV rms at `VREF` = 1.20 V |
+| Stretch (`ENOB`, `SFDR`) | 25 MS/s | those of the test-conditions table | 5 ps, the `Clock` stretch: 0.267 mV rms at `VREF` = 1.08 V |
 
 Both ENOB/SNDR limits apply to the stated random-clock model. Periodic or
 phase-correlated timing errors require grading the sampled waveform with
@@ -181,6 +185,16 @@ converter result covers the full `VCM` and input tolerances until it is closed.
 **Sampling rate.** Met at a point when the target values of `ENOB`, `SFDR` and
 the no-mismatch `DNL`/`INL` rows pass there at that rate. This also holds for the
 25 MS/s stretch rate, with the target column's 10 ps independent random jitter.
+
+**Recorded timing misses.** No converter result exists, so the 25 MS/s stretch
+and both `SFDR` columns are unproven at every PVT point. The limits stay; [#28]
+tracks the repair.
+
+- At 25 MS/s half a bit period is 1.538 ns (13 clocks) or 1.250 ns (16 clocks).
+  The 2.0 ns comparator decision fits neither.
+- The 2.29 ns decision-and-routing allowance assumes 50 % duty at 10 MS/s with
+  16 clocks. At 55 % duty the strobe moves to 3.438 ns, leaving 1.981 ns, short
+  of the 2.0 ns decision before any routing delay.
 
 **Power.** `VDD` times the average supply current over at least 1024
 conversions with the dynamic-row stimulus. External reference and clock sources

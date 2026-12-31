@@ -71,12 +71,13 @@ rms). `SNDR ≥ 56.0 dB` allows 0.890 mV (0.422 LSB) rms beyond ideal
 quantization. The budget totals 1.032 mV against 1.079 mV allowed, quantization
 included: 56.38 dB.
 
-The budget does not cover the stretch values. They are graded at 25 MS/s,
-`tt`, 27 °C, 1.20 V with 5 ps rms independent random jitter (spec, "Dynamic rows"). There 58.35 dB
-allows 0.616 mV beyond quantization; 0.30 mV of comparator noise, 0.297 mV of
-jitter error and 1 pF of kT/C (0.091 mV) leave, removed in power, 0.44 mV for
-reference and distortion. With the target column's 10 ps the same noise terms
-alone give 57.99 dB, under 58.35 dB, so each column carries its own jitter.
+The budget does not cover the stretch values. They are graded at 25 MS/s at
+every PVT point with 5 ps rms independent random jitter (spec, "Dynamic rows").
+At the smallest LSB (1.08 V) and 125 °C, 58.35 dB allows 0.554 mV beyond
+quantization; 0.30 mV of comparator noise, 0.267 mV of jitter error and 1 pF of
+kT/C (0.105 mV) leave, removed in power, 0.367 mV for reference and distortion.
+With the target column's 10 ps the same noise terms alone give 57.87 dB,
+under 58.35 dB, so each column carries its own jitter.
 
 kT/C stays within 0.05 LSB if the array is at least 988 fF per side. That is a
 load criterion for the array qualification in [#28].
@@ -124,10 +125,10 @@ disagreed with them. The rule now:
   with the 5 mV share, and 107 µV on this array, all over. The alternative,
   loosening the rows instead, was not taken. Routing is not counted in `k`. The
   issue filed upstream quotes the earlier figures.
-- **`SFDR` is scoped to an ideal clock.** A 5 ps rms timing modulation can
-  produce a spur that misses 72 dB at the stretch point. A clock with
-  periodic modulation needs its own spectral test. The independent random
-  jitter correction is used only for `ENOB`/`SNDR`.
+- **`SFDR` is graded with the clock jitter**, as seeded independent errors on
+  the sampling instants. The analytic correction is used only for
+  `ENOB`/`SNDR`. A 5 ps rms periodic timing modulation can produce a spur that
+  misses 72 dB; a clock with such modulation needs its own spectral test.
 
 The behavioral-model run record made before this change stays as it is, at its
 stated 1.0 V and −0.5 dBFS. A later record in `sim/adc-model/records/` repeats
@@ -173,7 +174,7 @@ qualified over the full range that the scope rows allow.
 |---|---|---|
 | Supply | kept | Scope choice; the `sg13_lv` devices are the 1.2 V core devices. The [process specification](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/266cbed6138836b16a0e19f3728d1f515007870a/ihp-sg13cmos5l/libs.doc/doc/SG13CMOS5L_os_process_spec.pdf) limit of `VGS` ≤ 1.65 V at 125 °C (as quoted in #5) is above 1.32 V. |
 | Resolution and input | changed | Scope choice. Full scale is stated at input common mode `VMID`; the span limit is proposed (see Decision). |
-| Sampling rate | kept; stretch changed | ≥ 10 MS/s is a design target (published 10 bit SARs run faster, above). DR-0005 measured trial settling at 1.0 V reference. The rate at the spec span remains to be demonstrated ([#28]). The stretch is now stated at `tt`, 27 °C, 1.2 V, as the sibling draft does. An unqualified 25 MS/s had no basis. It also does not fit a 2.0 ns decision (below). |
+| Sampling rate | kept | ≥ 10 MS/s is a design target (published 10 bit SARs run faster, above). DR-0005 measured trial settling at 1.0 V reference. The rate at the spec span remains to be demonstrated ([#28]). The 25 MS/s stretch applies at every PVT point. It is unproven and does not fit a 2.0 ns decision (below). |
 | ENOB near Nyquist | kept | The ADC10040's 57.8 dB minimum is 1.8 dB above the target and applies at a 3.0 V analog supply. The Liu study reports 57.0 dB, with its own test conditions. |
 | SFDR | kept | A 66 dB ideal-clock SFDR corresponds to a 0.341 mV rms spur at the graded amplitude and counts both HD2 and HD3. The ADC10040 lists its −66.7 dBc near-Nyquist HD3 limit separately from SFDR. |
 | DNL / INL, no mismatch | kept | The 0.75/1.0 LSB bounds screen systematic error. The TI datasheet limits include unit-to-unit variation, which the separate 3σ row must cover. |
@@ -235,6 +236,23 @@ figure was borrowed. Neither value fits a half-period at 25 MS/s, so the
 stretch rate needs a faster comparator or a different schedule. DR-0005 measured
 DAC settling at the target-rate strobe with a 1.0 V reference. [#28] tracks
 verification at the spec span.
+
+## Operator ruling on recorded misses (2026-12-31)
+
+The [ruling](https://github.com/2AMLogic/sg13cmos5l-sar-adc/pull/9#issuecomment-8254711658):
+do not relax a limit to absorb a miss; keep the limit, record the miss and
+track the repair in its own issue. Applied here:
+
+- The comparator decision stays 2.0 ns, as in
+  [`comparator-requirement.md`](../comparator-requirement.md). The 1.7 ns it
+  replaces in the draft README table was borrowed.
+- The 25 MS/s stretch and `SFDR` are graded at every PVT point with clock
+  jitter. An earlier text narrowed the stretch to `tt`, 27 °C, 1.2 V and graded
+  `SFDR` with an ideal clock. All are unproven.
+- The timing misses at 25 MS/s and at 55 % duty are listed in the spec
+  ("Sampling rate"); [#28] tracks them.
+- The 1.672 V `|VDS|` switch-stress witness against the 1.65 V screen is a
+  disclosed miss; [#28] tracks it.
 
 ## Alternatives considered
 

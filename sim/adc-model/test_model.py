@@ -111,9 +111,16 @@ class TargetSpec(unittest.TestCase):
         self.assertEqual(self.table(self.root / "README.md", self.target_header),
                          self.table(self.spec, self.target_header))
 
+    def test_stretch_is_graded_at_every_pvt_point(self):
+        text = self.spec.read_text()
+        rate = next(l for l in text.splitlines() if l.startswith("| Sampling rate |"))
+        self.assertIn("25 MS/s at every PVT point", rate)
+        dynamic = next(l for l in text.splitlines() if l.startswith("| Stretch ("))
+        self.assertIn("| those of the test-conditions table |", dynamic)
+
     def test_jitter_grades_use_phase_independent_error_in_both_columns(self):
         spec = self.spec.read_text()
-        for fs, vref, sigma_t in ((p.FS, p.VREF, p.CLOCK_JITTER), (25e6, 1.2, 5e-12)):
+        for fs, vref, sigma_t in ((p.FS, p.VREF, p.CLOCK_JITTER), (25e6, 1.08, 5e-12)):
             with self.subTest(fs=fs):
                 peak = vref * 10 ** (p.TONE_DBFS / 20)
                 fin = fs * p.CYCLES / p.RECORD
