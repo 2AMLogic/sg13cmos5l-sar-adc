@@ -1,6 +1,6 @@
 # DR-0001: Target specification of the ten-bit SAR ADC on IHP SG13CMOS5L
 
-- **Status**: proposed
+- **Status**: RATIFIED (scope only)
 - **Date**: 2026-12-28
 - **Decided by**: Builder agent, issue #1. Ratification follows `CLAUDE.md`: an
   EE review and a market review on the PR head (this record changes spec rows),
@@ -19,10 +19,16 @@ unmerged when read) uses a MIM capacitor. SG13CMOS5L has no MIM capacitor.
 
 ## Decision
 
-Propose the table in [`spec/target-spec.md`](../target-spec.md), mirrored in
-`README.md`. No row is ratified by this text. Rows marked `proposed (scope)`
-are offered for ratification, including the stated parts of the two rows that
-still have an open impedance. Design targets and OPEN rows are not.
+Ratify the supply range, resolution and differential input range, reference
+and common-mode pin levels, and input drive levels when PR #9 merges. Source
+impedances and input capacitance still need bounds from #3 and #5. Partial
+ratification lets those studies proceed with fixed interface levels while the
+performance targets await verification.
+
+The [EE review](https://github.com/2AMLogic/sg13cmos5l-sar-adc/pull/9#issuecomment-8245845242)
+and [market review](https://github.com/2AMLogic/sg13cmos5l-sar-adc/pull/9#issuecomment-8245916732)
+covered proposal head `08a99755ff66d919fd090b178d5b4a52276dbab2`. The ratifying
+head requires both reviews again, followed by operator ratification.
 
 ## Evidence
 
@@ -100,7 +106,7 @@ the run at the settings above.
 | Source | Figures used |
 |---|---|
 | [TI ADS7884 datasheet](https://www.ti.com/lit/ds/symlink/ads7884.pdf) (10 bit, 3 MS/s, SLAS567, read 2026-12-28) | DNL, INL ±0.8 LSB max, no missing codes; offset and gain error ±1 LSB max; SINAD 60 dB min, SFDR 81 dB typ, both at 100 kHz |
-| [TI ADC10040 datasheet](https://www.ti.com/lit/ds/symlink/adc10040.pdf) (10 bit, 40 MS/s, SNAS224M, read 2026-12-28) | DNL ±0.9, INL ±1.0 LSB max; SINAD 57.8 dB min at 19 MHz; SFDR −74.3 dBc limit excluding HD2 and HD3, HD3 −66.7 dBc limit |
+| [TI ADC10040 datasheet](https://www.ti.com/lit/ds/symlink/adc10040.pdf) (10 bit, 40 MS/s, SNAS224M, pp. 6–7) | DNL ±0.9 LSB and INL ±1.0 LSB max. Offset −1.4% to +1.6% of the 2 V differential full-scale span. At 19 MHz and a 3.0 V analog supply, SINAD 57.8 dB min, largest spur at most −74.3 dBc with HD2 and HD3 excluded, and HD3 at most −66.7 dBc |
 | Liu et al., "A 10-bit 50-MS/s SAR ADC with a monotonic capacitor switching procedure", JSSC 45(4), 2010, [doi](https://doi.org/10.1109/JSSC.2010.2042254) | 0.13 µm, 1.2 V, SNDR 57.0 dB, 0.826 mW at 50 MS/s. Figures as tabulated in the sibling's DR-0001; the paper was not re-read for this record |
 
 These show what has been built, on other processes and mostly other
@@ -122,9 +128,9 @@ mismatch spread and that every section maps to the same nominal models.
 | Supply | kept | Scope choice; the `sg13_lv` devices are the 1.2 V core devices. The [process specification](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/266cbed6138836b16a0e19f3728d1f515007870a/ihp-sg13cmos5l/libs.doc/doc/SG13CMOS5L_os_process_spec.pdf) limit of `VGS` ≤ 1.65 V at 125 °C (as quoted in #5) is above 1.32 V. |
 | Resolution and input | kept | Scope choice. |
 | Sampling rate | kept; stretch changed | ≥ 10 MS/s is a design target (published 10 bit SARs run faster, above). Settling with a MoM array is not derived (#4, #5). The stretch is now stated at `tt`, 27 °C, 1.2 V, as the sibling draft does. An unqualified 25 MS/s had no basis. It also does not fit a 2.0 ns decision (below). |
-| ENOB near Nyquist | kept | 1 dB under the Liu figure and 1.8 dB under the ADC10040 minimum. Stretch 9.4 bit (58.35 dB) is above Liu. |
-| SFDR | kept | A 66 dB spur is 0.341 mV at the graded amplitude. The ADC10040's HD3 limit is 66.7 dBc; the ADS7884's 81 dB is at 100 kHz and not comparable. |
-| DNL / INL, no mismatch | kept | Inside the ±0.8 to ±1.0 LSB datasheet limits for DNL; INL 1.0 matches the ADC10040 and trails the ADS7884. |
+| ENOB near Nyquist | kept | The ADC10040's 57.8 dB minimum is 1.8 dB above the target and applies at a 3.0 V analog supply. The Liu study reports 57.0 dB, with its own test conditions. |
+| SFDR | kept | A 66 dB ideal-clock SFDR corresponds to a 0.341 mV rms spur at the graded amplitude and counts both HD2 and HD3. The ADC10040 lists its −66.7 dBc near-Nyquist HD3 limit separately from SFDR. |
+| DNL / INL, no mismatch | kept | The 0.75/1.0 LSB bounds screen systematic error. The TI datasheet limits include unit-to-unit variation, which the separate 3σ row must cover. |
 | DNL / INL, 3σ mismatch | kept OPEN | No mismatch data (#3). |
 | Unit capacitor and array | kept OPEN | The MIM sizing does not apply (#3). |
 | Reference and common-mode pins | changed | Levels now stated (sibling draft's conditions). The `VCM` tolerance is about the reference midpoint `(VREFP + VREFN)/2`; performance is qualified with `VREFN` = 0 V. Impedance stays OPEN: it depends on the array. |
@@ -143,10 +149,14 @@ and INL) is a starting point, not adopted here.
 
 | Row | Value and reason |
 |---|---|
-| Offset error | ≤ 20 mV 3σ untrimmed: 15 mV for the comparator, taken from the [comparator draft](https://github.com/2AMLogic/sg13cmos5l-comparator/blob/6934c0f6deb740b660665e6f09937ad609ea0be9/README.md) figure, plus an assumed 5 mV for the sampling switch and the rest. At the pins the comparator share is 12.6 mV. Stretch 8 mV is the comparator draft's stretch figure; a comparator with 8 mV at its pins shows 9.5 mV at the converter input, so the converter stretch needs a comparator under 6.7 mV. 20 mV is 9.5 LSB at 1.08 V, far looser than the ADS7884's ±1 LSB: a user needs system calibration. It does not clip a −1 dBFS tone (117 mV headroom). |
+| Offset error | The 20 mV 3σ untrimmed target allocates 15 mV to the comparator at the converter input (12.6 mV at its pins) and an assumed 5 mV to other sources. Keeping that 5 mV share for the 8 mV converter stretch leaves 3 mV at the converter input, or about 2.53 mV at the comparator pins. At `VREF` = 1.08 V, 20 mV is 9.5 LSB (0.93% of the differential full-scale span), versus ±1 LSB for the single-ended ADS7884 and −28 mV to +32 mV for the 2 V differential ADC10040. The −1 dBFS tone has 117 mV of headroom. |
 | Gain error, 3σ mismatch | OPEN (#3). It depends on the array topology (a split or bridge array adds a ratio a binary array does not have) and on mismatch data that does not exist. |
 | Gain error, systematic | OPEN (#5). It depends on the sampling method and the top-plate parasitics. No bound is derived yet. The ADS7884's ±1 LSB total is a market reference only. A separate row follows [gf180 DR-0012](https://github.com/2AMLogic/gf180-sar-adc/blob/main/spec/decision-records/DR-0012-gain-error-deterministic-vs-mismatch.md) (proposed), which found a mismatch-only gain row leaves the deterministic term unbounded. |
 | Input drive | Levels from the sibling draft. Impedance and capacitance OPEN. |
+
+The [comparator draft](https://github.com/2AMLogic/sg13cmos5l-comparator/blob/6934c0f6deb740b660665e6f09937ad609ea0be9/README.md)
+supplied the starting offset figures. The converter allocates them at its own
+input before deriving the pin bounds.
 
 **Stretch values.** 25 MS/s, SFDR 72 dB, DNL 0.5 LSB, 0.30 mV rms, 0.6 mW and
 9.4 bit carry over from the draft table (sibling draft). The arithmetic above

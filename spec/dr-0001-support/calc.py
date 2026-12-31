@@ -81,10 +81,18 @@ def main():
     print(f"  with 10 ps and the noise terms alone: SNDR {20 * math.log10(signal / worse):.2f} dB")
 
     k = params.INPUT_REFERRAL
+    target_offset_mv = 20
+    stretch_offset_mv = 8
+    comparator_offset_mv = params.COMPARATOR_OFFSET * 1e3
+    other_offset_mv = target_offset_mv - comparator_offset_mv
+    stretch_comparator_mv = stretch_offset_mv - other_offset_mv
     print(f"\n== Comparator pins to converter input, k = {k:.4f}")
-    print(f"noise 0.50 mV at the pins -> {0.50 * k:.3f} mV; offset 15 mV -> {15 * k:.1f} mV, plus 5 mV = {15 * k + 5:.1f} mV")
+    print(f"noise 0.50 mV at the pins -> {0.50 * k:.3f} mV; "
+          f"offset {comparator_offset_mv:g} mV -> {comparator_offset_mv * k:.1f} mV, "
+          f"plus {other_offset_mv:g} mV = {comparator_offset_mv * k + other_offset_mv:.1f} mV")
     print(f"pin bounds: noise 0.42 mV -> {0.42 * k:.3f} mV; offset 12.6 mV -> {12.6 * k:.2f} mV")
-    print(f"8 mV at the pins -> {8 * k:.2f} mV; converter stretch 8 mV needs {8 / k:.2f} mV at the pins")
+    print(f"converter stretch {stretch_offset_mv} mV, keeping {other_offset_mv:g} mV for other sources: "
+          f"{stretch_comparator_mv:g} mV input-referred, or {stretch_comparator_mv / k:.2f} mV at the pins")
 
     kt_c = math.sqrt(2 * K_B * 398.15 / 1e-12)
     # Why the Clock row is not 20 ps: the error budget with its sampling
@@ -116,11 +124,13 @@ def main():
                 f"left for logic {(half - 2.0e-9) * 1e9:+.3f} ns (with 1.7 ns: {(half - 1.7e-9) * 1e9:+.3f} ns)"
             )
 
-    print("\n== Offset 20 mV")
+    print(f"\n== Offset {target_offset_mv} mV")
     for v in (VDD_LO, VDD):
         head = (1 - 10 ** (DBFS / 20)) * v
         print(
-            f"VREF {v:.2f} V: {20e-3 / lsb(v):.1f} LSB; peak headroom of a {DBFS:.0f} dBFS tone {head * 1e3:.0f} mV"
+            f"VREF {v:.2f} V: {target_offset_mv * 1e-3 / lsb(v):.1f} LSB, "
+            f"{target_offset_mv * 1e-3 / (2 * v):.2%} full scale, "
+            f"peak headroom of a {DBFS:.0f} dBFS tone {head * 1e3:.0f} mV"
         )
 
     print("\n== Sampling noise floor (informative), two arrays, 125 C")

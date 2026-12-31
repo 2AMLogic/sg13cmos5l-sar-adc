@@ -63,12 +63,12 @@ result. Where the agents hit friction with the open-source tooling — most ofte
 filed as a public issue against the tool itself, so the fix benefits everyone
 using IHP SG13CMOS5L, not just this repo.
 
-## Target specification (PROPOSED — see [`spec/target-spec.md`](spec/target-spec.md))
+## Target specification
 
 | Parameter | Target | Stretch | Status |
 |---|---|---|---|
-| Supply | 1.2 V ± 10 % (`sg13_lv` devices), −40 °C to 125 °C | — | proposed (scope) |
-| Resolution and input | 10 bit, fully differential, ±`VREF` with `VREF` ≤ `VDD` | — | proposed (scope) |
+| Supply | 1.2 V ± 10 % (`sg13_lv` devices), −40 °C to 125 °C | — | RATIFIED (scope) |
+| Resolution and input | 10 bit, fully differential, ±`VREF` with `VREF` ≤ `VDD` | — | RATIFIED (scope) |
 | Sampling rate | ≥ 10 MS/s at every PVT point | ≥ 25 MS/s at `tt`, 27 °C, 1.2 V | proposed (design target) |
 | ENOB near Nyquist | ≥ 9.0 bit (SNDR ≥ 56.0 dB), post-layout | ≥ 9.4 bit | proposed (design target) |
 | SFDR | ≥ 66 dB | ≥ 72 dB | proposed (design target) |
@@ -78,18 +78,17 @@ using IHP SG13CMOS5L, not just this repo.
 | Gain error, 3σ mismatch | OPEN | — | OPEN (#3) |
 | Gain error, systematic | OPEN; measured and reported at every PVT point | — | OPEN (#5) |
 | Unit capacitor and array | OPEN. No MIM sizing carries over | — | OPEN (#3) |
-| Reference and common-mode pins | External. `VREF = VDD` nominal, 0 ≤ `VREFN` < `VREFP` ≤ `VDD`, `VCM` = `(VREFP + VREFN)/2` ± 50 mV. Source impedance OPEN | — | proposed (scope); impedance OPEN (#3, #5) |
-| Input drive | External differential source; common mode `VCM` ± 50 mV, each pin within [`VREFN`, `VREFP`]. Source impedance and input capacitance OPEN | — | proposed (scope); impedance and capacitance OPEN (#3, #5) |
+| Reference and common-mode pins | External. `VREF = VDD` nominal, 0 ≤ `VREFN` < `VREFP` ≤ `VDD`, `VCM` = `(VREFP + VREFN)/2` ± 50 mV. Source impedance OPEN | — | RATIFIED (scope). Impedance OPEN (#3, #5) |
+| Input drive | External differential source; common mode `VCM` ± 50 mV, each pin within [`VREFN`, `VREFP`]. Source impedance and input capacitance OPEN | — | RATIFIED (scope). Impedance and capacitance OPEN (#3, #5) |
 | Comparator requirement | Noise ≤ 0.50 mV rms referred to the converter input; decision ≤ 2.0 ns at 0.1 mV overdrive, and decision plus clock and output routing ≤ 2.29 ns | noise ≤ 0.30 mV rms | proposed (design target) |
 | Clock | External, synchronous; duty 45–55 %, edges ≤ 2 ns, aperture jitter ≤ 10 ps rms. Ratio to the sampling rate OPEN | jitter ≤ 5 ps rms | proposed (design target); ratio OPEN (#4) |
 | Active power (`tt`, 10 MS/s, 1.2 V) | ≤ 1.2 mW | ≤ 0.6 mW | proposed (design target) |
 | Area | OPEN. No MIM area figure carries over | — | OPEN (#3) |
 
-The rows mirror [`spec/target-spec.md`](spec/target-spec.md), which holds the
-definitions and the test condition of every row;
-[DR-0001](spec/decision-records/DR-0001-target-spec.md) holds the sources and
-arithmetic. **Nothing is ratified yet**, and no row has been simulated in this
-repo. `OPEN` means there is no defensible number yet.
+The rows mirror [`spec/target-spec.md`](spec/target-spec.md), which defines the
+test conditions. Scope ratification takes effect on merge. `OPEN` identifies
+requirements still to be set. [DR-0001](spec/decision-records/DR-0001-target-spec.md)
+records the sources, arithmetic and review history.
 
 Issue #1 takes this target spec through review. A separate EE reviewer and a
 separate market reviewer, neither the author of the PR or of the design, read centrally pinned

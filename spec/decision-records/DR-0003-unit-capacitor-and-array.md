@@ -18,7 +18,10 @@
    is DR-0002's merged-capacitor scheme, unchanged in its levels.
 3. **Requirement on the capacitor** (assumed matching model, see below): local
    random mismatch of this unit **sigma(C)/C <= 0.79 % (1 sigma)**. On its
-   15 um2 active area that is an area coefficient **A_C <= 3.0 %.um**. (Revised
+   15 µm² active area that is a single-device area coefficient
+   **A_C ≤ 3.0 %·µm**, rounded down using `sigma_u = A_C / sqrt(area)`.
+   For a difference between two identical, independently varying units, the
+   pair-referred coefficient is `sqrt(2) * A_C`. (Revised
    from 1.0 % and 3.9 %.um; see "Revision at the budget's scale".) No PDK or
    silicon figure says whether the process meets it.
 4. **No trim and no redundancy in the first design.** See "If matching is worse".

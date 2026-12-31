@@ -1,19 +1,18 @@
 # sg13cmos5l-sar-adc — target specification
 
-**Status: proposed
-([DR-0001](decision-records/DR-0001-target-spec.md), issue #1).** Nothing here
-is ratified. These are targets, not results: no schematic, netlist, layout or
-simulation of this block exists.
+Status: RATIFIED (scope only)
 
-The `Status` column says what each row asks of a reviewer:
+Scope ratification takes effect on merge after the EE and market reviews of
+the ratifying PR head and operator approval.
+[DR-0001](decision-records/DR-0001-target-spec.md) records the decision and
+review history for issue #1.
 
-- **`proposed (scope)`**: a scope choice or a fact of the PDK. Can be ratified
-  now.
-- **`proposed (design target)`**: a number with a public source or arithmetic
-  in DR-0001, but no `sim/` record. Design works toward it; a later record
-  ratifies it once evidence exists.
-- **`OPEN (#N)`**: no defensible number yet. Issue `#N` closes it. A row may be
-  partly open, and says which part.
+- **`RATIFIED (scope)`** applies to the stated scope or pin-level requirements.
+- **`proposed (design target)`** marks a performance target supported by a
+  public source or arithmetic in DR-0001. A later decision can ratify it when
+  verification supports it.
+- **`OPEN (#N)`** identifies the issue that owns an unresolved requirement.
+  A row may be partly open.
 
 ## Conventions
 
@@ -33,8 +32,8 @@ The `Status` column says what each row asks of a reviewer:
 
 | Parameter | Target | Stretch | Status |
 |---|---|---|---|
-| Supply | 1.2 V ± 10 % (`sg13_lv` devices), −40 °C to 125 °C | — | proposed (scope) |
-| Resolution and input | 10 bit, fully differential, ±`VREF` with `VREF` ≤ `VDD` | — | proposed (scope) |
+| Supply | 1.2 V ± 10 % (`sg13_lv` devices), −40 °C to 125 °C | — | RATIFIED (scope) |
+| Resolution and input | 10 bit, fully differential, ±`VREF` with `VREF` ≤ `VDD` | — | RATIFIED (scope) |
 | Sampling rate | ≥ 10 MS/s at every PVT point | ≥ 25 MS/s at `tt`, 27 °C, 1.2 V | proposed (design target) |
 | ENOB near Nyquist | ≥ 9.0 bit (SNDR ≥ 56.0 dB), post-layout | ≥ 9.4 bit | proposed (design target) |
 | SFDR | ≥ 66 dB | ≥ 72 dB | proposed (design target) |
@@ -44,8 +43,8 @@ The `Status` column says what each row asks of a reviewer:
 | Gain error, 3σ mismatch | OPEN | — | OPEN (#3) |
 | Gain error, systematic | OPEN; measured and reported at every PVT point | — | OPEN (#5) |
 | Unit capacitor and array | OPEN. No MIM sizing carries over | — | OPEN (#3) |
-| Reference and common-mode pins | External. `VREF = VDD` nominal, 0 ≤ `VREFN` < `VREFP` ≤ `VDD`, `VCM` = `(VREFP + VREFN)/2` ± 50 mV. Source impedance OPEN | — | proposed (scope); impedance OPEN (#3, #5) |
-| Input drive | External differential source; common mode `VCM` ± 50 mV, each pin within [`VREFN`, `VREFP`]. Source impedance and input capacitance OPEN | — | proposed (scope); impedance and capacitance OPEN (#3, #5) |
+| Reference and common-mode pins | External. `VREF = VDD` nominal, 0 ≤ `VREFN` < `VREFP` ≤ `VDD`, `VCM` = `(VREFP + VREFN)/2` ± 50 mV. Source impedance OPEN | — | RATIFIED (scope). Impedance OPEN (#3, #5) |
+| Input drive | External differential source; common mode `VCM` ± 50 mV, each pin within [`VREFN`, `VREFP`]. Source impedance and input capacitance OPEN | — | RATIFIED (scope). Impedance and capacitance OPEN (#3, #5) |
 | Comparator requirement | Noise ≤ 0.50 mV rms referred to the converter input; decision ≤ 2.0 ns at 0.1 mV overdrive, and decision plus clock and output routing ≤ 2.29 ns | noise ≤ 0.30 mV rms | proposed (design target) |
 | Clock | External, synchronous; duty 45–55 %, edges ≤ 2 ns, aperture jitter ≤ 10 ps rms. Ratio to the sampling rate OPEN | jitter ≤ 5 ps rms | proposed (design target); ratio OPEN (#4) |
 | Active power (`tt`, 10 MS/s, 1.2 V) | ≤ 1.2 mW | ≤ 0.6 mW | proposed (design target) |
@@ -109,7 +108,7 @@ The rate, points and jitter depend on the column graded:
 | Column | `f_S` | Points | `σ_t` (rms) |
 |---|---|---|---|
 | Target | 10 MS/s | those of the test-conditions table | 10 ps, the `Clock` target: 0.214 mV rms at `VREF` = 1.08 V |
-| Stretch (`ENOB`, `SFDR`) | 25 MS/s | `mos_tt`, `cap_typ`, 27 °C, 1.20 V | 5 ps, the `Clock` stretch: 0.297 mV rms |
+| Stretch (`ENOB`, `SFDR`) | 25 MS/s | `mos_tt`, `cap_typ`, 27 °C, 1.20 V | 5 ps, the `Clock` stretch: 0.297 mV rms at `VREF` = 1.20 V |
 
 A part that passes a column still passes its `ENOB`/`SNDR` with the worst rms
 jitter that column permits. This does not extend to `SFDR`.
@@ -121,9 +120,10 @@ linearly.
 **Comparator pins and converter input.** The array and the comparator's input
 capacitance divide the signal, so an error at the comparator pins is larger when
 referred to the converter input, by `k = (C_top + C_in)/(a·C_top)`, where `a` is
-the array's transfer from input to top plate. With DR-0003's segmented array
-(`C_top` = 10.15 pF, `a` = 0.851827, routing not counted) and `C_in` ≤ 100 fF,
-`k` = 1.186. [`comparator-requirement.md`](comparator-requirement.md) states its
+the array's transfer from input to top plate. For DR-0003's segmented array,
+the ideal-switch study at `tt`, 27 °C and 1.20 V gives `C_top` = 10.15 pF
+before routing and `a` = 0.851827. At `C_in` = 100 fF, `k` = 1.186.
+[`comparator-requirement.md`](comparator-requirement.md) states its
 noise, offset and residual bounds at the pins, divided by `k`. Extraction must
 re-derive it.
 

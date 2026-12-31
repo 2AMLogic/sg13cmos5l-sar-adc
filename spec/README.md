@@ -2,9 +2,8 @@
 
 Specification and decision records.
 
-- [`target-spec.md`](target-spec.md): the target specification. Status:
-  proposed (issue #1). It governs: where another document here disagrees with
-  it, that document is wrong.
+- [`target-spec.md`](target-spec.md) governs the target rows and test conditions.
+  The marked scope requirements take effect on merge under issue #1.
 - [`error-budget.md`](error-budget.md): input-referred error budget, the one
   split of the SNDR row between error sources. Status: proposed.
 - [`comparator-requirement.md`](comparator-requirement.md): what this block asks

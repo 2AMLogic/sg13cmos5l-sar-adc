@@ -2,6 +2,8 @@
 
 import math
 import unittest
+from itertools import takewhile
+from pathlib import Path
 
 import budget
 import model
@@ -92,6 +94,29 @@ class Budget(unittest.TestCase):
         self.assertIn(f"| <= {noise * 1e3:.2f} mV |", doc)
         self.assertIn(f"<= {offset * 1e3:.1f} mV |", doc)
         self.assertIn(f"| <= {residual * 1e6:.0f} uV |", doc)
+
+
+class TargetSpec(unittest.TestCase):
+    root = Path(__file__).resolve().parents[2]
+    spec = root / "spec" / "target-spec.md"
+    target_header = "| Parameter | Target | Stretch | Status |"
+    conditions_header = "| Row | Supply | Temperature | Corners | Load | Netlist |"
+
+    @staticmethod
+    def table(path, header):
+        lines = path.read_text().splitlines()
+        return list(takewhile(lambda line: line.startswith("|"), lines[lines.index(header):]))
+
+    def test_readme_mirrors_target_table(self):
+        self.assertEqual(self.table(self.root / "README.md", self.target_header),
+                         self.table(self.spec, self.target_header))
+
+    def test_each_target_has_one_set_of_test_conditions(self):
+        targets = self.table(self.spec, self.target_header)[2:]
+        conditions = self.table(self.spec, self.conditions_header)[2:]
+        self.assertTrue(targets)
+        self.assertCountEqual([row.split("|", 2)[1].strip() for row in targets],
+                              [row.split("|", 2)[1].strip() for row in conditions])
 
 
 if __name__ == "__main__":

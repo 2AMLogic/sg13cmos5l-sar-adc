@@ -28,7 +28,8 @@ not yet settled: ratification of
 The bounds below are at the comparator pins. A pin error reaches the converter
 input multiplied by `k = (C_top + C_in) / (a x C_top)` = 1.186, with the DR-0003
 segmented array: `C_top` = 10.15 pF at the top plate and `a` = 0.851827 from
-input to top plate (`sim/cdac-settling` record 20261228-235122-59bb08b), and
+input to top plate at `tt`, 27 °C and 1.20 V (`sim/cdac-settling` record
+20261228-235122-59bb08b), and
 `C_in` = 100 fF (R9 at its limit). So R1, R2 and R8 are the converter-input
 allocations divided by `k`, rounded down ([error-budget.md](error-budget.md)).
 Both capacitances are model values with no routing: extraction must re-derive
@@ -42,7 +43,7 @@ Both capacitances are model values with no routing: extraction must re-derive
 | R2 | Offset, uncalibrated, no trim assumed | \|mean\| + 3 sigma <= 12.6 mV | Mismatch Monte Carlo of the whole latch, at least 200 samples per point; offset is the input giving 50 % ones | 14.94 mV at the converter input. The converter row allows 20 mV: 15 mV for the comparator plus 5 mV for the sampling switch and the rest, out of 117 mV headroom left by a -1 dBFS tone at VREF = 1.08 V. An offset does not change SNDR |
 | R3 | Decision time at 0.1 mV differential overdrive | <= 2.0 ns, both polarities | 50 % of `CLK` rise to the later output crossing VDD/2, previous trial at full overdrive of the opposite sign | Decision plus `CLK` and output routing must be <= 2.29 ns (below); this leaves 0.29 ns for routing |
 | R4 | Regeneration time constant | <= 250 ps | Slope of decision time against ln(overdrive), 0.01 to 1 mV | Comparator draft. With R3 at its limit and 0.29 ns of routing, a decision is late below 0.1 mV overdrive |
-| R5 | Peak disturbance from the strobe | differential <= 4.8 mV; each pin <= 2.4 mV | Largest departure from the applied value, `CLK` rise to decision, both source sizes, 0.1 mV and 100 mV overdrive | 25 fC (comparator draft) / 10.15 pF = 2.46 mV per pin; differential is at most both pins |
+| R5 | Peak disturbance from the strobe | each pin <= 2.4 mV (implies differential <= 4.8 mV) | Largest departure from the applied value, `CLK` rise to decision, both source sizes, 0.1 mV and 100 mV overdrive | 25 fC (comparator draft) / 10.15 pF = 2.46 mV per pin. R6 and R8 grade the separate differential residue at the next decision. |
 | R6 | Residual differential error at the next decision time | see R8 | Two runs, with and without a preceding strobe at full overdrive of the opposite sign. Difference of the differential pin voltages 2.0 ns after the next `CLK` rise, both source sizes | Kickback left on the array |
 | R7 | Reset memory, input-referred | see R8 | Change in the 50 % point after a full-overdrive decision of either sign, one period earlier | Incomplete reset in 3.125 ns |
 | R8 | \|R6\| + \|R7\| + \|offset change for a 20 mV common-mode step\| | <= 80 uV | Sum of the three, worst case over the grid; report each | 95 uV at the converter input, within the budget's 0.10 mV deterministic term. The 20 mV step assumes symmetric switching (#4) |
