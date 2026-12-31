@@ -10,10 +10,20 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ## Entries
 
+### 2026-12-31
+
+- **PR #27**: test: complete the CDAC 45-point operating grid (#16)
+
 ### 2026-12-30
 
+- **PR #26**: fix: limit CDAC switch stress and verify the joint source drive
+- **PR #25**: Meet the DR-0002 strobe over the 45-point CDAC switching grid
+- **PR #24**: refactor: collect simulation grid results in input order
+- **PR #23**: Remove unused tone grading from the ADC noise repeat check
 - **PR #21**: Remove the CDAC switch overlap (#16, partial: 3.125 ns misses at 1.08 V, no grid)
 - **PR #19**: Bootstrap the CDAC VCM switch gates (#16, partial: overlap, no grid)
+- **Issue #8** (closed): Remove duplicate result storage in simulation run_grid
+- **Issue #12** (closed): Remove unused tone grading from the ADC noise repeat check
 
 ### 2026-12-29
 
