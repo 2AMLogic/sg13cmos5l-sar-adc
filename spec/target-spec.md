@@ -45,7 +45,7 @@ review history for issue #1.
 | Unit capacitor and array | OPEN. DR-0003 characterized a 16.90 fF nominal MoM unit and a 512-unit segmented array per side. Extracted array loads and matching remain to be qualified | — | OPEN ([#28]) |
 | Reference and common-mode pins | External. 0 ≤ `VREFN` < `VREFP`; `VCM` = `VMID` ± 50 mV and within [`VREFN`, `VREFP`]. Span: `VREFP` ≤ `VDD`, `VREF = VDD` nominal. At 1.0 V span, DR-0005 tested 5 Ω per reference with 2.5 Ω on `VCM` | — | RATIFIED (scope): pins, ordering and `VCM` bounds. proposed (design target): span ([#28]). Impedance OPEN (joint drive and settling/mismatch split [#16], qualification at spec span [#28]) |
 | Input drive | External differential source; common mode `VCM` ± 50 mV, each pin within [`VREFN`, `VREFP`], so a differential peak `V_pk` also needs \|common mode − `VMID`\| ≤ (`VREF` − `V_pk`)/2. The sampling fixture tested 200 Ω per input at 1.0 V span | — | RATIFIED (scope): drive levels. Impedance and input capacitance OPEN ([#28]) |
-| Comparator requirement | Noise ≤ 0.50 mV rms referred to the converter input; decision ≤ 2.0 ns at 0.1 mV overdrive, and decision plus clock and output routing ≤ 2.29 ns | noise ≤ 0.30 mV rms | proposed (design target) |
+| Comparator requirement | Noise ≤ 0.50 mV rms referred to the converter input; decision ≤ 2.0 ns at 0.1 mV overdrive, and decision plus clock and output routing ≤ 2.29 ns | noise ≤ 0.30 mV rms | proposed (design target). Not qualified over the full pin common-mode range the `VCM` and input rows allow: OPEN ([#28]) |
 | Clock | External, synchronous; duty 45–55 %, edges ≤ 2 ns, independent random aperture jitter ≤ 10 ps rms. Ratio OPEN (13 clocks routed, 16 proposed in DR-0002) | independent random jitter ≤ 5 ps rms | proposed (design target); ratio OPEN ([#28]) |
 | Active power (`tt`, 10 MS/s, 1.2 V) | ≤ 1.2 mW | ≤ 0.6 mW | proposed (design target) |
 | Area | OPEN. DR-0003 estimated capacitor footprint. The converter area requires a layout | — | OPEN ([#28]) |
@@ -154,6 +154,30 @@ before routing and `a` = 0.851827. At `C_in` = 100 fF, `k` = 1.186.
 noise, offset and residual bounds at the pins, divided by `k`. Extraction must
 re-derive it.
 
+**Comparator pin common mode.** The scope rows allow more than the
+[comparator requirement](comparator-requirement.md) covers. With DR-0002's
+switching and bottom-plate sampling, every bottom plate is on `VCM` at the first
+decision, so each comparator pin has common mode `VCM + a·(VCM − Vin_cm)`, where
+`Vin_cm` is the input common mode. With `VCM` = `VMID` ± 50 mV and
+`Vin_cm` = `VCM` ± 50 mV this is `VMID` ± (1 + `a`)·50 mV = ± 92.6 mV at
+`a` = 0.851827. At the proposed standard reference (`VREFN` = 0 V,
+`VREFP` = `VDD`):
+
+| `VDD` | Lowest | Highest |
+|---|---|---|
+| 1.08 V | 0.447 V | 0.633 V |
+| 1.20 V | 0.507 V | 0.693 V |
+| 1.32 V | 0.567 V | 0.753 V |
+
+The range is 0.447 to 0.753 V. The comparator rows are requested only from 0.50
+to 0.70 V, so they **are not qualified over this range**. Other reference levels
+move the range with `VMID`. As later bits switch to the references, the common
+mode also moves from its first-decision value by up to `a·|VCM − VMID|`
+(42.6 mV). The move after the first bit alone is half that, 21.3 mV, more than
+the 20 mV step the comparator requirement grades. These are ideal charge-conservation figures; switch
+charge injection and routing are not included. [#28] owns closing the gap. No
+converter result covers the full `VCM` and input tolerances until it is closed.
+
 **Sampling rate.** Met at a point when the target values of `ENOB`, `SFDR` and
 the no-mismatch `DNL`/`INL` rows pass there at that rate. This also holds for the
 25 MS/s stretch rate, with the target column's 10 ps independent random jitter.
@@ -169,7 +193,8 @@ the whole comparator; decision time with noise off, both polarities.
 ## Not rows of this specification
 
 Walden figure of merit (it follows from the `ENOB` and power rows), comparator
-kickback and input common-mode range (comparator requirement from #6), area efficiency,
-absolute maximum ratings, switch overvoltage stress (DR-0004, DR-0005 and [#28]), ESD and latch-up,
+kickback and input common-mode range (comparator requirement; coverage gap above,
+[#28]), area efficiency, absolute maximum ratings, switch overvoltage stress
+(unresolved: DR-0004's witness exceeds its assumed screen, [#28]), ESD and latch-up,
 on-die decoupling, an internal reference, calibration and a serial interface.
 None may be inferred from the rows above.

@@ -122,6 +122,13 @@ def main():
                 f"left for logic {(half - 2.0e-9) * 1e9:+.3f} ns (with 1.7 ns: {(half - 1.7e-9) * 1e9:+.3f} ns)"
             )
 
+    # Comparator pins at the first decision: every bottom plate on VCM.
+    a, tol = 0.851827, 0.050  # DR-0003 transfer; VCM and input tolerances
+    half = (1 + a) * tol
+    print(f"\n== Comparator pin common mode: VMID +/- {half * 1e3:.1f} mV")
+    for vdd in (1.08, 1.20, 1.32):
+        print(f"VDD {vdd:.2f} V: {vdd / 2 - half:.3f} to {vdd / 2 + half:.3f} V")
+
     print("\n== Input common-mode window about VMID: (VREF - differential peak)/2")
     for v in (VDD_LO, VDD, VDD_HI):
         peak = v * 10 ** (DBFS / 20)

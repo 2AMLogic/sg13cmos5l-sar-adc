@@ -153,6 +153,20 @@ mismatch spread and that every section maps to the same nominal models.
 `cornerMOSlv.lib` is a link to the SG13G2 file, with `mos_tt`, `mos_ss`,
 `mos_ff`, `mos_sf`, `mos_fs` and a `_mismatch` form of each.
 
+## Comparator pin common mode
+
+The ± 50 mV `VCM` and input tolerances come from the sibling draft. They are an
+interface choice with no `sim/` evidence here. Carried to the comparator pins
+they give `VMID` ± 92.6 mV at the first decision, or 0.447 to 0.753 V over the
+supply range at the proposed standard reference. The comparator requirement
+covers 0.50 to 0.70 V. The [spec](../target-spec.md#test-conditions) states the
+derivation; `calc.py` reproduces it.
+
+The tolerances are kept and the gap is left OPEN in [#28]. Narrowing them would
+restrict the integrator before any comparator result shows the need. Widening
+the comparator range is the sibling's decision. The comparator rows are not
+qualified over the full range that the scope rows allow.
+
 ## The 13 draft rows
 
 | Draft row | Outcome | Reason |

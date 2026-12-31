@@ -80,7 +80,10 @@ when `dac` changes (#16).
   process. The array here is not chosen (#3) and nothing has been simulated
   (#5), so this is an **assumed** load, used only to choose the longer window.
 - **Both sides every trial.** The input common mode of the comparator stays at
-  `VCM`. One-side-at-a-time switching moves it, and
+  `VCM` when `VCM` = `VMID` and the input common mode equals `VCM`. Otherwise it
+  is offset at the first decision and moves toward the value set by `VMID` as
+  bits switch ([derivation and limits](../target-spec.md#test-conditions),
+  [#28](https://github.com/2AMLogic/sg13cmos5l-sar-adc/issues/28)). One-side-at-a-time switching moves it, and
   [sky130-sar-adc DR-021](https://github.com/2AMLogic/sky130-sar-adc/blob/main/spec/decision-records/DR-021-near-full-scale-common-mode-droop-resolution.md)
   (proposed) records the droop near full scale.
 - **Merged-capacitor rather than complementary switching.** Driving P from

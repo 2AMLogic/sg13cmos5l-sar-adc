@@ -148,6 +148,23 @@ class TargetSpec(unittest.TestCase):
         quoted = " / ".join(f"{w:.1f}" for w in windows)
         self.assertIn(f"{quoted} mV", self.spec.read_text())
 
+    def test_comparator_pin_common_mode_range_follows_the_tolerances(self):
+        # First decision: top = VCM + a*(VCM - Vin_cm), every bottom plate on VCM.
+        text = self.spec.read_text()
+        a, tol, seen = p.ARRAY_TRANSFER, 0.050, []
+        for vdd in (1.08, 1.20, 1.32):
+            vmid = vdd / 2
+            pins = [vcm + a * (vcm - (vcm + e))
+                    for vcm in (vmid - tol, vmid + tol) for e in (-tol, tol)]
+            seen += pins
+            self.assertIn(f"| {vdd:.2f} V | {min(pins):.3f} V | {max(pins):.3f} V |", text)
+        quoted = f"{min(seen):.3f} to {max(seen):.3f} V"
+        self.assertIn(f"The range is {quoted}", text)
+        # The gap stays visible while the requirement covers less than the range.
+        self.assertTrue(min(seen) < 0.50 and max(seen) > 0.70)
+        row = next(l for l in text.splitlines() if l.startswith("| Comparator requirement | Noise"))
+        self.assertIn("Not qualified over the full pin common-mode range", row)
+
     def test_each_target_has_one_set_of_test_conditions(self):
         targets = self.table(self.spec, self.target_header)[2:]
         conditions = self.table(self.spec, self.conditions_header)[2:]

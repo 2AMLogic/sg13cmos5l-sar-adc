@@ -23,6 +23,13 @@ qualification at the proposed reference spans. [Target specification](target-spe
 | Output load | 10 fF on each output | assumed: one or two standard-cell inputs and wire (#4) |
 | Strobe | one `CLK`: high evaluates, low resets. Period 6.25 ns (160 MHz), high 3.125 ns, low 3.125 ns, edges 100 ps | 16 clocks per sample and a 3.125 ns strobe (DR-0002); edges assumed |
 
+**The common-mode range does not cover the converter's scope rows.** The
+`VCM` and input tolerances of the target specification put the pins between
+0.447 and 0.753 V over the supply range, at the proposed standard reference
+([derivation](target-spec.md#test-conditions)). No row here is stated outside
+0.50 to 0.70 V. The 20 mV step of R8 is also smaller than the 21.3 mV move after
+the first bit when `VCM` is 50 mV from `VMID`. Issue #28 tracks both.
+
 ## Referral
 
 [target-spec.md](target-spec.md) bounds noise and offset at the converter input.
