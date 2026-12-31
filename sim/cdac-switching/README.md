@@ -14,7 +14,7 @@ and the input sampling regression. The earlier grounded-well design passed settl
 [Grounded-well witnesses](records/20261230-grounded-witnesses/record.md) ·
 [Bootstrap sizing](records/20261230-bootstrap-sizing/record.md)
 
-The current record contains **30/45 validated slow references, 15/45 ideal-source direct-pin points and 36/45 finite-source direct-pin points**. With the proposed 5 Ω per reference and 2.5 Ω on VCM, 30/30 matched corners meet 0.1 LSB at 3.125 ns and 30/30 at 3.5 ns, with 0 / 0 wrong decisions. 54 operating-grid bench/corner tuples remain outstanding. Issue #16 remains open for those runs and their matched comparisons. [Settling](records/20261230-isolated-well-grid/settling.md) · [Direct-pin and timing results](records/20261230-isolated-well-grid/switches.md) · [Remaining tuples](records/20261230-isolated-well-grid/remaining.tsv)
+The same circuit now has **45/45 validated slow references, 45/45 ideal-source direct-pin points and 45/45 finite-source direct-pin points**. With the proposed 5 Ω per reference and 2.5 Ω on VCM, 45/45 matched corners meet 0.1 LSB at 3.125 ns and 45/45 at 3.5 ns, with 0 / 0 wrong decisions. The drive condition is still proposed in DR-0005, pending review. [Completion record](records/20261231-operating-grid-completion/README.md) · [Settling](records/20261231-operating-grid-completion/settling.md) · [Direct-pin and timing results](records/20261231-operating-grid-completion/switches.md)
 
 ```bash
 (cd sim/cdac-switching && PDK_ROOT=... python3 probe.py /tmp/probe)   # one corner
