@@ -199,6 +199,9 @@ tracks the repair.
 - The 2.29 ns decision-and-routing allowance assumes 50 % duty at 10 MS/s with
   16 clocks. At 55 % duty the strobe moves to 3.438 ns, leaving 1.981 ns, short
   of the 2.0 ns decision before any routing delay.
+- At 45 % duty that strobe moves earlier, to 2.8125 ns. CDAC settling is graded
+  only at 3.125 ns (50 % duty), so the 45 % case is open: neither a pass nor a
+  miss ([DR-0003](decision-records/DR-0003-unit-capacitor-and-array.md)).
 
 **Power.** `VDD` times the average supply current over at least 1024
 conversions with the dynamic-row stimulus. External reference and clock sources

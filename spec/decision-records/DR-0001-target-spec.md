@@ -242,8 +242,8 @@ layout shows that this is met, the STA has no clock uncertainty or derate and
 the 16-clock controller is not built: timing closure is open ([#28]). The 1.7 ns
 figure was borrowed. Neither value fits a half-period at 25 MS/s, so the
 stretch rate needs a faster comparator or a different schedule. DR-0005 measured
-DAC settling at the target-rate strobe with a 1.0 V reference. [#28] tracks
-verification at the spec span.
+DAC settling at the target-rate strobe (50 % duty) with a 1.0 V reference. [#28]
+tracks verification at the spec span and at the 2.8125 ns strobe of 45 % duty.
 
 ## Operator ruling on recorded misses (2026-12-31)
 

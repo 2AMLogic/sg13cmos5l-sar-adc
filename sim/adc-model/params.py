@@ -50,7 +50,8 @@ ALLOC_DETERMINISTIC = {
     "comparator residual error (kickback, reset memory)": 0.10e-3,
 }
 # DR-0005 drive5 at VREF = 1.0 V: worst 3.125 ns corner RMS rounded up.
-# The proposed split still needs qualification at VREF = VDD (#28).
+# The proposed split still needs qualification at VREF = VDD and at the 45 %
+# duty strobe, 2.8125 ns (#28).
 REFERENCE_SETTLING_ALLOWANCE = 0.0568e-3
 MISMATCH_ALLOWANCE = ALLOC_DETERMINISTIC[CDAC_KEY] - REFERENCE_SETTLING_ALLOWANCE
 COMPARATOR_NOISE_KEY = "comparator input-referred noise"

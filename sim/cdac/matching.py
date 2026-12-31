@@ -24,7 +24,9 @@ are IDEAL limits. `split_nominal` gives the same circuit with the model's own
 substrate shunt and no mismatch.
 
 Pass criterion ("3 sigma"): at least 99.73 % of converters meet the bound at
-EVERY code. DNL and INL use the end-point line, as sim/adc-model/model.py.
+EVERY code. DNL and INL are graded from the 1023 transition levels against their
+least-squares best-fit line, as spec/target-spec.md defines them. Records before
+this used the end-point line and stay as evidence; they have no "fit" key.
 """
 
 import datetime
@@ -128,9 +130,12 @@ def linearity(name, side_p, side_n, **parasitics):
         lo = np.stack([lo, np.maximum(lo, t)], axis=1).reshape(-1, draws)
         hi = np.stack([np.minimum(hi, t), hi], axis=1).reshape(-1, draws)
     width = np.clip(hi[1:-1] - lo[1:-1], 0, None)
-    step = width.mean(axis=0)
-    dnl = width / step - 1
-    inl = np.concatenate([np.zeros((1, draws)), np.cumsum(dnl, axis=0)])
+    # Transition levels up to a common shift, which the fit removes.
+    levels = np.concatenate([np.zeros((1, draws)), np.cumsum(width, axis=0)])
+    k = np.arange(levels.shape[0]) - (levels.shape[0] - 1) / 2
+    slope = k @ levels / (k @ k)  # the best-fit LSB of each draw
+    inl = (levels - levels.mean(axis=0)) / slope - k[:, None]
+    dnl = width / slope - 1
     return dnl, inl
 
 
@@ -199,7 +204,7 @@ def split_nominal():
 
 def main():
     out = {"scheme": "DR-0002 Vcm-based switching, bottom-plate sampling", "draws": DRAWS, "seed": SEED,
-           "yield": YIELD,
+           "yield": YIELD, "fit": "least-squares best-fit line through the 1023 transitions",
            "budget": {"lsb_v": params.LSB, "tone_dbfs": params.TONE_DBFS, "cdac_alloc_v": CDAC_ALLOC,
                       "settling_allowance_v": params.REFERENCE_SETTLING_ALLOWANCE,
                       "inl_rms_bound_lsb": BOUNDS["budget_inl_rms"][1]},

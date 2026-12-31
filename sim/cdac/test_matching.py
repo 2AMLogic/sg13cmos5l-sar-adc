@@ -9,9 +9,6 @@ import numpy as np
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import matching as m  # noqa: E402
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "adc-model"))
-import model  # noqa: E402
-
 
 def ideal(name):
     return m.units(name)[:, None]
@@ -49,15 +46,33 @@ class MatchingTest(unittest.TestCase):
                 code = 2 * code + int(decision)
             codes.append(code)
         dnl, inl = m.linearity("binary", p, n)
-        graded = model.linearity(codes)
-        self.assertGreater(graded["dnl"], 0.3)  # the case is far from ideal
-        self.assertAlmostEqual(np.abs(dnl).max(), graded["dnl"], delta=0.04)
-        self.assertAlmostEqual(np.abs(inl).max(), graded["inl"], delta=0.04)
+        # Samples below each transition into codes 1..1023, then the spec's fit.
+        edges = np.cumsum(np.bincount(codes, minlength=1024))[:-1].astype(float)
+        k = np.arange(edges.size)
+        slope, offset = np.polyfit(k, edges, 1)
+        graded_dnl = np.abs(np.diff(edges) / slope - 1).max()
+        graded_inl = np.abs((edges - offset) / slope - k).max()
+        self.assertGreater(graded_dnl, 0.3)  # the case is far from ideal
+        self.assertAlmostEqual(np.abs(dnl).max(), graded_dnl, delta=0.04)
+        self.assertAlmostEqual(np.abs(inl).max(), graded_inl, delta=0.04)
+
+    def test_static_grade_uses_the_best_fit_line(self):
+        # DR-0003's study, seed 3, batches of 250: zero-based draw 1033 fails
+        # INL < 1.0 LSB on an end-point line and passes on the specified fit.
+        rng = np.random.default_rng(m.SEED)
+        u = ideal("segmented")
+        for _ in range(1033 // 250 + 1):
+            sides = [u * (1 + 0.029 * rng.standard_normal((u.size, 250)) / np.sqrt(u))
+                     for _ in range(2)]
+        _, inl = m.linearity("segmented", *(side[:, [1033 % 250]] for side in sides))
+        self.assertAlmostEqual(np.abs(inl).max(), 0.8731, delta=5e-4)
+        endpoint = inl - np.linspace(inl[0], inl[-1], inl.shape[0])
+        self.assertAlmostEqual(np.abs(endpoint).max(), 1.033, delta=2e-3)
 
     def test_split_as_drawn_fails_the_static_bounds_without_mismatch(self):
         nominal = m.split_nominal()
-        self.assertAlmostEqual(nominal["max_dnl"], 2.116, delta=0.002)
-        self.assertAlmostEqual(nominal["max_inl"], 4.099, delta=0.002)
+        self.assertAlmostEqual(nominal["max_dnl"], 2.103, delta=0.002)
+        self.assertAlmostEqual(nominal["max_inl"], 2.163, delta=0.002)
 
     def test_binary_worst_code_sigma(self):
         # Major carry of a differential 512-unit-per-side array: the step is
