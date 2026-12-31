@@ -1,6 +1,6 @@
 """Every number the error budget and the converter model share.
 
-All values are provisional until the issue named beside them closes. Voltages
+The allocations and timing assumptions are provisional. Voltages
 are differential and in volts, times in seconds. spec/error-budget.md is
 generated from this file by budget.py.
 """
@@ -25,7 +25,7 @@ CYCLES = 2047  # odd, so coprime with RECORD; fin = CYCLES / RECORD * FS
 BOLTZMANN = 1.380649e-23
 TEMP_MAX_K = 398.15
 C_SIDE_MIN = 1e-12  # smallest array per side assumed (issue #3)
-CLOCK_JITTER = 10e-12  # rms, the bound of the spec Clock row
+CLOCK_JITTER = 10e-12  # rms, zero-mean random aperture error independent of tone and converter
 
 # Comparator pins to converter input (issue #3). Allocations here are at the
 # converter input; a bound at the pins is the allocation divided by INPUT_REFERRAL.
@@ -44,13 +44,16 @@ ALLOC_RANDOM = {
     "reference noise": 0.15e-3,
 }
 # Signal-dependent terms. They may be correlated, so their rms values add.
+CDAC_KEY = "CDAC mismatch and reference settling"
 ALLOC_DETERMINISTIC = {
     "sampling switch distortion (issue #5)": 0.25e-3,
-    "CDAC mismatch and reference settling (issue #3)": 0.25e-3,
+    CDAC_KEY: 0.25e-3,
     "comparator residual error (kickback, reset memory)": 0.10e-3,
 }
-CDAC_KEY = "CDAC mismatch and reference settling (issue #3)"
-REFERENCE_SETTLING_ALLOWANCE = 0.05e-3  # rms share of CDAC_KEY, assumed (issue #5)
+# DR-0005 drive5 at VREF = 1.0 V: worst 3.125 ns corner RMS rounded up.
+# The proposed split still needs qualification at VREF = VDD (#28).
+REFERENCE_SETTLING_ALLOWANCE = 0.0568e-3
+MISMATCH_ALLOWANCE = ALLOC_DETERMINISTIC[CDAC_KEY] - REFERENCE_SETTLING_ALLOWANCE
 COMPARATOR_NOISE_KEY = "comparator input-referred noise"
 COMPARATOR_RESIDUAL_KEY = "comparator residual error (kickback, reset memory)"
 SIBLING_NOISE = 1.0e-3  # sg13cmos5l-comparator draft at 6934c0f

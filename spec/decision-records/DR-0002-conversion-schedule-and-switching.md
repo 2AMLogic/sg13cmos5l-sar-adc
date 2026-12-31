@@ -5,8 +5,8 @@
 - **Decided by**: Builder agent, issue #4; to be ratified by the route in
   `CLAUDE.md` (it sets the Clock row, so it needs an EE and a market review)
 - **Supersedes**: none
-- **Related**: #1 (spec; DR-0001 is proposed there and leaves the clock ratio
-  to #4), #3 (array), #5 (switches), #6 (comparator requirement);
+- **Related**: #1 (target spec), #28 (qualification of the proposed clock ratio),
+  #3 (array), #5 (switches), #6 (comparator requirement);
   [sg13g2-sar-adc#36](https://github.com/2AMLogic/sg13g2-sar-adc/issues/36)
 
 ## Decision
@@ -21,8 +21,8 @@
 | 15 | 1 | idle | `start` is taken; next conversion opens |
 
 `start` and `ready` are held high for continuous conversion. The clock is
-16 × the sample rate: **160 MHz at 10 MS/s** (the sample rate is a draft
-target until #1 ratifies it). A bit cycle is 6.25 ns. The comparator strobe is
+16 × the sample rate: **160 MHz at the proposed 10 MS/s target**. A bit
+cycle is 6.25 ns. The comparator strobe is
 assumed to be the falling edge (50 % duty), so switching and settling get the
 first half and the decision, routing and capture the second.
 
@@ -66,10 +66,9 @@ taken from the top-plate voltages that the sampled charge and these switch state
 make, and recovers all 1024 codes. That is ideal charge conservation, not a
 circuit result.
 
-The decode is switch-driver logic outside the sequencer. It is not in the
-synthesized controller, and #5 owns it, including non-overlap and any glitch
-when `dac` changes. It does not identify the trial phase by itself: that needs
-a glitch-free signal, which #5 must derive or request from the controller.
+The decode is switch-driver logic outside the synthesized sequencer. DR-0005
+implements the trial gate and records checks for non-overlap and extra edges
+when `dac` changes (#16).
 
 ## Why
 
@@ -114,13 +113,13 @@ Setup and hold pass at all three. The `cmp` arrival is the sensitive number:
 | 5.575 ns (2.0 ns plus 0.45 ns routing, as in PR #10's budget) | **-0.156** / 0.120 / 0.294 |
 
 So the comparator decision plus the routing to the controller must fit in about
-2.29 ns after the strobe at the slow corner. #6 has to budget to that, or a
-later record has to move the strobe. No 400 MHz (25 MS/s stretch) claim is
+2.29 ns after the strobe at the slow corner. The comparator requirement from
+#6 uses this limit. No 400 MHz (25 MS/s stretch) claim is
 made: the slow-corner fmax in this record is 176.8 MHz.
 
 ## Consequences
 
 - The integrator supplies a 160 MHz clock and `VREFP`, `VREFN` and `VCM`.
-- The pin moves once, to the commit that lands sg13g2-sar-adc#36; synthesis,
-  routing and timing are then re-run. Until then item "RTL implements the
-  sequence" of #4 is open.
+- Issue #4 characterized the pinned controller. Issue #28 tracks adopting
+  the required sample length and rerunning synthesis, routing and timing to
+  qualify the implemented clock ratio.

@@ -32,25 +32,22 @@ Design stage: spec
      — describing what this repo has produced and recorded evidence for, never
      what it is aiming at. One token; not a range, not a hedge, not prose. -->
 
-**Just opened, specification phase.** Nothing is designed yet, nothing has been
-taped out, and nothing has been measured.
+The converter specification is under review. DR-0002 through DR-0005 record
+the routed controller, capacitor study, sampling-switch characterization and
+schematic CDAC switching results. Converter-level signoff is open.
 
-**Not here yet, and not being built yet:**
+**Integration status**
 
-- **Everything.** There is no design schematic, RTL, netlist, layout or
-  simulation result in this repo. `sim/smoke-pdk` and `layout/smoke` only
-  check that the simulator and DRC deck run on the PDK.
-- **The comparator.** This repo will not design one. It plans to use
-  `sg13cmos5l-comparator`, a separate block being opened at the same time, by
-  pinned reference. That block has no design yet either, so until it does this
-  repo works against an ideal comparator and a written requirement.
+- **The comparator.** The design calls for a pinned `sg13cmos5l-comparator`.
+  The converter model uses the input-referred requirements in
+  [the comparator specification](spec/comparator-requirement.md).
 - **A capacitor-mismatch result.** SG13CMOS5L has no MIM capacitor. Its two
   metal-oxide-metal capacitors have no corner or mismatch model in the PDK
   ([`cap_cmomi`](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/dev/ihp-sg13cmos5l/libs.tech/ngspice/models/cap_cmomi.lib) says so itself). A 3-sigma linearity claim therefore cannot be made
   from this PDK today. Every linearity result will say what it assumed.
 - **Calibration, an on-chip reference and a reference buffer.** `VREF` and the
   common-mode voltage come from outside. Trim or digital correction is
-  considered only if the capacitor study (issue #3) shows it is needed.
+  considered if the capacitor matching evidence calls for it ([#28]).
 
 ## Built agent-native
 
@@ -68,22 +65,25 @@ using IHP SG13CMOS5L, not just this repo.
 | Parameter | Target | Stretch | Status |
 |---|---|---|---|
 | Supply | 1.2 V ± 10 % (`sg13_lv` devices), −40 °C to 125 °C | — | RATIFIED (scope) |
-| Resolution and input | 10 bit, fully differential, ±`VREF` full scale at input common mode `VMID`. Span: `VREF` ≤ `VDD` | — | RATIFIED (scope): resolution and full scale. proposed (design target): span, with the reference row (#5) |
+| Resolution and input | 10 bit, fully differential, ±`VREF` full scale at input common mode `VMID`. Span: `VREF` ≤ `VDD` | — | RATIFIED (scope): resolution and full scale. proposed (design target): span ([#28]) |
 | Sampling rate | ≥ 10 MS/s at every PVT point | ≥ 25 MS/s at `tt`, 27 °C, 1.2 V | proposed (design target) |
-| ENOB near Nyquist | ≥ 9.0 bit (SNDR ≥ 56.0 dB), post-layout | ≥ 9.4 bit | proposed (design target) |
+| ENOB near Nyquist | ≥ 9.0 bit (SNDR ≥ 56.0 dB), post-layout, with independent random jitter | ≥ 9.4 bit with the same jitter model | proposed (design target) |
 | SFDR | ≥ 66 dB | ≥ 72 dB | proposed (design target) |
 | DNL / INL, no mismatch | \|DNL\| < 0.75 LSB, no missing codes; \|INL\| < 1.0 LSB, at every PVT point | \|DNL\| < 0.5 LSB | proposed (design target) |
-| DNL / INL, 3σ mismatch | OPEN: same bounds intended, as totals including the systematic part; no capacitor mismatch model exists to grade them | — | OPEN (#3) |
+| DNL / INL, 3σ mismatch | OPEN: same bounds intended, as totals including the systematic part. DR-0003 calculated the required unit matching with an assumed spread model. Actual spread and the static error split are open | — | OPEN ([#28]) |
 | Offset error | \|offset\| ≤ 20 mV at 3σ, untrimmed | ≤ 8 mV | proposed (design target) |
-| Gain error, 3σ mismatch | OPEN | — | OPEN (#3) |
-| Gain error, systematic | OPEN; measured and reported at every PVT point | — | OPEN (#5) |
-| Unit capacitor and array | OPEN. No MIM sizing carries over | — | OPEN (#3) |
-| Reference and common-mode pins | External. 0 ≤ `VREFN` < `VREFP`; `VCM` = `VMID` ± 50 mV and within [`VREFN`, `VREFP`]. Span: `VREFP` ≤ `VDD`, `VREF = VDD` nominal. Source impedance OPEN | — | RATIFIED (scope): pins, ordering and `VCM` bounds. proposed (design target): span (#5). Impedance OPEN (#3, #5) |
-| Input drive | External differential source; common mode `VCM` ± 50 mV, each pin within [`VREFN`, `VREFP`], so a differential peak `V_pk` also needs \|common mode − `VMID`\| ≤ (`VREF` − `V_pk`)/2. Source impedance and input capacitance OPEN | — | RATIFIED (scope). Impedance and capacitance OPEN (#3, #5) |
+| Gain error, 3σ mismatch | OPEN pending a supported unit spread and converter gain distribution | — | OPEN ([#28]) |
+| Gain error, systematic | OPEN pending a bound from converter transition levels at every PVT point | — | OPEN ([#28]) |
+| Unit capacitor and array | OPEN. DR-0003 characterized a 16.90 fF nominal MoM unit and a 512-unit segmented array per side. Extracted array loads and matching remain to be qualified | — | OPEN ([#28]) |
+| Reference and common-mode pins | External. 0 ≤ `VREFN` < `VREFP`; `VCM` = `VMID` ± 50 mV and within [`VREFN`, `VREFP`]. Span: `VREFP` ≤ `VDD`, `VREF = VDD` nominal. At 1.0 V span, DR-0005 tested 5 Ω per reference with 2.5 Ω on `VCM` | — | RATIFIED (scope): pins, ordering and `VCM` bounds. proposed (design target): span ([#28]). Impedance OPEN (joint drive and settling/mismatch split [#16], qualification at spec span [#28]) |
+| Input drive | External differential source; common mode `VCM` ± 50 mV, each pin within [`VREFN`, `VREFP`], so a differential peak `V_pk` also needs \|common mode − `VMID`\| ≤ (`VREF` − `V_pk`)/2. The sampling fixture tested 200 Ω per input at 1.0 V span | — | RATIFIED (scope): drive levels. Impedance and input capacitance OPEN ([#28]) |
 | Comparator requirement | Noise ≤ 0.50 mV rms referred to the converter input; decision ≤ 2.0 ns at 0.1 mV overdrive, and decision plus clock and output routing ≤ 2.29 ns | noise ≤ 0.30 mV rms | proposed (design target) |
-| Clock | External, synchronous; duty 45–55 %, edges ≤ 2 ns, aperture jitter ≤ 10 ps rms. Ratio to the sampling rate OPEN | jitter ≤ 5 ps rms | proposed (design target); ratio OPEN (#4) |
+| Clock | External, synchronous; duty 45–55 %, edges ≤ 2 ns, independent random aperture jitter ≤ 10 ps rms. Ratio OPEN (13 clocks routed, 16 proposed in DR-0002) | independent random jitter ≤ 5 ps rms | proposed (design target); ratio OPEN ([#28]) |
 | Active power (`tt`, 10 MS/s, 1.2 V) | ≤ 1.2 mW | ≤ 0.6 mW | proposed (design target) |
-| Area | OPEN. No MIM area figure carries over | — | OPEN (#3) |
+| Area | OPEN. DR-0003 estimated capacitor footprint. The converter area requires a layout | — | OPEN ([#28]) |
+
+[#16]: https://github.com/2AMLogic/sg13cmos5l-sar-adc/issues/16
+[#28]: https://github.com/2AMLogic/sg13cmos5l-sar-adc/issues/28
 
 The rows mirror [`spec/target-spec.md`](spec/target-spec.md), which defines the
 test conditions. Scope ratification takes effect on merge. `OPEN` identifies

@@ -5,10 +5,11 @@ Status: proposed
 For `2AMLogic/sg13cmos5l-comparator`. Issue: https://github.com/2AMLogic/sg13cmos5l-comparator/issues/8
 
 Numbers come from [error-budget.md](error-budget.md) (generated from
-`sim/adc-model/params.py`) unless another source is named. All rest on inputs
-not yet settled: ratification of
-[target-spec.md](target-spec.md) (#1), harness and PDK pin (#2), array
-(#3), schedule and switching (#4), sampling and drive (#5).
+`sim/adc-model/params.py`) unless another source is named. Issues #2 through
+#5 supplied the harness, PDK pin and component characterization. The conditions
+below use the proposed array, schedule and drive. Issue #16 tracks the joint
+reference/VCM drive and #28 tracks the converter load, clock ratio and
+qualification at the proposed reference spans. [Target specification](target-spec.md)
 
 ## Conditions for every row
 
@@ -59,9 +60,9 @@ with `cmp` arriving at 5.575 ns, so the latest arrival is 5.419 ns.
 **Decision plus `CLK` and output routing must therefore be <= 2.29 ns.** R3's
 2.0 ns leaves 0.29 ns for routing. An earlier 0.45 ns routing share does not
 fit with it. No layout shows that 0.29 ns is met, the STA applies no clock
-uncertainty or derate, and the 16-clock controller is not built: **timing
-closure is open** (#4). The 3.125 ns CDAC settling time before the strobe is
-assumed (#5).
+uncertainty or derate. **Timing closure for the proposed 16-clock schedule
+is open** (#28). DR-0005 graded CDAC settling at 3.125 ns with a 1.0 V reference.
+Issue #28 tracks settling at the proposed converter span and load.
 
 ## Relation to the comparator draft (at `6934c0f`)
 

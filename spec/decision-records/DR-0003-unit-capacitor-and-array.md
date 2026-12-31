@@ -16,14 +16,14 @@
 2. **Array:** 512 units per side, upper 4 bits thermometer (15 elements of 32
    units), lower 5 bits binary (16, 8, 4, 2, 1) and a 1-unit dummy. Switching
    is DR-0002's merged-capacitor scheme, unchanged in its levels.
-3. **Requirement on the capacitor** (assumed matching model, see below): local
-   random mismatch of this unit **sigma(C)/C <= 0.79 % (1 sigma)**. On its
+3. **Proposed requirement at the budget's 1.08 V reference**, conditional on
+   the settling reservation and assumed matching model below: local random
+   mismatch of this unit **sigma(C)/C <= 0.76 % (1 sigma)**. On its
    15 µm² active area that is a single-device area coefficient
-   **A_C ≤ 3.0 %·µm**, rounded down using `sigma_u = A_C / sqrt(area)`.
+   **A_C ≤ 2.9 %·µm**, rounded down using `sigma_u = A_C / sqrt(area)`.
    For a difference between two identical, independently varying units, the
-   pair-referred coefficient is `sqrt(2) * A_C`. (Revised
-   from 1.0 % and 3.9 %.um; see "Revision at the budget's scale".) No PDK or
-   silicon figure says whether the process meets it.
+   pair-referred coefficient is `sqrt(2) * A_C`. The derivation is below.
+   Meeting this requirement still needs process or silicon evidence.
 4. **No trim and no redundancy in the first design.** See "If matching is worse".
 
 ## Capacitor evidence
@@ -117,23 +117,32 @@ first run used 0.128 LSB and -0.5 dBFS. At the budget's tone, 1.0 % unit
 mismatch in the segmented array gives 0.1197 LSB = 0.2525 mV rms at 99.73 %,
 more than the whole allocation before any settling error.
 
-The two terms are deterministic and add linearly. **Reference settling gets
-0.05 mV rms (assumed; #5 checks it)** and mismatch 0.20 mV rms = 0.0948 LSB:
+The terms share the allocation linearly because both can depend on the signal.
+The [earlier matching run](../../sim/cdac/records/20261229-034336.json)
+assumed settling of 0.050 mV rms and left 0.200 mV for mismatch, giving the
+segmented array a 0.79 % unit limit. DR-0005's `drive5` bench at 1.0 V
+reference reached **0.056772 mV rms** at 3.125 ns in the worst of 45 corners
+(`ss`, 1.08 V supply, 125 °C). The earlier split would spend 0.256772 mV
+of the shared 0.250 mV.
+[Settling reports](../../sim/cdac-switching/records/20261231-operating-grid-completion/README.md)
 
-| Array | Largest sigma_u, 0.0948 LSB rms at -1 dBFS |
+Reserve **0.0568 mV rms** for settling, rounding up the worst corner. That
+leaves **0.1932 mV rms** for mismatch, or 0.09159 LSB at the budget's 1.08 V
+reference. Repeating the 20,000-draw study at −1 dBFS with seed 3 gives:
+
+| Array | Largest sigma_u, 0.09159 LSB rms at −1 dBFS |
 |---|---|
-| plain binary | 0.366 % |
-| **segmented 4 + 5** | **0.792 %** |
-| split 5 + 4, bridge (ideal limit) | 0.094 % |
+| plain binary | 0.353 % |
+| **segmented 4 + 5** | **0.765 %** |
+| split 5 + 4, bridge (ideal limit) | 0.090 % |
 
-Evidence: `sim/cdac/records/20261229-034336.json`, same scheme, draws and seed; its static
-DNL and INL limits repeat the first run's. The requirement is **0.79 %**.
-
-0.05 mV rms is tighter than the 0.1 LSB (0.21 mV) peak band that
-`sim/cdac-settling` times. For an exponential error, reaching 0.05 mV peak takes
-about 1.4 more time constants, so the switch-resistance figures below are
-optimistic for this allowance. #5 must meet it or show the rms error of a
-looser peak.
+The [matching record](../../sim/cdac/records/20261231-071157.json) gives the
+conditional 0.76 % unit requirement (rounded down). Issue #16 owns review of
+the joint 5 Ω reference / 2.5 Ω VCM drive condition and allocation at 1.0 V.
+At each proposed `VREF = VDD` span, #28 must measure the worst per-corner
+settling rms at the 3.125 ns strobe with the qualified source and extracted
+load, then regrade mismatch against the remaining volts using that span's LSB.
+The PDK supplies no mismatch distribution for a yield claim.
 
 ## Array comparison
 
@@ -146,7 +155,7 @@ looser peak.
 | MSB step to 0.1 LSB input-referred, 1 kohm MSB switch | 5.08 ns | 5.08 ns | 0.46 ns |
 | Same, 500 ohm | 2.57 ns | 2.57 ns | 0.29 ns |
 | Peak DNL / INL, model shunt, zero mismatch | 0 / 0 LSB | 0 / 0 LSB | **2.12 / 4.10 LSB (fails)** |
-| Allowed sigma_u (revised budget share) | 0.37 % | 0.79 % | 0.09 % (ideal limit) |
+| Allowed sigma_u (proposed split at 1.08 V) | 0.35 % | 0.76 % | 0.09 % (ideal limit) |
 | Capacitor area needed at equal A_C, relative | 4.7 | 1 | 6.7 (ideal limit) |
 | Extra cost | none | thermometer decode in the switch drivers | non-unit bridge, internal-node parasitic |
 
@@ -182,19 +191,19 @@ total capacitor area than the segmented array, not less.
   1.17 from input to top plate, also exceeds the "up to 1.1" first assumed
   there. With 100 fF of comparator input the referral is 1.186, and the
   requirement's pin bounds and source sizes now use it.
-- **Settling:** the MSB switch needs about 580 ohm or less to fit 3 ns (#5).
+- **Settling:** the ideal-switch estimate for the MSB path is about 580 ohm
+  for 3 ns. DR-0005 measures the loaded, shared reference with the decode.
 - A smaller unit lowers both, and tightens nothing in sigma terms, but raises
   sigma for the same A_C. The PCell floor (2 x 2 um, 3.6 fF) is the limit.
-- DR-0002's switch table is per binary capacitor. For the upper four bits #5
-  must decode the decided bits into 15 elements.
+- DR-0005 implements the decode of DR-0002's upper four bits into 15 elements.
 
 ## If matching is worse than assumed
 
 | Actual sigma_u of the unit | Effect | Action |
 |---|---|---|
-| <= 0.79 % | requirement met | none |
-| 0.79 to 2.9 % | static DNL/INL still pass at 3 sigma; the SNDR budget's CDAC term does not | re-open the error budget; ENOB may fall short |
-| > 2.9 % | DNL/INL fail | calibration is needed |
+| <= 0.76 % | within proposed mismatch share at 1.08 V in the assumed model | verify settling and unit spread |
+| > 0.76 to 2.9 % | outside proposed unit limit, within assumed-model static DNL/INL limits | regrade the shared budget; ENOB may fall short |
+| > 2.9 % | approaches or exceeds the assumed-model static INL limit (2.94 %) | regrade static linearity and evaluate calibration if it fails |
 
 Four times the unit area would halve sigma_u if the area law holds, but costs
 about 36 pF per side, so it is not the remedy. Capacitor trim is not either:

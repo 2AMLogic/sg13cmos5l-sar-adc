@@ -22,6 +22,9 @@ import sys
 from collections import defaultdict
 from itertools import product
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "adc-model"))
+import params as adc_params  # noqa: E402
+
 _SPEC = importlib.util.spec_from_file_location(
     "cdac_switching_testbench_g", pathlib.Path(__file__).with_name("make_testbench.py"))
 mt = importlib.util.module_from_spec(_SPEC)
@@ -30,7 +33,6 @@ L = mt.L
 
 LSB = mt.VREF / 512                       # V differential
 BANDS = (0.1, 0.25)                       # LSB; 0.1 is DR-0003's settling band
-ALLOC = 0.25e-3                           # V rms: error budget "CDAC mismatch and reference settling"
 VMAX = 1.65
 TRIGGER_SLACK = 3e-9
 GRID = 45
@@ -291,42 +293,47 @@ def render(directory):
         f"10 trials each, 16 clocks of {mt.TCLK * 1e9:g} ns. Error = differential top-plate "
         "voltage at the strobe minus the same trial in the `slow` run (clock "
         f"{mt.TCLK * mt.SLOW * 1e9:g} ns, {mt.SLOW} times slower), divided by the "
-        "sample-to-comparator gain, in LSB (1.953 mV). It holds what is left of the sampling "
+        f"sample-to-comparator gain, in LSB ({LSB * 1e3:.3f} mV at VREF = {mt.VREF:.1f} V). "
+        "It holds what is left of the sampling "
         f"and of every earlier switching step. The window starts at the clock edge and holds "
         f"the assumed {mt.TCQ * 1e9:.2f} ns controller delay and the decode. Strobe `a` = "
         f"{mt.STROBE['a'] * 1e9:.3f} ns (DR-0002, falling edge); `b` = "
-        f"{mt.STROBE['b'] * 1e9:.1f} ns (error-budget: 0.5 ns drive + 3 ns settling). "
+        f"{mt.STROBE['b'] * 1e9:.1f} ns (later diagnostic strobe). "
         "`rms` is over all points, codes and trials. `wrong sign` counts trials whose "
         "top-plate sign at the strobe differs from the settled one.")
     out("")
     out("| Bench | Strobe | Worst error (LSB) | At | Worst at trial / code | rms (LSB) | rms (mV) "
-        "| Worst corner rms (mV) | Points within 0.1 LSB | Within 0.25 LSB | Wrong sign |")
-    out("|---|---|---|---|---|---|---|---|---|---|---|")
+        "| Worst corner rms (mV) | Points within 0.1 LSB | Within 0.25 LSB | Wrong sign | Worst rms corner |")
+    out("|---|---|---|---|---|---|---|---|---|---|---|---|")
     outside = []
     for name in benches:
         fast = data[name][1]
         common = [c for c in fast if c in slow]
         for strobe in mt.STROBE:
             if not common:
-                out(f"| {name} | {strobe} | no complete point | | | | | | | | |")
+                out(f"| {name} | {strobe} | no complete point | | | | | | | | | |")
                 continue
             errs = {c: errors(fast[c], slow[c], strobe) for c in common}
             peak = {c: max(map(abs, e.values())) for c, e in errs.items()}
             value, corner = worst(peak)
             conv, trial = max(errs[corner], key=lambda k: abs(errs[corner][k]))
             total = rms([v for e in errs.values() for v in e.values()])
-            corner_rms = max(rms(list(e.values())) for e in errs.values())
+            corner_rms, rms_corner = worst({c: rms(e.values()) for c, e in errs.items()})
             within = [sum(p <= band for p in peak.values()) for band in BANDS]
             signs = {c: wrong_decisions(fast[c], slow[c], strobe) for c in common}
             wrong = sum(signs.values())
             outside.extend((name, strobe, c, peak[c], signs[c]) for c in common
                            if peak[c] > BANDS[0] or signs[c])
             out(f"| {name} | {strobe} | {value:.3f} | {corner} | {trial + 1} / {mt.conversions()[conv]} "
-                f"| {total:.3f} | {total * LSB * 1e3:.3f} | {corner_rms * LSB * 1e3:.3f} "
-                f"| {within[0]} / {len(peak)} | {within[1]} / {len(peak)} | {wrong} |")
+                f"| {total:.3f} | {total * LSB * 1e3:.3f} | {corner_rms * LSB * 1e3:.6f} "
+                f"| {within[0]} / {len(peak)} | {within[1]} / {len(peak)} | {wrong} | {rms_corner} |")
     out("")
-    out(f"The shared allocation for CDAC mismatch and reference settling is {ALLOC * 1e3:.2f} mV "
-        f"rms ({ALLOC / LSB:.3f} LSB); DR-0003 already assigns all of it to mismatch.")
+    shared = adc_params.ALLOC_DETERMINISTIC[adc_params.CDAC_KEY]
+    out(f"The proposed shared allocation is {shared * 1e3:.3f} mV rms. "
+        f"DR-0003 and DR-0005 reserve {adc_params.REFERENCE_SETTLING_ALLOWANCE * 1e3:.4f} mV rms for "
+        f"settling and {adc_params.MISMATCH_ALLOWANCE * 1e3:.4f} mV rms for mismatch by linear addition. "
+        "Compare the worst finite-source corner rms at strobe a with the settling reservation. "
+        "Qualification at VREF = VDD remains open.")
 
     out("")
     if outside:

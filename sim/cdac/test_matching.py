@@ -18,6 +18,13 @@ def ideal(name):
 
 
 class MatchingTest(unittest.TestCase):
+    def test_mismatch_leaves_room_for_reference_settling(self):
+        _, bound_lsb = m.BOUNDS["budget_inl_rms"]
+        mismatch = bound_lsb * m.params.LSB
+        self.assertGreater(mismatch, 0)
+        self.assertAlmostEqual(mismatch + m.params.REFERENCE_SETTLING_ALLOWANCE,
+                               m.params.ALLOC_DETERMINISTIC[m.params.CDAC_KEY], places=12)
+
     def test_ideal_arrays_are_linear(self):
         for name in m.ARRAYS:
             dnl, inl = m.linearity(name, ideal(name), ideal(name))

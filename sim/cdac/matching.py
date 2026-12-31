@@ -40,9 +40,6 @@ import params  # noqa: E402  (the error budget's inputs)
 
 TONE_AMPLITUDE = 10 ** (params.TONE_DBFS / 20)  # of full scale
 CDAC_ALLOC = params.ALLOC_DETERMINISTIC[params.CDAC_KEY]  # volts rms
-# Reference settling's share of that allocation, rms. ASSUMED; #5 checks it.
-# Deterministic terms add linearly, so mismatch gets the rest.
-SETTLING_ALLOWANCE = params.REFERENCE_SETTLING_ALLOWANCE
 BITS = 10
 CODES = 1 << BITS
 YIELD = 0.9973
@@ -170,7 +167,7 @@ BOUNDS = {  # name: (index into statistics, bound in LSB)
     "inl_1.0": (1, 1.0),
     "dnl_0.5_stretch": (0, 0.5),
     # The CDAC mismatch AND reference settling allocation, less settling.
-    "budget_inl_rms": (2, (CDAC_ALLOC - SETTLING_ALLOWANCE) / params.LSB),
+    "budget_inl_rms": (2, params.MISMATCH_ALLOWANCE / params.LSB),
 }
 
 
@@ -204,7 +201,7 @@ def main():
     out = {"scheme": "DR-0002 Vcm-based switching, bottom-plate sampling", "draws": DRAWS, "seed": SEED,
            "yield": YIELD,
            "budget": {"lsb_v": params.LSB, "tone_dbfs": params.TONE_DBFS, "cdac_alloc_v": CDAC_ALLOC,
-                      "settling_allowance_v": SETTLING_ALLOWANCE,
+                      "settling_allowance_v": params.REFERENCE_SETTLING_ALLOWANCE,
                       "inl_rms_bound_lsb": BOUNDS["budget_inl_rms"][1]},
            "arrays": {}, "split_lower_node_parasitic": []}
     for name in ARRAYS:

@@ -33,22 +33,25 @@ review history for issue #1.
 | Parameter | Target | Stretch | Status |
 |---|---|---|---|
 | Supply | 1.2 V ± 10 % (`sg13_lv` devices), −40 °C to 125 °C | — | RATIFIED (scope) |
-| Resolution and input | 10 bit, fully differential, ±`VREF` full scale at input common mode `VMID`. Span: `VREF` ≤ `VDD` | — | RATIFIED (scope): resolution and full scale. proposed (design target): span, with the reference row (#5) |
+| Resolution and input | 10 bit, fully differential, ±`VREF` full scale at input common mode `VMID`. Span: `VREF` ≤ `VDD` | — | RATIFIED (scope): resolution and full scale. proposed (design target): span ([#28]) |
 | Sampling rate | ≥ 10 MS/s at every PVT point | ≥ 25 MS/s at `tt`, 27 °C, 1.2 V | proposed (design target) |
-| ENOB near Nyquist | ≥ 9.0 bit (SNDR ≥ 56.0 dB), post-layout | ≥ 9.4 bit | proposed (design target) |
+| ENOB near Nyquist | ≥ 9.0 bit (SNDR ≥ 56.0 dB), post-layout, with independent random jitter | ≥ 9.4 bit with the same jitter model | proposed (design target) |
 | SFDR | ≥ 66 dB | ≥ 72 dB | proposed (design target) |
 | DNL / INL, no mismatch | \|DNL\| < 0.75 LSB, no missing codes; \|INL\| < 1.0 LSB, at every PVT point | \|DNL\| < 0.5 LSB | proposed (design target) |
-| DNL / INL, 3σ mismatch | OPEN: same bounds intended, as totals including the systematic part; no capacitor mismatch model exists to grade them | — | OPEN (#3) |
+| DNL / INL, 3σ mismatch | OPEN: same bounds intended, as totals including the systematic part. DR-0003 calculated the required unit matching with an assumed spread model. Actual spread and the static error split are open | — | OPEN ([#28]) |
 | Offset error | \|offset\| ≤ 20 mV at 3σ, untrimmed | ≤ 8 mV | proposed (design target) |
-| Gain error, 3σ mismatch | OPEN | — | OPEN (#3) |
-| Gain error, systematic | OPEN; measured and reported at every PVT point | — | OPEN (#5) |
-| Unit capacitor and array | OPEN. No MIM sizing carries over | — | OPEN (#3) |
-| Reference and common-mode pins | External. 0 ≤ `VREFN` < `VREFP`; `VCM` = `VMID` ± 50 mV and within [`VREFN`, `VREFP`]. Span: `VREFP` ≤ `VDD`, `VREF = VDD` nominal. Source impedance OPEN | — | RATIFIED (scope): pins, ordering and `VCM` bounds. proposed (design target): span (#5). Impedance OPEN (#3, #5) |
-| Input drive | External differential source; common mode `VCM` ± 50 mV, each pin within [`VREFN`, `VREFP`], so a differential peak `V_pk` also needs \|common mode − `VMID`\| ≤ (`VREF` − `V_pk`)/2. Source impedance and input capacitance OPEN | — | RATIFIED (scope). Impedance and capacitance OPEN (#3, #5) |
+| Gain error, 3σ mismatch | OPEN pending a supported unit spread and converter gain distribution | — | OPEN ([#28]) |
+| Gain error, systematic | OPEN pending a bound from converter transition levels at every PVT point | — | OPEN ([#28]) |
+| Unit capacitor and array | OPEN. DR-0003 characterized a 16.90 fF nominal MoM unit and a 512-unit segmented array per side. Extracted array loads and matching remain to be qualified | — | OPEN ([#28]) |
+| Reference and common-mode pins | External. 0 ≤ `VREFN` < `VREFP`; `VCM` = `VMID` ± 50 mV and within [`VREFN`, `VREFP`]. Span: `VREFP` ≤ `VDD`, `VREF = VDD` nominal. At 1.0 V span, DR-0005 tested 5 Ω per reference with 2.5 Ω on `VCM` | — | RATIFIED (scope): pins, ordering and `VCM` bounds. proposed (design target): span ([#28]). Impedance OPEN (joint drive and settling/mismatch split [#16], qualification at spec span [#28]) |
+| Input drive | External differential source; common mode `VCM` ± 50 mV, each pin within [`VREFN`, `VREFP`], so a differential peak `V_pk` also needs \|common mode − `VMID`\| ≤ (`VREF` − `V_pk`)/2. The sampling fixture tested 200 Ω per input at 1.0 V span | — | RATIFIED (scope): drive levels. Impedance and input capacitance OPEN ([#28]) |
 | Comparator requirement | Noise ≤ 0.50 mV rms referred to the converter input; decision ≤ 2.0 ns at 0.1 mV overdrive, and decision plus clock and output routing ≤ 2.29 ns | noise ≤ 0.30 mV rms | proposed (design target) |
-| Clock | External, synchronous; duty 45–55 %, edges ≤ 2 ns, aperture jitter ≤ 10 ps rms. Ratio to the sampling rate OPEN | jitter ≤ 5 ps rms | proposed (design target); ratio OPEN (#4) |
+| Clock | External, synchronous; duty 45–55 %, edges ≤ 2 ns, independent random aperture jitter ≤ 10 ps rms. Ratio OPEN (13 clocks routed, 16 proposed in DR-0002) | independent random jitter ≤ 5 ps rms | proposed (design target); ratio OPEN ([#28]) |
 | Active power (`tt`, 10 MS/s, 1.2 V) | ≤ 1.2 mW | ≤ 0.6 mW | proposed (design target) |
-| Area | OPEN. No MIM area figure carries over | — | OPEN (#3) |
+| Area | OPEN. DR-0003 estimated capacitor footprint. The converter area requires a layout | — | OPEN ([#28]) |
+
+[#16]: https://github.com/2AMLogic/sg13cmos5l-sar-adc/issues/16
+[#28]: https://github.com/2AMLogic/sg13cmos5l-sar-adc/issues/28
 
 ## Test conditions
 
@@ -81,8 +84,10 @@ layout for signoff; only the extracted result settles the row.
 with the tolerances of the rows above. Performance rows are qualified only with
 grounded `VREFN`. Each digital output pin is loaded with 20 fF (assumed).
 `VREFP`, `VREFN`, `VCM`, `VINP` and `VINN` are driven through a source impedance
-that the bench states. Until #3 and #5 fix the allowed impedance, a
-run is characterization and cannot pass a row.
+that the bench states. [#16] owns the joint reference/VCM drive decision at
+1.0 V. [#28] owns the input impedance and capacitance limits and qualification
+of the loaded converter at the proposed spans. Runs before those decisions
+provide characterization only.
 
 **Input swing and common mode.** With both pins inside the references, the
 largest differential magnitude is `VREF − 2·|input common mode − VMID|`, where
@@ -98,38 +103,42 @@ runs, which approach full scale, hold the input common mode at `VMID`.
 simulates inputs of 0 to 1.0 V. With the input at `VDD` = 1.32 V (`ss`,
 −40 °C) one booster cascode reaches 1.67 V `VDS`, over the assumed 1.65 V
 screen, and DR-0005's sweep holds `VREF` at 1.0 V. A span above 1.0 V is
-unqualified until #5 reconciles this, either in the design or with a justified
-terminal limit and a sweep at the claimed span. The performance rows keep
-`VREF = VDD` as their proposed test condition and cannot pass before then.
+unqualified. [#28] tracks resolution of the stress witness and sweeps of the
+integrated circuit at the claimed span, with justified terminal limits and
+per-corner settling measurements under the specified drive. Performance
+signoff requires that evidence at `VREF = VDD`.
 
 **Resistors** use `res_typ`; a design that depends on one also runs `res_bcs`
 and `res_wcs`.
 
-**Capacitors.** Only `cap_typ` is run, because in this PDK every section of
-`cornerCAP.lib` loads the same nominal models. Every result therefore assumes
-**zero capacitor process spread and zero capacitor mismatch**, and says so
-beside each linearity or matching figure. This is an absence of data, not a
-demonstrated insensitivity.
+**Capacitors.** Every section of `cornerCAP.lib` loads the same nominal
+models. Circuit runs using `cap_typ` assume **zero capacitor process spread
+and zero capacitor mismatch**. DR-0003 separately injects assumed unit errors
+to estimate the matching the converter needs. State the spread and its source
+beside each linearity or matching figure. Grading the 3σ rows requires a
+supported spread model ([#28]).
 
 **Linearity and gain.** Transition levels by bisection, noise off, no trim or
 calibration.
 
 **Dynamic rows.** Differential sine at `f_in = (2047/4096)·f_S`, −1 dBFS, 4096
 consecutive codes after at least 512 discarded, rectangular window, device
-noise on, at least 3 seeded runs per point, with an ideal clock. `SNDR` and
-`ENOB` are graded on the mean `SNDR` after adding, in power, the error of a
-jittery clock on the test tone (`2π·f_in·A_rms·σ_t`). `SFDR` is graded on the
-simulated spectrum, so **the `SFDR` rows are ideal-clock characterization**:
-they say nothing about spurs from clock jitter, whose spectrum is not defined.
-The rate, points and jitter depend on the column graded:
+noise on, at least 3 seeded runs per point, with an ideal clock. For target
+and stretch, use independent, identically distributed, zero-mean sampling-time
+errors with rms `σ_t`, independent of input phase and converter error. To first order
+the expected jitter error power on the sine is `(2π·f_in·A_rms·σ_t)²`.
+For each run compute `SNDR_dB = −10·log10(10^(−SNDR_ideal_dB/10) + (2π·f_in·σ_t)²)`.
+Grade the mean corrected SNDR in dB and derive ENOB from that mean.
+Grade SFDR on the simulated ideal-clock spectrum.
 
 | Column | `f_S` | Points | `σ_t` (rms) |
 |---|---|---|---|
 | Target | 10 MS/s | those of the test-conditions table | 10 ps, the `Clock` target: 0.214 mV rms at `VREF` = 1.08 V |
 | Stretch (`ENOB`, `SFDR`) | 25 MS/s | `mos_tt`, `cap_typ`, 27 °C, 1.20 V | 5 ps, the `Clock` stretch: 0.297 mV rms at `VREF` = 1.20 V |
 
-A part that passes a column still passes its `ENOB`/`SNDR` with the worst rms
-jitter that column permits. This does not extend to `SFDR`.
+Both ENOB/SNDR limits apply to the stated random-clock model. Periodic or
+phase-correlated timing errors require grading the sampled waveform with
+that clock. Their rms timing error alone does not determine signal error power.
 
 **Offset split.** The 20 mV of the offset row, at the converter input, is 15 mV
 for the comparator and 5 mV for the sampling switch and everything else, added
@@ -147,7 +156,7 @@ re-derive it.
 
 **Sampling rate.** Met at a point when the target values of `ENOB`, `SFDR` and
 the no-mismatch `DNL`/`INL` rows pass there at that rate. This also holds for the
-25 MS/s stretch rate, with the target column's 10 ps.
+25 MS/s stretch rate, with the target column's 10 ps independent random jitter.
 
 **Power.** `VDD` times the average supply current over at least 1024
 conversions with the dynamic-row stimulus. External reference and clock sources
@@ -160,7 +169,7 @@ the whole comparator; decision time with noise off, both polarities.
 ## Not rows of this specification
 
 Walden figure of merit (it follows from the `ENOB` and power rows), comparator
-kickback and input common-mode range (#6 writes them), area efficiency,
-absolute maximum ratings, switch overvoltage stress (#5), ESD and latch-up,
+kickback and input common-mode range (comparator requirement from #6), area efficiency,
+absolute maximum ratings, switch overvoltage stress (DR-0004, DR-0005 and [#28]), ESD and latch-up,
 on-die decoupling, an internal reference, calibration and a serial interface.
 None may be inferred from the rows above.

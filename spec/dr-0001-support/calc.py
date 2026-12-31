@@ -12,6 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "sim" / "adc-model"))
 import params  # noqa: E402  (the error budget's allocations)
+from budget import jitter_rms  # noqa: E402
 
 N = 10
 CODES = 1 << N
@@ -39,10 +40,6 @@ def sndr_of(extra_lsb):
     return 20 * math.log10(SIGNAL_RMS / math.sqrt(1 / 12 + extra_lsb**2))
 
 
-def jitter_lsb(sigma_t, fs):
-    return 2 * math.pi * (fs / 2) * sigma_t * SIGNAL_RMS
-
-
 def main():
     print("== Scale")
     for v in (VDD_LO, VDD, VDD_HI):
@@ -58,11 +55,12 @@ def main():
     ):
         lo = lsb(vref)
         total = budget_lsb(sndr)
-        c, j = comp / lo, jitter_lsb(t_j, fs)
+        fin = params.CYCLES / params.RECORD * fs
+        c, j = comp / lo, jitter_rms(SIGNAL_RMS, fin, t_j)
         spur = SIGNAL_RMS / 10 ** (sfdr / 20)
         print(f"{name} (VREF {vref:.2f} V): SNDR {sndr:.2f} dB -> total {total:.3f} LSB = {total * lo * 1e3:.3f} mV rms")
         print(f"  comparator {comp * 1e3:.2f} mV = {c:.3f} LSB")
-        print(f"  jitter {t_j * 1e12:.0f} ps at fin = {fs / 2e6:.1f} MHz = {j:.3f} LSB = {j * lo * 1e3:.3f} mV rms")
+        print(f"  independent jitter {t_j * 1e12:.0f} ps at fin = {fin / 1e6:.6f} MHz = {j:.3f} LSB = {j * lo * 1e3:.3f} mV rms")
         print(f"  largest spur at {sfdr:.0f} dBc = {spur:.3f} LSB = {spur * lo * 1e3:.3f} mV rms")
 
     # Stretch remainder at its own grading point (25 MS/s, 27 C, 1.20 V, 5 ps):
@@ -72,7 +70,7 @@ def main():
     signal = SIGNAL_RMS * nom
     allowed = budget_lsb(sndr_db(9.4)) * nom
     kt_c_27 = math.sqrt(2 * K_B * 300.15 / 1e-12)
-    j5, j10 = (2 * math.pi * fin * signal * t for t in (5e-12, 10e-12))
+    j5, j10 = (jitter_rms(signal, fin, t) for t in (5e-12, 10e-12))
     left = math.sqrt(allowed**2 - 0.30e-3**2 - j5**2 - kt_c_27**2)
     worse = math.sqrt(nom**2 / 12 + 0.30e-3**2 + j10**2 + kt_c_27**2)
     print(f"stretch at 25 MS/s, 1.20 V: allowed beyond quantization {allowed * 1e3:.3f} mV rms")
@@ -98,7 +96,7 @@ def main():
     # Why the Clock row is not 20 ps: the error budget with its sampling
     # allocation replaced by kT/C and the jitter error (rss), in volts.
     lo = lsb(VDD_LO)
-    jitter = jitter_lsb(20e-12, FS) * lo
+    jitter = jitter_rms(SIGNAL_RMS * lo, params.CYCLES / params.RECORD * FS, 20e-12)
     random = dict(params.ALLOC_RANDOM)
     random["sampling (kT/C and clock jitter)"] = math.hypot(kt_c, jitter)
     deterministic = sum(params.ALLOC_DETERMINISTIC.values())

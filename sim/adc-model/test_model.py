@@ -111,6 +111,36 @@ class TargetSpec(unittest.TestCase):
         self.assertEqual(self.table(self.root / "README.md", self.target_header),
                          self.table(self.spec, self.target_header))
 
+    def test_jitter_grades_use_phase_independent_error_in_both_columns(self):
+        spec = self.spec.read_text()
+        for fs, vref, sigma_t in ((p.FS, p.VREF, p.CLOCK_JITTER), (25e6, 1.2, 5e-12)):
+            with self.subTest(fs=fs):
+                peak = vref * 10 ** (p.TONE_DBFS / 20)
+                fin = fs * p.CYCLES / p.RECORD
+                shift = 2 * math.pi * fin * sigma_t
+                phases = [2 * math.pi * p.CYCLES * n / p.RECORD for n in range(p.RECORD)]
+                # Average equally likely early/late samples at every phase of the sine.
+                power = sum((peak * (math.sin(t + dt) - math.sin(t))) ** 2
+                            for t in phases for dt in (-shift, shift)) / (2 * p.RECORD)
+                predicted = budget.jitter_rms(peak / math.sqrt(2), fin, sigma_t)
+                self.assertAlmostEqual(math.sqrt(power), predicted, delta=1e-10)
+                self.assertIn(f"{predicted * 1e3:.3f} mV rms", spec)
+
+    def test_periodic_jitter_witness_exceeds_the_random_clock_estimate(self):
+        fin = p.FS * p.CYCLES / p.RECORD
+        samples = []
+        for n in range(p.RECORD):
+            phase = 2 * math.pi * n / p.RECORD
+            dt = math.sqrt(2) * p.CLOCK_JITTER * math.cos(phase)
+            samples.append(p.AMPLITUDE * math.sin(p.CYCLES * phase + 2 * math.pi * fin * dt))
+        # Parseval with the same DC and fundamental exclusions as the spec FFT.
+        spectrum = model.fft(samples)
+        for k in (0, p.CYCLES, p.RECORD - p.CYCLES):
+            spectrum[k] = 0
+        residual = math.sqrt(sum(abs(x) ** 2 for x in spectrum)) / p.RECORD
+        self.assertAlmostEqual(residual * 1e3, 0.26175, places=5)
+        self.assertGreater(residual, budget.compute()["jitter"])
+
     def test_tone_common_mode_window_matches_the_swing(self):
         # Pins inside the references: |diff| <= VREF - 2*|common mode - VMID|.
         windows = [math.floor((v - v * 10 ** (p.TONE_DBFS / 20)) / 2 * 1e4) / 10
