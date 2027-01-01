@@ -12,7 +12,9 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ### 2026-12-31
 
+- **PR #9**: docs: take the target specification to review (DR-0001, proposed)
 - **PR #27**: test: complete the CDAC 45-point operating grid (#16)
+- **Issue #1** (closed): Take the draft target spec through EE and market review
 
 ### 2026-12-30
 
