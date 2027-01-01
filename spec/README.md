@@ -9,8 +9,8 @@ Specification and decision records.
 - [`comparator-requirement.md`](comparator-requirement.md): what this block asks
   of the comparator. Status: proposed.
   [`comparator-requirement-interpretation.md`](comparator-requirement-interpretation.md)
-  says how a bench reads full overdrive and rows R5, R6 and R9. It changes no
-  bound.
+  says how a bench reads full overdrive and rows R5 to R7 and R9, including
+  the reference history and capture of R7. It changes no bound.
 - [`decision-records/`](decision-records/): why each row says what it says.
   [DR-0003](decision-records/DR-0003-unit-capacitor-and-array.md) (proposed)
   holds the unit capacitor, the array and the matching requirement.

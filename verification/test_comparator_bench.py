@@ -1,4 +1,4 @@
-"""Tool-free checks of spec/comparator-requirement-interpretation.md (issue #32).
+"""Tool-free checks of spec/comparator-requirement-interpretation.md (issues #32, #34).
 
     python3 -m unittest discover -s verification
 """
@@ -155,12 +155,94 @@ class TestR9(unittest.TestCase):
         self.assertGreater(chord(*graded), limit)
 
 
+class TestR7(unittest.TestCase):
+    def points(self, low, high, step=0.25):
+        return [low + k * step for k in range(round((high - low) / step) + 1)]
+
+    def test_the_issue_example_gives_the_readings_the_comparator_quoted(self):
+        (reference, (after_plus, after_minus)) = bench.R7_EXAMPLE
+        self.assertEqual(bench.threshold_change(reference, after_plus), (3, 8))
+        self.assertEqual(bench.threshold_change(reference, after_minus), (2, 10))
+        self.assertEqual(bench.r7_bounds(reference, after_plus, after_minus), (3, 10))
+
+    def test_the_comparators_worked_examples(self):
+        self.assertEqual(bench.threshold_change((0, 10), (0, 10)), (0, 10))
+        self.assertEqual(bench.threshold_change((0, 10), (20, 30)), (10, 30))
+        self.assertEqual(bench.threshold_change((0, 10), (-30, -20)), (20, 40))
+
+    def test_the_bounds_hold_every_threshold_in_the_brackets_and_are_attained(self):
+        for reference in ((0, 4), (-3, 1), (5, 9)):
+            for conditioned in ((7, 8), (-6, -2), (-1, 3), (4, 8), (-2, 2)):
+                with self.subTest(reference=reference, conditioned=conditioned):
+                    low, up = bench.threshold_change(reference, conditioned)
+                    magnitudes = [abs(t - r) for r in self.points(*reference)
+                                  for t in self.points(*conditioned)]
+                    self.assertLessEqual(low, min(magnitudes))
+                    self.assertGreaterEqual(up, max(magnitudes))
+                    self.assertAlmostEqual(low, min(magnitudes))
+                    self.assertAlmostEqual(up, max(magnitudes))
+
+    def test_the_uncertainty_is_at_most_the_two_bracket_widths(self):
+        width = bench.BRACKET * 1e6
+        for reference in ((0, 4), (-2, 2)):
+            for conditioned in ((7, 11), (-6, -2), (-1, 3), (4, 8)):
+                with self.subTest(reference=reference, conditioned=conditioned):
+                    low, up = bench.threshold_change(reference, conditioned)
+                    self.assertGreaterEqual(up - low, width)
+                    self.assertLessEqual(up - low, 2 * width)
+        self.assertEqual(bench.threshold_change((0, 4), (7, 11)), (3, 11))
+        self.assertEqual(bench.threshold_change((0, 4), (-1, 3)), (0, 5))
+        self.assertEqual(bench.threshold_change((0, 4), (7, 8)), (3, 8))
+
+    def test_taking_the_larger_bound_of_each_sign_independently_is_sound(self):
+        for after_plus in ((7, 8), (-1, 3), (0, 4)):
+            for after_minus in ((-6, -2), (1, 5), (-3, 1)):
+                with self.subTest(plus=after_plus, minus=after_minus):
+                    low, up = bench.r7_bounds((0, 4), after_plus, after_minus)
+                    larger = [max(abs(t - r), abs(u - r)) for r in self.points(0, 4)
+                              for t in self.points(*after_plus) for u in self.points(*after_minus)]
+                    self.assertLessEqual(low, min(larger))
+                    self.assertGreaterEqual(up, max(larger))
+
+    def test_the_timeline_follows_the_fixture(self):
+        t = bench.strobe_offsets()
+        self.assertEqual((bench.PERIOD, bench.HALF, bench.EDGE), (6.25e-9, 3.125e-9, 100e-12))
+        self.assertEqual(t["s1"], -2 * bench.PERIOD)
+        self.assertEqual(t["s2"], -bench.PERIOD)
+        self.assertAlmostEqual(t["s1_end"] + bench.HALF, t["s1"])
+        self.assertAlmostEqual(t["s2_end"] + bench.HALF, t["s2"])
+        self.assertAlmostEqual(t["mid"], bench.EDGE / 2)
+        self.assertAlmostEqual(t["r3"] - t["mid"], bench.R3_LIMIT)
+        self.assertAlmostEqual(t["capture"], bench.HALF)
+        self.assertAlmostEqual(t["capture"] - t["r3"], 1.075e-9)
+
+    def test_r3s_deadline_leaves_a_bracket_wider_than_the_limits(self):
+        t = bench.strobe_offsets()
+        at_r3 = bench.smallest_resolved_overdrive(t["r3"])
+        self.assertEqual(at_r3, bench.R3_OVERDRIVE)
+        self.assertGreater(2 * at_r3, max(bench.R8_LIMITS))
+        at_capture = bench.smallest_resolved_overdrive(t["capture"])
+        self.assertAlmostEqual(at_capture * 1e6, 1.4, places=1)
+        self.assertLess(2 * at_capture, bench.BRACKET)
+        self.assertGreater(bench.smallest_resolved_overdrive(t["capture"], tau=2 * bench.R4_LIMIT),
+                           at_capture)
+
+    def test_the_long_reset_is_long_against_anything_r4_measures(self):
+        self.assertAlmostEqual(bench.LONG_RESET / bench.HALF, 11)
+        self.assertAlmostEqual(bench.residual_after(bench.LONG_RESET, bench.R4_LIMIT), 0.0)
+        tau = bench.tau_leaving(0.01)
+        self.assertGreater(tau, 29 * bench.R4_LIMIT)
+        self.assertLess(tau, 31 * bench.R4_LIMIT)
+        self.assertAlmostEqual(bench.residual_after(bench.LONG_RESET, tau), 0.01)
+        self.assertLess(bench.residual_after(bench.HALF, bench.R4_LIMIT), 1e-5)
+
+
 class TestNote(unittest.TestCase):
     def test_tables_and_figures_match_the_script(self):
-        for row in bench.overdrive_rows() + bench.r5_rows():
+        for row in bench.overdrive_rows() + bench.r5_rows() + bench.r7_rows():
             self.assertIn(row, NOTE)
         prose = " ".join(NOTE.split())
-        for figure in bench.prose_figures():
+        for figure in bench.prose_figures() + bench.r7_figures():
             self.assertIn(figure, prose)
 
     def test_the_requirement_still_says_what_the_note_reads(self):
@@ -180,6 +262,10 @@ class TestNote(unittest.TestCase):
             "| <= 80 / 70 µV |",
             ("| R9 | Input capacitance, each pin | <= 100 fF "
              "| Charge into the pin over the settled input range |"),
+            ("| R7 | Reset memory, input-referred | see R8 | Change in the 50 % point "
+             "after a full-overdrive decision of either sign, one period earlier "
+             "| Incomplete reset in 3.125 ns |"),
+            "Period 6.25 ns (160 MHz), high 3.125 ns, low 3.125 ns, edges 100 ps",
         ):
             self.assertIn(text, REQUIREMENT)
 

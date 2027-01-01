@@ -1,11 +1,13 @@
-# Comparator requirement: bench readings of full overdrive, R5, R6 and R9
+# Comparator requirement: bench readings of full overdrive, R5 to R7 and R9
 
 Status: proposed
 
-Answers [issue #32](https://github.com/2AMLogic/sg13cmos5l-sar-adc/issues/32) for
-the comparator's first schematic campaign
-([sg13cmos5l-comparator#24](https://github.com/2AMLogic/sg13cmos5l-comparator/issues/24)).
-It reads [comparator-requirement.md](comparator-requirement.md) as it stands at
+Answers [issue #32](https://github.com/2AMLogic/sg13cmos5l-sar-adc/issues/32) and
+[issue #34](https://github.com/2AMLogic/sg13cmos5l-sar-adc/issues/34) for the
+comparator's first schematic campaigns
+([sg13cmos5l-comparator#24](https://github.com/2AMLogic/sg13cmos5l-comparator/issues/24),
+[#25](https://github.com/2AMLogic/sg13cmos5l-comparator/issues/25)). It reads
+[comparator-requirement.md](comparator-requirement.md) as it stands at
 `1d3a450`, still proposed, and changes no bound, fixture or status there. It is
 not a decision record. Each choice below is marked **requirement** (it follows
 from the proposed text or its stated basis) or **convention** (the bench's own
@@ -13,17 +15,26 @@ choice, accepted here). [The last section](#what-this-note-does-not-change)
 lists what would need a decision record.
 
 No comparator was simulated for this note. Its figures are ideal charge
-conservation and the ideal series source, reproduced by
+conservation, the ideal series source and the arithmetic of threshold brackets
+at the R3 and R4 limits, reproduced by
 `python3 verification/check_comparator_bench.py`. They do not qualify the
 loaded array (#28).
 
-| # | Campaign reading | Answer |
+| # | Campaign reading (#32) | Answer |
 |---|---|---|
 | 1 | Full overdrive is `a·VREF`, held inside the rails | Confirmed as the graded history. It is a stress test, not a reachable transition |
 | 2 | R5 window: start of the rising ramp to the later output crossing `VDD/2` | Confirmed. The whole-evaluation peak is a diagnostic |
 | 3 | R6: next trial at 0.1 and 100 mV, 2.0 ns from the 50 % point, runs differ only in the earlier pulse | Confirmed. Added: only the 0.1 mV readings enter R8, and the step is calibrated on the run without the pulse |
 | 4 | R9: reset, ±50 mV, both motions, larger graded | Confirmed, with `ΔV` the pin's own step. Corrected: a same-direction sweep is graded only inside 0.50 to 0.70 V |
 | 5 | Does the drop across `R_s` count against 2.4 mV? | Yes |
+
+| # | Campaign reading (#34) | Answer |
+|---|---|---|
+| 1 | R7 reference: the same programme without the pulse one period earlier | Confirmed. One reference serves both signs. Not a longer reset, not the mean of the two signs |
+| 2 | R7: one initialising decision at `−V_FO`, so the `−V_FO` decision repeats the output | Confirmed. The latch nodes show that decision; the output cannot |
+| 3 | R7 threshold: the pin differential at `t0`, not the programmed source level | Confirmed. The residue is R6's and is not counted twice |
+| 4 | R7 capture: the start of the falling ramp, not R3's 2.0 ns | Confirmed. At R3's deadline the narrowest bracket is 0.2 mV |
+| 5 | R7: a shift that a long reset keeps is counted; a 34.375 ns control reports it | Confirmed. The control reports and does not grade |
 
 `v_d` is the non-inverting pin minus the inverting pin (`vinp − vinn` in the
 comparator repo). The non-inverting pin is the N-bank top plate (DR-0002), so
@@ -196,9 +207,204 @@ is `v(mid) − v(source)`. Report both and grade the pin.
   whole. The opposite-direction sweep holds `c` and is graded whole at all
   three common modes.
 
+## R7: reset memory (issue #34)
+
+Answers [issue #34](https://github.com/2AMLogic/sg13cmos5l-sar-adc/issues/34)
+for [sg13cmos5l-comparator#25](https://github.com/2AMLogic/sg13cmos5l-comparator/issues/25).
+R7 is "the change in the 50 % point after a full-overdrive decision of either
+sign, one period earlier", and has no limit of its own: its magnitude enters
+R8 beside R6 and the common-mode term. The common-mode term and the grid
+reading of R8 are not asked here (sg13cmos5l-comparator #26).
+
+`t0` is the start of the probed rising `CLK` ramp; its 50 % point is 50 ps
+later. `S1`, `S2` and `S3` are the strobes whose ramps start at `t0` − 12.5 ns,
+`t0` − 6.25 ns and `t0`. A **history** is one run of two or three strobes. The
+**reference** has `S1` at `−V_FO` and no `S2`. A **conditioned** history has
+`S1` at `−V_FO`, `S2` at `s·V_FO` for `s` = +1 or −1, and `S3`. All end with
+the probe `S3`, whose input is searched. The **threshold** `T` of a history is
+the pin differential at `t0` at which `S3` decides high. With noise and
+mismatch off each level decides one way, so a search brackets `T` between the
+highest level deciding low and the lowest deciding high. The change for sign
+`s` is `T(s) − T(ref)`, and R7 is the larger magnitude of the two.
+
+### Histories (points 1 and 2)
+
+- **Reference: the same programme without `S2`, as in R6's "without" run.**
+  **Convention.** "Change" needs a 50 % point to change from. R6 states the
+  same comparison for the pulse's other effect, so the two runs of a pair
+  differ in `S2` alone, and one deck serves R6 and R7.
+- **Not a longer reset.** DR-0002 puts the ten trials on consecutive clocks, so
+  trials 2 to 10 each follow a decision one period earlier, and the strobe
+  gives them 3.125 ns of reset. A latch in reset for longer is not a state
+  those trials see. Moving `S1` away would make a pair differ in two strobes,
+  not one, and its change would carry `S1`'s own memory. The reference's
+  9.375 ns of reset stand for a latch without memory; [the long-reset
+  control](#held-state-point-5) shows how far that holds.
+- **Not the mean of the two signs.** That halves a symmetric spread, and it is
+  right only if the offset of R2 is measured midway between the two conditioned
+  thresholds. R2 does not say so. The spread `T(+) − T(−)` is `R7(+) − R7(−)`.
+  It is reported beside the bounds for a reader who wants it, and it does not
+  enter R8.
+- **One reference serves both signs.** Each pair differs in `S2` alone, for
+  `s` = +1 as for `s` = −1. An initialising decision of the opposite sign for
+  each history would need two references holding opposite outputs, and nothing
+  would tell their difference from the held-output shift below.
+- **One initialising decision, at `−V_FO`; the `−V_FO` decision repeats the
+  output.** **Convention.** It is R6's start, and `dout` is low before `S2` in
+  all three histories. `S2` at `+V_FO` changes the output and `S2` at `−V_FO`
+  repeats it. Both are converter histories: a change of sign between two
+  trials, and two trials of one sign. Neither needs each preceding decision to
+  flip the output.
+- **A repeated decision is shown where the latch makes it.** **Requirement**:
+  R7 says "decision". In the comparator's latch `lp` and `ln` are pulled to
+  `VDD` while `CLK` is low and rest at opposite rails after a decision, while
+  `dout` and `doutb` are a cross-coupled pair that holds its state between
+  strobes ([netlist](https://github.com/2AMLogic/sg13cmos5l-comparator/blob/34ebd61b15482a276959f62328e65441b2b8f34f/design/comparator.fingers.spice)).
+  So the output cannot show `S2` when it repeats `S1`. The preceding decision is
+  shown by three readings of `lp` and `ln`: at opposite rails at the end of
+  `S1`; off those rails toward `VDD` before `S2`'s ramp starts, which shows
+  that the reset acted and leaves what it left as the memory R7 measures; and
+  at the opposite rails of `s·V_FO` by the end of `S2`, as the comparator's
+  ["preceding decision" check](https://github.com/2AMLogic/sg13cmos5l-comparator/blob/b5ad804f4684659427b30d367e7bb472f1311a67/spec/decision-records/0004-array-source-kickback-definitions.md#L164)
+  (DR-0004, proposed in PR #30) reads them. No excursion means a latch held for
+  two periods, and that history has no threshold.
+- **The three histories, from `t0`.** The source steps are the comparator's
+  proposed deck (DR-0004, PR #30): a step with the trim on, and the source
+  still from 1 ns before the strobe it feeds.
+
+| From `t0` | Reference | After `+V_FO` | After `−V_FO` |
+|---|---|---|---|
+| − 12.5 ns | `S1` ramp starts; pins at `−V_FO` | same | same |
+| − 9.375 ns | `S1` evaluation ends: `dout` low, `lp`/`ln` at the − rails | same | same |
+| − 9.375 to − 6.25 ns | `CLK` low; pins held at `−V_FO` | `CLK` low; pins moved to `+V_FO` | `CLK` low; pins held at `−V_FO` |
+| − 6.25 ns | `CLK` stays low | `S2` ramp starts; `dout` rises | `S2` ramp starts; `dout` stays low |
+| − 3.125 ns | `CLK` still low | `S2` evaluation ends: `dout` high | `S2` evaluation ends: `dout` low |
+| − 3.0 to − 1.0 ns | sources step to the probe level | same | same |
+
+From 1 ns before `t0` the decks do the same in all three: the source is still,
+`t0` is `S3`'s ramp start, R3's deadline and R6's sample instant are at
+`t0` + 2.05 ns, and the capture is at `t0` + 3.125 ns. What differs is what
+each latch carries into the probe: `dout` low, high, low, and whatever the
+reset left of `S2`.
+
+- **When a history yields no threshold.** A point has no R7 value when `S1`
+  does not decide `−V_FO` (all three histories fall); when `S2` does not decide
+  `s·V_FO` or shows no excursion (that sign falls, and with it the larger of
+  the two); when the reference search has no bracket (both signs fall); or when
+  a search has a second transition, or an unresolved probe outside its
+  bracket, which is not one 50 % point. A bracket that cannot be closed to the
+  declared width is reported as found: it still bounds the change, and its `L`
+  and `U` enter R8. Whatever brackets were found are reported beside the
+  reason.
+
+### Measured input (point 3)
+
+- **The threshold is `vinp − vinn` at the pins at `t0`, measured.**
+  **Requirement.** R8 adds R6 and R7 as pin errors, and the referral
+  multiplies "the differential pin error". The latch decides on its pins. A
+  trial flips when `pin = T(s)`, so when the array's level is `T(s) − residue`:
+  the two errors add, and each is stated at the pin.
+- **How the pins are set.** As the fixture says: by initial condition, then
+  only through `R_s` and `C_s` from the ideal source, with no DC path. Every
+  probe's pins are moved to its level after `S2` and before `t0`, and the
+  source is still from 1 ns before `t0`. The step reaches the pin reduced by
+  `C_s/(C_s + C_in)` (section 3), so the bench either trims through the source
+  or calibrates the step on the reference and reuses it. Both stay inside the
+  fixture. Either way the bracket is reported in the pin differential read at
+  `t0`, not in the programme.
+- **The residue is counted once, in R6.** What `S2` leaves on the source is,
+  at `t0`, the same for every probe of a conditioned history. It is a setting
+  error of that history's levels, not of its latch, and a bracket stated in
+  measured pin differential does not contain it. Stating R7 against the
+  programmed source level would put the residue into R7 as well, and R8 would
+  add it twice. The probe's own kick is not in the bracket either: it starts
+  at `t0`, is common to a history, and is R5's.
+
+### Capture (point 4)
+
+- **Capture at the start of the falling ramp, `t0` + 3.125 ns.**
+  **Convention.** The clock is high for 3.125 ns between 50 % points, so the
+  falling ramp starts 3.125 ns after the rising one. It is the last instant of
+  the evaluation half; after it the reset begins to erase the decision.
+- **Resolved, unresolved, held.** Resolved high: `lp` and `ln` at opposite
+  rails, `dout` at `VDD` and `doutb` at 0 (90 and 10 % of supply, as the
+  comparator's deck reads them); resolved low: the mirror. **Unresolved:**
+  anything else at the capture. It is neither a low nor a high and does not
+  end a bracket. The outputs alone cannot show a decision that repeats `S2`'s,
+  since they are at a rail before the probe; `lp` and `ln` are what tell a
+  resolved decision from a held output.
+- **Why not R3's 2.0 ns.** R3's deadline is 2.0 ns after the 50 % point,
+  `t0` + 2.05 ns, and it times the output crossing `VDD/2` at 0.1 mV overdrive.
+  At R3's and R4's limits, 0.1 mV is the smallest overdrive that has crossed by
+  then: every probe within 0.1 mV of the threshold is unresolved at R3's
+  deadline, the narrowest bracket is 200 µV, wider than either R8 limit, and
+  no search closes it. The 1.075 ns on to the capture resolve down to 1.4 µV
+  at the same limits, a band of 2.7 µV inside the 4 µV search resolution. R3's
+  deadline is a limit on decision time at one overdrive; a threshold read there
+  would grade R4's regeneration into R7. The converter's own capture is not a
+  threshold definition either: a probe that resolves only after it is a late
+  decision, which R3 and R4 bound, not a moved 50 % point.
+- **Time origins.** From `t0`: R5's window opens at 0, R3's deadline and R6's
+  sample are at `t0` + 2.05 ns (2.0 ns after the 50 % point), and R7's capture
+  is at `t0` + 3.125 ns, 1.075 ns after both.
+
+### Held state (point 5)
+
+- **A shift that a long reset keeps is counted in R7.** **Requirement.** The
+  text measures the change in the 50 % point after a decision. "Incomplete
+  reset in 3.125 ns" is the basis: the mechanism the budget expected, and why
+  the row has its size. It does not restrict what is measured. The output
+  stage holds its state through every reset the converter has, so a threshold
+  that depends on the held output is one the converter meets at every trial,
+  and no other row bounds it. Leaving it out would relax R7 and needs a
+  decision record.
+- **The 34.375 ns control reports; it does not grade.** Run the same three
+  histories with the reset before the probe lengthened from 3.125 ns to
+  34.375 ns, 11 times, and form the change the same way. The nominal-reset
+  change less the long-reset change is the part that reset removes; the
+  long-reset change is the part it does not. Both parts are in the graded R7,
+  which stays the nominal-reset reading. A long-reset change that does not
+  approach zero is a finding about the latch, not a failed control: it is what
+  a held-output shift looks like, and the converter's trials see it at
+  3.125 ns. The control that gates the value is the disturbed one, which must
+  show `L` above zero. At R4's limit 34.375 ns is 137.5 time constants. A 1 %
+  residue after it needs a time constant of about 7.5 ns, 30 times the limit,
+  so what the control leaves behind is not the regeneration R4 measures.
+
+### Reporting
+
+- **Brackets.** Each bracket holds a 50 % point, in µV of measured pin
+  differential at `t0`. The campaign closes each to 4 µV. That is its search
+  resolution, a bench parameter: a change is then known within 8 µV, a ninth of
+  the 70 µV limit. It is not an ADC limit. R7 has none.
+- **Bounds for each sign.** For a reference bracket `(a, b)` and a conditioned
+  bracket `(c, d)` the change lies in `[c − b, d − a]`, and its magnitude in
+  `[L, U]` with `L = max(0, c − b, a − d)` and `U = max(d − a, b − c)`. These
+  are the [comparator's rules](https://github.com/2AMLogic/sg13cmos5l-comparator/blob/34ebd61b15482a276959f62328e65441b2b8f34f/spec/target-spec.md#L343-L355),
+  and they are the tightest bounds the two brackets give.
+- **What enters R8.** At each grid point, common mode and source size, R7 is
+  `[L, U]` with `L` the larger of the two signs' `L` and `U` the larger of
+  their `U`, taken independently. That interval holds the larger magnitude,
+  whichever sign has it. The per-point sum is bracketed with `L` and with `U`.
+  How it combines with the common-mode term and over the grid is for #26 and
+  the comparator's record.
+- **Example.** The issue's illustrative brackets, in µV:
+
+| History | Bracket | Change `[c − b, d − a]` | `L` | `U` |
+|---|---|---|---|---|
+| Reference | [0, 4] | | | |
+| After `+V_FO` | [7, 8] | [3, 8] | 3 | 8 |
+| After `−V_FO` | [−6, −2] | [−10, −2] | 2 | 10 |
+| R7 | | | 3 | 10 |
+
+  After `+V_FO` the change is between 7 − 4 and 8 − 0, so its magnitude between
+  3 and 8. After `−V_FO` it is between −2 − 0 and −6 − 4, negative, so its
+  magnitude between 2 and 10. The larger lower bound is 3 and the larger upper
+  bound 10. No departure from the comparator's reading of its rule.
+
 ## What this note does not change
 
-The requirement file is untouched and stays proposed. Three points above are
+The requirement file is untouched and stays proposed. Four points above are
 answered as the text stands, though the text may not be what the converter
 needs. Each is a change to the requirement and needs a decision record with
 its reviews. None is made here.
@@ -215,6 +421,9 @@ its reviews. None is made here.
   when it regenerates. A reading at the start of the next ramp would show what
   that decision starts from. This is reasoning, not a result. Report that
   reading beside R6 if it is available; it is not graded.
+- **R7 reference and scope.** Taking the mean of the two signs as the
+  reference, which halves a symmetric spread, or leaving out the part of the
+  shift that a long reset keeps. Both relax R7.
 
-Not asked in #32 and not answered: the reference history of R7 and the
-common-mode term of R8 (sg13cmos5l-comparator #25 and #26).
+Not asked in #32 or #34 and not answered: the common-mode term of R8 and the
+grid reading of its "worst case over the grid" (sg13cmos5l-comparator #26).
