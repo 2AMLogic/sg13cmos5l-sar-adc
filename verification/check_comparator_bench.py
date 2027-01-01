@@ -162,8 +162,10 @@ def r7_bounds(reference, after_plus, after_minus):
     """Combine three resolved campaign brackets in µV, taking each max separately."""
     plus = threshold_change(reference, after_plus)
     minus = threshold_change(reference, after_minus)
+    # Allow half a binary64 step per endpoint at the largest supply, in µV.
+    roundoff = math.ulp(max(SUPPLIES) * 1e6)
     for low, high in (reference, after_plus, after_minus):
-        if high - low > BRACKET * 1e6:
+        if high - low > BRACKET * 1e6 + roundoff:
             raise ValueError("bracket exceeds the campaign search width")
     return max(plus[0], minus[0]), max(plus[1], minus[1])
 

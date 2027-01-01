@@ -33,7 +33,7 @@ estimates. These figures do not qualify the loaded array (#28).
 | 2 | Initialising at `−V_FO` makes the negative decision repeat the output | Confirmed. Check the latch nodes for reset and re-evaluation |
 | 3 | R7 threshold at the measured pin differential at `t0` | Confirmed. R6 counts the residue once |
 | 4 | R7 capture at the start of the falling ramp | Confirmed. Check for fresh evaluation and matching latch and output polarities. R3 times a flip through `VDD/2` |
-| 5 | R7 includes a shift that persists through long reset | Confirmed. The 34.375 ns control reports the persistent part separately |
+| 5 | R7 includes a shift that persists through long reset | Confirmed. The 34.375 ns control is diagnostic. Only the disturbed-reset control gates R7 |
 
 `v_d` is the non-inverting pin minus the inverting pin (`vinp − vinn` in the
 comparator repo). The non-inverting pin is the N-bank top plate (DR-0002), so
@@ -353,13 +353,20 @@ For scale, 34.375 ns spans 137.5 time constants of 250 ps. A single exponential
 leaving 1 % would need a time constant of about 7.5 ns, 30 times the limit
 in R4. R4 measures regeneration and places no bound on reset dynamics.
 
-**Campaign qualification.** The [comparator profile](https://github.com/2AMLogic/sg13cmos5l-comparator/blob/34ebd61b15482a276959f62328e65441b2b8f34f/spec/target-spec.md#L343-L355)
+**Disturbed-reset control (convention).** Show that the bench can detect
+memory. The [comparator profile](https://github.com/2AMLogic/sg13cmos5l-comparator/blob/34ebd61b15482a276959f62328e65441b2b8f34f/spec/target-spec.md#L343-L355)
 requires a deliberate reset disturbance to give `L` above zero.
 [Campaign #25](https://github.com/2AMLogic/sg13cmos5l-comparator/issues/25)
-also asks for a disturbed shift exceeding nominal by more than the search
-resolution and a long-reset shift consistent with zero within bracket
-uncertainty. If a sensitivity check fails, report the observed shifts and
-withhold the campaign value. A failed control cannot establish zero memory.
+also requires the disturbed shift to exceed nominal by more than the search
+resolution. If this control fails, report the observed shifts and withhold
+R7. A failed control cannot establish zero memory.
+
+**Difference from campaign #25.** The campaign also asks for the long-reset
+shift to approach zero within bracket uncertainty and withholds R7 if a
+sensitivity control fails. Applying that rule to long reset conflicts with
+the ADC reading because it would exclude a held-output shift that R7 counts.
+The comparator team's decision record should treat long reset as a
+diagnostic and keep the full nominal shift in R7 and R8.
 
 ### Reporting
 
@@ -376,8 +383,8 @@ withhold the campaign value. A failed control cannot establish zero memory.
   bracket for either sign also leaves R7 without a value. Report the reason
   and any available brackets. A wider interval with valid endpoints can
   still bound a shift for diagnosis. It cannot enter R8 for this campaign.
-  Without all three qualified brackets and passing controls, withhold the
-  R8 verdict at that point.
+  Withhold the R8 verdict at that point unless all three nominal brackets
+  qualify and the disturbed-reset control passes.
 - **Bounds for each sign.** For a reference bracket `(a, b)` and a conditioned
   bracket `(c, d)` the change lies in `[c − b, d − a]`, and its magnitude in
   `[L, U]` with `L = max(0, c − b, a − d)` and `U = max(d − a, b − c)`. These
@@ -402,6 +409,11 @@ After `+V_FO` the change ranges from 7 − 4 to 8 − 0, giving a magnitude
 between 3 and 8. After `−V_FO` it ranges from −6 − 4 to −2 − 0, giving a
 magnitude between 2 and 10. Taking the larger lower bound (3) and the
 larger upper bound (10) reproduces the comparator's result.
+
+**Persistent shift example.** Suppose the reference, positive and negative
+brackets are [0, 4], [30, 34] and [0, 4] µV at both nominal and long reset.
+The positive shift survives the extra reset. If the disturbed-reset control
+passes, R7 contributes [26, 34] µV to R8.
 
 ## What this note does not change
 

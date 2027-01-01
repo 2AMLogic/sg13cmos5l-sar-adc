@@ -210,6 +210,13 @@ class TestR7(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     bench.r7_bounds(*brackets)
 
+    def test_width_limit_allows_endpoint_roundoff(self):
+        # These decimal endpoints are 4 µV apart, just over 4 in binary64.
+        bounds = bench.r7_bounds((0, 4), (7, 8), (-131.99, -127.99))
+        self.assertEqual(bounds, (127.99, 135.99))
+        with self.assertRaises(ValueError):
+            bench.r7_bounds((0, 4), (7, 8), (-131.990001, -127.99))
+
     def test_the_bounds_hold_every_threshold_in_the_brackets_and_are_attained(self):
         for reference in ((0, 4), (-3, 1), (5, 9)):
             for conditioned in ((7, 8), (-6, -2), (-1, 3), (4, 8), (-2, 2)):
@@ -281,6 +288,13 @@ class TestR7(unittest.TestCase):
 
 
 class TestNote(unittest.TestCase):
+    def test_persistent_shift_enters_r8(self):
+        bounds = bench.r7_bounds((0, 4), (30, 34), (0, 4))
+        self.assertEqual(bounds, (26, 34))
+        prose = " ".join(NOTE.split())
+        self.assertIn("Only the disturbed-reset control gates R7", prose)
+        self.assertIn(f"R7 contributes {bench.bracket_text(bounds)} µV to R8", prose)
+
     def test_capture_polarity_matches_the_latch_and_outputs(self):
         high, low = "≥ 90 %", "≤ 10 %"
         self.assertIn("| Decision | `lp` | `ln` | `dout` | `doutb` |", NOTE)
