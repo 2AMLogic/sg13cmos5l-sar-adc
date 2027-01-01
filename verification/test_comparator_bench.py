@@ -1,8 +1,9 @@
-"""Tool-free checks of spec/comparator-requirement-interpretation.md (issue #32).
+"""Tool-free checks of spec/comparator-requirement-interpretation.md (issues #32, #34).
 
     python3 -m unittest discover -s verification
 """
 
+import math
 import unittest
 from fractions import Fraction
 from pathlib import Path
@@ -155,12 +156,156 @@ class TestR9(unittest.TestCase):
         self.assertGreater(chord(*graded), limit)
 
 
+class TestR7(unittest.TestCase):
+    def points(self, low, high, step=0.25):
+        return [low + k * step for k in range(round((high - low) / step) + 1)]
+
+    def test_each_probe_moves_from_its_own_pin_level(self):
+        fo = bench.full_overdrive(1.20, 0.60)[0]
+        for c_s in bench.SOURCE_CAPS:
+            reference_step = bench.probe_step(-fo, 0, c_s)
+            reused = bench.pin_after_step(fo, reference_step, c_s)
+            self.assertAlmostEqual(reused, 2 * fo, delta=1e-12)
+            # Include a residual pin error in each conditioned history.
+            for start in (-fo, fo + 50e-6, -fo - 50e-6):
+                with self.subTest(c_s=c_s, start=start):
+                    target = 3e-6
+                    step = bench.probe_step(start, target, c_s)
+                    actual = bench.pin_after_step(start, step, c_s)
+                    self.assertAlmostEqual(actual, target, delta=1e-12)
+
+    def test_the_issue_example_gives_the_readings_the_comparator_quoted(self):
+        (reference, (after_plus, after_minus)) = bench.R7_EXAMPLE
+        self.assertEqual(bench.threshold_change(reference, after_plus), (3, 8))
+        self.assertEqual(bench.threshold_change(reference, after_minus), (2, 10))
+        self.assertEqual(bench.r7_bounds(reference, after_plus, after_minus), (3, 10))
+
+    def test_the_comparators_worked_examples(self):
+        self.assertEqual(bench.threshold_change((0, 10), (0, 10)), (0, 10))
+        self.assertEqual(bench.threshold_change((0, 10), (20, 30)), (10, 30))
+        self.assertEqual(bench.threshold_change((0, 10), (-30, -20)), (20, 40))
+
+    def test_r7_requires_both_signs(self):
+        with self.assertRaises(TypeError):
+            bench.r7_bounds((0, 4), (7, 8))
+        with self.assertRaises(TypeError):
+            bench.r7_bounds((0, 4), after_minus=(-6, -2))
+
+    def test_invalid_brackets_cannot_be_hidden_by_the_other_sign(self):
+        for invalid in ((math.nan, math.nan), (math.nan, 4), (0, math.nan),
+                        (-math.inf, 4), (0, math.inf), (4, 0), (4, 4)):
+            for i in range(3):
+                with self.subTest(invalid=invalid, history=i):
+                    brackets = [(0, 4), (7, 8), (-6, -2)]
+                    brackets[i] = invalid
+                    with self.assertRaises(ValueError):
+                        bench.r7_bounds(*brackets)
+
+    def test_wide_brackets_give_only_diagnostic_bounds(self):
+        self.assertEqual(bench.threshold_change((0, 4), (7, 12)), (3, 12))
+        for i in range(3):
+            with self.subTest(history=i):
+                brackets = [(0, 4), (7, 8), (-6, -2)]
+                brackets[i] = (7, 12)
+                with self.assertRaises(ValueError):
+                    bench.r7_bounds(*brackets)
+
+    def test_width_limit_allows_endpoint_roundoff(self):
+        # These decimal endpoints are 4 µV apart, just over 4 in binary64.
+        bounds = bench.r7_bounds((0, 4), (7, 8), (-131.99, -127.99))
+        self.assertEqual(bounds, (127.99, 135.99))
+        with self.assertRaises(ValueError):
+            bench.r7_bounds((0, 4), (7, 8), (-131.990001, -127.99))
+
+    def test_the_bounds_hold_every_threshold_in_the_brackets_and_are_attained(self):
+        for reference in ((0, 4), (-3, 1), (5, 9)):
+            for conditioned in ((7, 8), (-6, -2), (-1, 3), (4, 8), (-2, 2)):
+                with self.subTest(reference=reference, conditioned=conditioned):
+                    low, up = bench.threshold_change(reference, conditioned)
+                    magnitudes = [abs(t - r) for r in self.points(*reference)
+                                  for t in self.points(*conditioned)]
+                    self.assertLessEqual(low, min(magnitudes))
+                    self.assertGreaterEqual(up, max(magnitudes))
+                    self.assertAlmostEqual(low, min(magnitudes))
+                    self.assertAlmostEqual(up, max(magnitudes))
+
+    def test_the_uncertainty_is_at_most_the_two_bracket_widths(self):
+        width = bench.BRACKET * 1e6
+        for reference in ((0, 4), (-2, 2)):
+            for conditioned in ((7, 11), (-6, -2), (-1, 3), (4, 8)):
+                with self.subTest(reference=reference, conditioned=conditioned):
+                    low, up = bench.threshold_change(reference, conditioned)
+                    self.assertGreaterEqual(up - low, width)
+                    self.assertLessEqual(up - low, 2 * width)
+        self.assertEqual(bench.threshold_change((0, 4), (7, 11)), (3, 11))
+        self.assertEqual(bench.threshold_change((0, 4), (-1, 3)), (0, 5))
+        self.assertEqual(bench.threshold_change((0, 4), (7, 8)), (3, 8))
+
+    def test_taking_the_larger_bound_of_each_sign_independently_is_sound(self):
+        for after_plus in ((7, 8), (-1, 3), (0, 4)):
+            for after_minus in ((-6, -2), (1, 5), (-3, 1)):
+                with self.subTest(plus=after_plus, minus=after_minus):
+                    low, up = bench.r7_bounds((0, 4), after_plus, after_minus)
+                    larger = [max(abs(t - r), abs(u - r)) for r in self.points(0, 4)
+                              for t in self.points(*after_plus)
+                              for u in self.points(*after_minus)]
+                    self.assertLessEqual(low, min(larger))
+                    self.assertGreaterEqual(up, max(larger))
+
+    def test_the_timeline_follows_the_fixture(self):
+        t = bench.strobe_offsets()
+        fixture = (bench.PERIOD, bench.HALF, bench.EDGE)
+        self.assertEqual(fixture, (6.25e-9, 3.125e-9, 100e-12))
+        ps = 1e-12
+        self.assertEqual(t["s1"], -2 * bench.PERIOD)
+        self.assertEqual(t["s2"], -bench.PERIOD)
+        self.assertAlmostEqual(t["s1_end"], t["s1"] + bench.HALF, delta=ps)
+        self.assertAlmostEqual(t["s2_end"], t["s2"] + bench.HALF, delta=ps)
+        self.assertAlmostEqual(t["mid"], bench.EDGE / 2, delta=ps)
+        self.assertAlmostEqual(t["r3"] - t["mid"], bench.R3_LIMIT, delta=ps)
+        self.assertAlmostEqual(t["capture"], bench.HALF, delta=ps)
+        self.assertAlmostEqual(t["capture"] - t["r3"], 1.075e-9, delta=ps)
+
+    def test_illustrative_flip_crossings_depend_on_time_left_for_settling(self):
+        t = bench.strobe_offsets()
+        self.assertEqual(bench.crossing_overdrive(t["r3"]), 0.1e-3)
+        # Both capture estimates extrapolate below R4's 10 µV fit range.
+        at_capture = bench.crossing_overdrive(t["capture"])
+        earlier = bench.crossing_overdrive(t["capture"] - 100e-12)
+        self.assertAlmostEqual(2 * at_capture * 1e6, 2.71, places=2)
+        self.assertAlmostEqual(2 * earlier * 1e6, 4.05, places=2)
+        self.assertLess(earlier, 10e-6)
+
+    def test_long_reset_scale_for_an_illustrative_exponential(self):
+        self.assertAlmostEqual(bench.LONG_RESET / bench.HALF, 11)
+        remaining = bench.residual_after(bench.LONG_RESET, bench.R4_LIMIT)
+        self.assertLess(remaining, 1e-59)
+        tau = bench.tau_leaving(0.01)
+        self.assertGreater(tau, 29 * bench.R4_LIMIT)
+        self.assertLess(tau, 31 * bench.R4_LIMIT)
+        self.assertAlmostEqual(bench.residual_after(bench.LONG_RESET, tau), 0.01)
+        self.assertLess(bench.residual_after(bench.HALF, bench.R4_LIMIT), 1e-5)
+
+
 class TestNote(unittest.TestCase):
+    def test_persistent_shift_enters_r8(self):
+        bounds = bench.r7_bounds((0, 4), (30, 34), (0, 4))
+        self.assertEqual(bounds, (26, 34))
+        prose = " ".join(NOTE.split())
+        self.assertIn("Only the disturbed-reset control gates R7", prose)
+        self.assertIn(f"R7 contributes {bench.bracket_text(bounds)} µV to R8", prose)
+
+    def test_capture_polarity_matches_the_latch_and_outputs(self):
+        high, low = "≥ 90 %", "≤ 10 %"
+        self.assertIn("| Decision | `lp` | `ln` | `dout` | `doutb` |", NOTE)
+        for name, p, n in (("High", high, low), ("Low", low, high)):
+            self.assertIn(f"| {name} | {p} | {n} | {p} | {n} |", NOTE)
+
     def test_tables_and_figures_match_the_script(self):
-        for row in bench.overdrive_rows() + bench.r5_rows():
+        for row in bench.overdrive_rows() + bench.r5_rows() + bench.r7_rows():
             self.assertIn(row, NOTE)
         prose = " ".join(NOTE.split())
-        for figure in bench.prose_figures():
+        for figure in bench.prose_figures() + bench.r7_figures():
             self.assertIn(figure, prose)
 
     def test_the_requirement_still_says_what_the_note_reads(self):
@@ -180,6 +325,10 @@ class TestNote(unittest.TestCase):
             "| <= 80 / 70 µV |",
             ("| R9 | Input capacitance, each pin | <= 100 fF "
              "| Charge into the pin over the settled input range |"),
+            ("| R7 | Reset memory, input-referred | see R8 | Change in the 50 % point "
+             "after a full-overdrive decision of either sign, one period earlier "
+             "| Incomplete reset in 3.125 ns |"),
+            "Period 6.25 ns (160 MHz), high 3.125 ns, low 3.125 ns, edges 100 ps",
         ):
             self.assertIn(text, REQUIREMENT)
 

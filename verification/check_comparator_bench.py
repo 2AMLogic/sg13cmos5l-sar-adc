@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""Arithmetic behind spec/comparator-requirement-interpretation.md (issue #32).
+"""Arithmetic behind spec/comparator-requirement-interpretation.md (issues #32, #34).
 
     python3 verification/check_comparator_bench.py
 
 Ideal charge conservation (DR-0002) and the ideal series source of the
 comparator requirement: pin, then C_s, then R_s, then an ideal source. There is
 no comparator and no simulation here. It fixes how a bench reading is formed
-and is not evidence about any circuit.
+and is not evidence about any circuit. The R7 section adds the strobe timeline,
+threshold brackets and an illustrative model of output crossings.
 """
 
 from __future__ import annotations
 
+import math
 import sys
 from itertools import pairwise
 from pathlib import Path
@@ -126,6 +128,77 @@ def same_direction_spans(cm_mv, swing_mv=50, lo_mv=500, hi_mv=700):
     return (max(low, lo_mv), min(high, hi_mv)), outside
 
 
+# -- R7: reset memory (#34) -----------------------------------------------------
+
+PERIOD = 6.25e-9
+HALF = PERIOD / 2  # evaluation and reset, between 50 % points
+EDGE = 100e-12  # a ramp, start to end; its 50 % point is EDGE / 2 in
+R3_LIMIT = 2.0e-9  # from the 50 % point of the rise
+R3_OVERDRIVE = 0.1e-3
+R4_LIMIT = 250e-12
+BRACKET = 4e-6  # the campaign's search resolution
+LONG_RESET = 34.375e-9  # the campaign's long-reset control
+
+
+def probe_step(start, target, c_s, c_in=R9_LIMIT):
+    """Ideal differential source step from the actual pin level to the probe."""
+    return (target - start) * (c_s + c_in) / c_s
+
+
+def threshold_change(reference, conditioned):
+    """``(L, U)`` on the magnitude of a change of 50 % point, each in a bracket.
+
+    A bracket ``(low, high)`` holds the highest level that decides low and the
+    lowest that decides high. The change lies in ``[c - b, d - a]``.
+    """
+    for low, high in (reference, conditioned):
+        if not (math.isfinite(low) and math.isfinite(high) and low < high):
+            raise ValueError("expected finite bracket endpoints with low < high")
+    (a, b), (c, d) = reference, conditioned
+    return max(0.0, c - b, a - d), max(d - a, b - c)
+
+
+def r7_bounds(reference, after_plus, after_minus):
+    """Combine three resolved campaign brackets in µV, taking each max separately."""
+    plus = threshold_change(reference, after_plus)
+    minus = threshold_change(reference, after_minus)
+    # Allow half a binary64 step per endpoint at the largest supply, in µV.
+    roundoff = math.ulp(max(SUPPLIES) * 1e6)
+    for low, high in (reference, after_plus, after_minus):
+        if high - low > BRACKET * 1e6 + roundoff:
+            raise ValueError("bracket exceeds the campaign search width")
+    return max(plus[0], minus[0]), max(plus[1], minus[1])
+
+
+def strobe_offsets():
+    """Instants of the probe cycle from ``t0``, the start of the probed rising ramp."""
+    mid = EDGE / 2
+    return {
+        "s1": -2 * PERIOD, "s1_end": -2 * PERIOD + HALF,
+        "s2": -PERIOD, "s2_end": -PERIOD + HALF,
+        "mid": mid, "r3": mid + R3_LIMIT, "capture": HALF,
+    }
+
+
+def crossing_overdrive(time, tau=R4_LIMIT):
+    """Illustrative overdrive for a VDD/2 output crossing at ``time`` from t0.
+
+    Anchor a log-linear flip model at R3's limit. Below 10 µV this extrapolates
+    the R4 fit. It includes no time for the latch and outputs to reach the rails.
+    """
+    return R3_OVERDRIVE * math.exp((strobe_offsets()["r3"] - time) / tau)
+
+
+def residual_after(reset, tau):
+    """Fraction of a memory with time constant ``tau`` left after ``reset``."""
+    return math.exp(-reset / tau)
+
+
+def tau_leaving(fraction, reset=LONG_RESET):
+    """Time constant that leaves ``fraction`` of a memory after ``reset``."""
+    return reset / math.log(1 / fraction)
+
+
 # -- Tables of the note -------------------------------------------------------
 
 def overdrive_rows():
@@ -153,6 +226,66 @@ def r5_rows():
 
 def verdict(ok):
     return "pass" if ok else "fail"
+
+
+# The issue's illustrative brackets, in uV: a reference and one per sign.
+R7_EXAMPLE = ((0, 4), ((7, 8), (-6, -2)))
+
+
+def num(value):
+    """A figure as the note prints it, with the typographic minus."""
+    return f"{value:g}".replace("-", "\u2212")
+
+
+def bracket_text(bracket):
+    return f"[{num(bracket[0])}, {num(bracket[1])}]"
+
+
+def r7_rows():
+    (reference, by_sign) = R7_EXAMPLE
+    rows = [f"| Reference | {bracket_text(reference)} | | | |"]
+    names = ("After `+V_FO`", "After `\u2212V_FO`")
+    for name, bracket in zip(names, by_sign, strict=True):
+        (a, b), (c, d) = reference, bracket
+        low, up = threshold_change(reference, bracket)
+        change = bracket_text((c - b, d - a))
+        rows.append(f"| {name} | {bracket_text(bracket)} | {change} "
+                    f"| {num(low)} | {num(up)} |")
+    low, up = r7_bounds(reference, *by_sign)
+    rows.append(f"| R7 | | | {num(low)} | {num(up)} |")
+    return rows
+
+
+def r7_figures():
+    """Computed figures of the R7 section as the note's prose quotes them."""
+    t = strobe_offsets()
+    nominal = full_overdrive(1.20, 0.60)[0]
+    c_s = SOURCE_CAPS[0]
+    reused = pin_after_step(nominal, probe_step(-nominal, 0, c_s), c_s)
+    at_r3 = crossing_overdrive(t["r3"])
+    at_capture = crossing_overdrive(t["capture"])
+    earlier = crossing_overdrive(t["capture"] - 100e-12)
+    tau_1pct = tau_leaving(0.01)
+    return [
+        f"`t0` \u2212 {-t['s1'] * 1e9:g} ns, "
+        f"`t0` \u2212 {-t['s2'] * 1e9:g} ns and `t0`",
+        f"{-t['s1_end'] * 1e9:g} ns of reset",
+        f"twice the full overdrive ({reused:.4f} V)",
+        f"`t0` + {t['r3'] * 1e9:g} ns",
+        f"`t0` + {t['capture'] * 1e9:g} ns",
+        f"{(t['capture'] - t['r3']) * 1e9:g} ns",
+        f"{at_r3 * 1e3:g} mV",
+        f"illustrative crossing band of {2 * at_r3 * 1e6:g} µV",
+        f"extrapolated crossing at {at_capture * 1e6:.1f} µV",
+        f"crossing band of {2 * at_capture * 1e6:.1f} µV",
+        f"crossing band widens to {2 * earlier * 1e6:.2f} µV",
+        f"probe delayed by {(LONG_RESET - HALF) * 1e9:g} ns",
+        f"{LONG_RESET / HALF:g} times",
+        f"{LONG_RESET / R4_LIMIT:g} time constants",
+        f"about {tau_1pct * 1e9:.1f} ns, {tau_1pct / R4_LIMIT:.0f} times the limit",
+        f"at most {BRACKET * 1e6:g} µV per bracket",
+        f"within {2 * BRACKET * 1e6:g} µV",
+    ]
 
 
 def prose_figures():
@@ -185,6 +318,9 @@ def main() -> int:
     print("\n| C_s | Pin peak | R5 at the pin | Charge alone | Charge-only verdict |")
     print("\n".join(r5_rows()))
     print("\n" + "\n".join(prose_figures()))
+    print("\n| History | Bracket | Change `[c \u2212 b, d \u2212 a]` | `L` | `U` |")
+    print("\n".join(r7_rows()))
+    print("\n" + "\n".join(r7_figures()))
     for cm_mv in (500, 600, 700):
         graded, outside = same_direction_spans(cm_mv)
         print(f"same-direction sweep about {cm_mv} mV: graded {graded}, no verdict {outside}")

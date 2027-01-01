@@ -22,4 +22,5 @@ Local additions: `run_gate_level.py` (the same tests on a routed netlist, zero
 delay), `check_mcs_drive.py` (DR-0002 switching, by charge conservation), `test_reuse.py`,
 and `check_comparator_bench.py` with `test_comparator_bench.py` (the arithmetic of
 [the comparator bench readings](../spec/comparator-requirement-interpretation.md):
-ideal array and ideal source, no comparator).
+ideal array and ideal source, R7 strobe timeline and threshold brackets, and
+illustrative VDD/2 crossing estimates). These checks simulate no comparator.
